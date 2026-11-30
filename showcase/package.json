@@ -27,6 +27,6 @@
 		"@astrojs/check": "^0.9.0",
 		"prettier": "^3.4.0",
 		"prettier-plugin-astro": "^0.14.1",
-		"typescript": "^5.7.0"
+		"typescript": "^7.0.2"
 	}
 }
