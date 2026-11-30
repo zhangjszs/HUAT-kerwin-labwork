@@ -1,0 +1,23 @@
+# Version updates only; historical coursework/data remain unchanged.
+# No automatic merge. Major updates require separate review.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/showcase"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "Asia/Shanghai"
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "chore"
+      include: "scope"
+    groups:
+      minor-and-patch:
+        applies-to: "version-updates"
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
