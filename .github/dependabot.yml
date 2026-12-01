@@ -21,3 +21,12 @@ updates:
         update-types:
           - "minor"
           - "patch"
+    # Astro 6 / @astrojs/check 0.9 require MDX 5 and TypeScript 5 respectively.
+    # Revisit major upgrades together with the framework/toolchain migration.
+    ignore:
+      - dependency-name: "@astrojs/mdx"
+        update-types:
+          - "version-update:semver-major"
+      - dependency-name: "typescript"
+        update-types:
+          - "version-update:semver-major"
