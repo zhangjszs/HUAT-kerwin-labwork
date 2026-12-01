@@ -9,6 +9,9 @@ updates:
       day: "monday"
       time: "09:00"
       timezone: "Asia/Shanghai"
+    # Allow newly published dependencies to settle; security updates are unaffected.
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 3
     commit-message:
       prefix: "chore"
