@@ -2,10 +2,10 @@ name: GitHub Actions security audit
 on:
   workflow_dispatch:
   pull_request:
-    paths: ['.github/workflows/**', '.github/actions/**']
+    paths: ['.github/workflows/**', '.github/actions/**', '.github/dependabot.yml']
   push:
     branches: [main]
-    paths: ['.github/workflows/**', '.github/actions/**']
+    paths: ['.github/workflows/**', '.github/actions/**', '.github/dependabot.yml']
 permissions:
   contents: read
 jobs:
