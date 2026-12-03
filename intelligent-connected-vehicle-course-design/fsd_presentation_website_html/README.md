@@ -134,7 +134,7 @@ fsd_presentation_website_html/
 ### 常见问题
 
 1. **部分幻灯片图片无法显示**
-   - 早期版本中 `cover.html`、`background.html`、`perception.html`、`mapping.html`、`simulation_background.html`、`simulation_implementation.html` 的图片曾使用原开发环境的绝对路径（形如 `/home/ubuntu/fsd_presentation/images/...`），克隆后无法解析。该问题已修复：所有图片引用均已改为相对路径 `images/<文件名>`。
+   - 早期版本的六个演示页曾引用原开发机的图片绝对路径，克隆后无法解析。当前 9 处保留的本地图片引用均使用相对路径 `images/<文件名>`，其余不可用的图片块已移除。
    - 但有 3 张原始素材（`competition_scene.webp`、`race_car_close_up.webp`、`simulation_implementation.webp`）在仓库中始终不存在，已按以下方式处理，不会再产生 404：
      - `background.html` 的「赛事场景预览」改用仓库内已有的 `images/competition.jpg`；
      - `background.html` 的「自动驾驶赛车特写」整块（标题 + 图片）已移除；
