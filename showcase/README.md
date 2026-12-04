@@ -4,7 +4,7 @@
 
 ## 本地开发
 
-使用 Node.js 22.12 或更高版本。从仓库根目录执行：
+使用 Node.js 22.23.4 或更高版本（`.node-version` 固定为 22.23.4）。从仓库根目录执行：
 
 ```sh
 cd showcase
@@ -16,7 +16,7 @@ npm run dev
 
 ## Cloudflare Pages
 
-现有项目名为 `huat-kerwin-labwork`。如果使用 Git 集成，在 Pages 项目的构建设置中将根目录设为 `showcase`、构建命令设为 `npm run build`、输出目录设为 `dist`。构建环境需要 Node.js 22.12 或更高版本。
+现有项目名为 `huat-kerwin-labwork`。如果使用 Git 集成，在 Pages 项目的构建设置中将根目录设为 `showcase`、构建命令设为 `npm run build`、输出目录设为 `dist`。项目根目录中的 `.node-version` 指定 Node.js 22.23.4；如控制台已有 `NODE_VERSION` 覆盖，需确认不低于 22.23.4。
 
 对于已授权的 Wrangler 会话，可在 `showcase` 目录构建后上传静态产物：
 
