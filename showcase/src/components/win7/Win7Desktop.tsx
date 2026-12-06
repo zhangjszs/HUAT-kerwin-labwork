@@ -100,6 +100,7 @@ export default function Win7Desktop({
 	>(initialTarget ? 'linked' : 'room');
 	const [holdRoom, setHoldRoom] = useState(Boolean(initialTarget));
 	const [roomAvailable, setRoomAvailable] = useState(false);
+	const [resetRevision, setResetRevision] = useState(0);
 	const initialReveal = useRef(Boolean(initialTarget));
 	const [selection, setSelection] = useState<DesktopTarget | null>(initialTarget);
 	const enter = useCallback(() => setRoomPhase((phase) => (phase === 'room' ? 'entering' : phase)), []);
@@ -372,6 +373,7 @@ export default function Win7Desktop({
 							seated={roomPhase === 'entering' || roomPhase === 'desktop' || roomPhase === 'leaving'}
 							sit={powered ? enter : noop}
 							arrived={cameraArrived}
+							resetRevision={resetRevision}
 							interactive={roomPhase === 'room'}
 							dark={preferences.dark}
 							powered={powered}
@@ -388,6 +390,7 @@ export default function Win7Desktop({
 							t={t}
 							busy={roomPhase !== 'room'}
 							enter={enter}
+							resetView={() => setResetRevision((revision) => revision + 1)}
 							dark={preferences.dark}
 							changeTheme={theme}
 							muted={muted}

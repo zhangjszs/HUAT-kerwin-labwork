@@ -6,7 +6,8 @@ import CrtMonitorMesh from './CrtMonitorMesh';
 import LabRoomMesh from './LabRoomMesh';
 import CurvedScreen from './CurvedScreen';
 import { getStatsSnapshot, subscribeStats } from '../../lib/stats-client';
-import CameraRig, { roomCamera, roomFov } from './CameraRig';
+import CameraRig from './CameraRig';
+import { roomCamera, roomFov } from './room-framing';
 
 const ignorePreviewAction = () => {};
 export type SceneProps = {
@@ -15,6 +16,7 @@ export type SceneProps = {
 	wallpaper: 'harmony' | 'bliss';
 	scan: boolean;
 	seated: boolean;
+	resetRevision: number;
 	sit: () => void;
 	dark: boolean;
 	powered: boolean;
@@ -83,7 +85,7 @@ export default function CrtScene(props: SceneProps) {
 				ready={props.ready}
 				action={ignorePreviewAction}
 			/>
-			<CameraRig seated={props.seated} sit={props.sit} arrived={props.arrived} />
+			<CameraRig seated={props.seated} resetRevision={props.resetRevision} sit={props.sit} arrived={props.arrived} />
 		</Canvas>
 	);
 }

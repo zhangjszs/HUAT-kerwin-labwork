@@ -237,3 +237,22 @@ function paintLabReport(context: CanvasRenderingContext2D) {
 export function useLabReport() {
 	return useRoomTexture(paintLabReport, 106, 150);
 }
+
+function paintWindowSpill(context: CanvasRenderingContext2D) {
+	// A fixed gobo: two pane stripes and the opaque mullions, defocused on the tiles.
+	const light = context.createLinearGradient(0, 20, 0, 242);
+	light.addColorStop(0, 'rgba(255,255,255,0)');
+	light.addColorStop(0.22, 'rgba(255,255,255,0.91)');
+	light.addColorStop(0.62, 'rgba(255,255,255,0.71)');
+	light.addColorStop(1, 'rgba(255,255,255,0)');
+	context.fillStyle = light;
+	context.filter = 'blur(5px)';
+	for (const x of [18, 68]) {
+		context.fillRect(x, 20, 41, 112);
+		context.fillRect(x, 142, 41, 101);
+	}
+}
+
+export function useWindowSpill() {
+	return useRoomTexture(paintWindowSpill, 128, 256);
+}

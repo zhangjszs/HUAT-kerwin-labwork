@@ -98,3 +98,18 @@
 		animation: room-enter-desktop 180ms ease-out both;
 	}
 }
+
+.room-gesture-hint {
+	position: absolute;
+	inset-inline-start: -1px;
+	top: calc(100% + 0.35rem);
+	width: max-content;
+	max-width: min(20rem, 85vw);
+	padding: 0.27rem 0.52rem;
+	margin: 0;
+	border: 1px solid #a6cee855;
+	border-radius: 0.36rem;
+	background: #101f2be0;
+	color: #e0f1fc;
+	pointer-events: none;
+}

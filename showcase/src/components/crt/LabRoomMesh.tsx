@@ -4,6 +4,7 @@ import { Blocks, type Block } from './Blocks';
 import ContactShadows from './ContactShadows';
 import CrtMonitorMesh from './CrtMonitorMesh';
 import DeskDetails from './DeskDetails';
+import RoomLighting from './RoomLighting';
 import { useCrtMaterials, useTrafficMarquee } from './materials';
 import { stationXs, worktopY } from './station-layout';
 
@@ -204,6 +205,7 @@ export default function LabRoomMesh({
 				</mesh>
 				{dark && <pointLight position={[0, -0.42, 0.61]} color="#ec3026" intensity={2.7} distance={3.5} decay={2} />}
 			</group>
+			<RoomLighting dark={dark} />
 			<ContactShadows dark={dark} />
 			<DeskDetails />
 			<Blocks boxes={steel} color="#4c6059" />
