@@ -1,5 +1,5 @@
 export const apps = ['explorer', 'reader', 'labs', 'about'] as const;
-export type App = (typeof apps)[number] | 'system' | 'traffic' | 'games';
+export type App = (typeof apps)[number] | 'system' | 'traffic' | 'games' | 'cmd' | 'paint';
 export const workstationLabel = [
 	'切换到现代 Ubuntu 工作站（Kerwin Lab OS）',
 	'Switch to Modern Ubuntu Workstation (Kerwin Lab OS)',
@@ -15,6 +15,8 @@ export type Locale = 'zh' | 'en';
 export type Translate = (zh: string, en: string) => string;
 export const labels: Record<App, [string, string]> = {
 	games: ['游戏', 'Games'],
+	cmd: ['命令提示符', 'Command Prompt'],
+	paint: ['画图', 'Paint'],
 	traffic: ['机房流量监控', 'Lab Traffic Monitor'],
 	system: ['系统属性', 'System Properties'],
 	explorer: ['计算机 · 课程档案', 'Computer · Labwork'],

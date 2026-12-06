@@ -1,0 +1,108 @@
+.aero-paint {
+	display: grid;
+	min-width: 0;
+	max-width: 100%;
+	padding: 0.5rem;
+	box-sizing: border-box;
+	gap: 0.42rem;
+	align-content: start;
+}
+
+.aero-paint :is(.paint-tools, .paint-actions, .paint-colors) {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.3rem;
+	align-items: center;
+	min-width: 0;
+}
+
+.aero-paint :is(.paint-tools, .paint-actions) button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.25rem;
+	min-height: 2rem;
+	font: inherit;
+	font-size: 0.86rem;
+}
+
+.aero-paint .paint-tools svg {
+	width: 1rem;
+	height: 1rem;
+	flex: none;
+}
+
+.aero-paint .paint-tools button[aria-pressed='true'] {
+	border-color: #336da1;
+	background: linear-gradient(#ebf8ff, #a7d5f4);
+	box-shadow: inset 0 0 0 1px #4d89bb;
+}
+
+.aero-paint .paint-tools label {
+	display: flex;
+	gap: 0.22rem;
+	align-items: center;
+	font-size: 0.86rem;
+}
+
+.aero-paint .paint-tools select {
+	width: auto;
+	min-height: 2rem;
+	font: inherit;
+}
+
+.aero-paint .paint-colors button {
+	display: grid;
+	width: 1.88rem;
+	height: 1.88rem;
+	place-items: center;
+	padding: 0.13rem;
+}
+
+.aero-paint .paint-colors button[aria-pressed='true'] {
+	box-shadow: inset 0 0 0 2px #3177ad;
+}
+
+.aero-paint .paint-colors span {
+	width: 100%;
+	height: 100%;
+	border: 1px solid #51677d;
+	border-radius: 0.1rem;
+	box-sizing: border-box;
+}
+
+.aero-paint .paint-paper {
+	min-width: 0;
+	max-width: min(100%, 40rem);
+	border: 1px solid #677f91;
+	box-sizing: border-box;
+	background: #fff;
+}
+
+.aero-paint canvas {
+	display: block;
+	width: 100%;
+	height: auto;
+	aspect-ratio: 8 / 5;
+	background: #fff;
+	cursor: crosshair;
+	touch-action: none;
+}
+
+.aero-paint canvas:focus-visible {
+	outline: 2px solid #176fb4;
+	outline-offset: -2px;
+}
+
+.aero-paint .paint-actions span,
+.aero-paint .paint-notice {
+	font-size: 0.8rem;
+}
+
+.aero-paint .paint-notice {
+	margin: 0;
+}
+
+.aero-paint [data-paint-action='undo']:disabled {
+	opacity: 0.55;
+}

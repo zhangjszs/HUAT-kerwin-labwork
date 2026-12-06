@@ -37,6 +37,32 @@ export default function Icon({ name }: { name: IconName }) {
 	const art = {
 		network,
 		traffic: network,
+		cmd: (
+			<>
+				<rect x="2" y="5" width="28" height="22" rx="2.5" fill="#182532" stroke={line} />
+				<path d="M3 8h26" stroke="#9eb5ca" />
+				<path
+					d="M11 13H6v8h5m4-6h.2m-.2 4h.2m3-6 3 8m2-7 4 3-4 3"
+					fill="none"
+					stroke="#ebf6fd"
+					strokeWidth="1.35"
+					strokeLinecap="round"
+				/>
+			</>
+		),
+		paint: (
+			<>
+				<path
+					d="M18 3C9 2 3 8 3 16c0 7 5 12 12 12 3 0 4-2 3-4-1-2 .2-4 2-4h4c8-1 5-15-6-17Z"
+					fill={fill}
+					stroke={line}
+				/>
+				<circle cx="10" cy="10" r="2.2" fill="#e43841" />
+				<circle cx="8" cy="16" r="2.2" fill="#ffd13e" />
+				<circle cx="12" cy="22" r="2.2" fill="#39a66b" />
+				<path d="m15 20 4-3 9-11c1-1 2 0 1 1l-7 12-4 3-3 2z" fill="#344c72" stroke="#fcf1d3" />
+			</>
+		),
 		games: (
 			<>
 				<rect x="6" y="4" width="15" height="22" rx="2" transform="rotate(-14 13 15)" fill={fill} stroke={line} />

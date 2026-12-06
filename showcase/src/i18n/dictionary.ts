@@ -90,6 +90,12 @@ export const dictionary = {
 			"I'm Kerwin, a Computer Science student passionate about software engineering, data science, and mobile development. This site collects my coursework, lab experiments, and side projects from HUAT.",
 		'about.background.p2':
 			'I believe in learning by doing. Every project here represents a real problem I tackled, a technology I explored, or a concept I struggled to understand and eventually mastered.',
+		'about.contact.title': 'Contact and site links',
+		'about.contact.labos':
+			'This 2010 computer lab keeps the Windows 7 file tree, course experiments, and classic games. Use Command Prompt to browse the archive or Paint to save a local PNG.',
+		'about.contact.courses': 'archived courses',
+		'about.contact.routes': 'static routes',
+		'about.contact.workstation': 'Modern Ubuntu workstation (Kerwin Lab OS)',
 		'about.skills.eyebrow': 'Capabilities',
 		'about.skills.title': 'Tech',
 		'about.skills.titleAccent': 'Stack',
@@ -202,6 +208,12 @@ export const dictionary = {
 			'我是 Kerwin，一名热爱软件工程、数据科学和移动开发的计算机科学专业毕业生。本网站收录了我在 HUAT 的课程作业、实验项目和课外实践。',
 		'about.background.p2':
 			'我相信在实践中学习。这里的每个项目都代表了我解决过的真实问题、探索过的技术，或者曾经难以理解最终掌握的概念。',
+		'about.contact.title': '联系与双站入口',
+		'about.contact.labos':
+			'这座 2010 年机房保留了 Win7 风格的文件树、课程实验箱和小游戏，也能用命令提示符查档案、用画图保存本地 PNG。',
+		'about.contact.courses': '门建档课程',
+		'about.contact.routes': '条静态路由',
+		'about.contact.workstation': '现代 Ubuntu 工作站（Kerwin Lab OS）',
 		'about.skills.eyebrow': '能力',
 		'about.skills.title': '技术',
 		'about.skills.titleAccent': '栈',

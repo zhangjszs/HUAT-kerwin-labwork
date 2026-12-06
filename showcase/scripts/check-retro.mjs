@@ -29,12 +29,12 @@ const assetRoot = new URL('_astro/', dist);
 const scene = readdirSync(assetRoot).filter((name) => /^CrtScene\..*\.js$/.test(name));
 assert.equal(scene.length, 1, 'CRT runtime must have its own generated chunk');
 assert.ok(!home.includes(scene[0]), 'Homepage HTML must not preload the CRT runtime');
-for (const entry of ['GamesApp', 'Minesweeper', 'Solitaire', 'PurblePairs']) {
+for (const entry of ['GamesApp', 'Minesweeper', 'Solitaire', 'PurblePairs', 'CmdApp', 'PaintApp']) {
 	const chunks = readdirSync(assetRoot).filter((name) => name.startsWith(entry + '.') && name.endsWith('.js'));
 	assert.equal(chunks.length, 1, `${entry} must remain in its own JavaScript chunk`);
 	assert.ok(!home.includes(chunks[0]), `Homepage HTML must not load ${entry}`);
 }
-assert.doesNotMatch(home, /\.aero-games\s*\{/, 'Game styling must stay out of initial HTML');
+assert.doesNotMatch(home, /\.(?:aero-games|aero-cmd|aero-paint)\s*\{/, 'App styling must stay out of initial HTML');
 const bytes = gzipSync(readFileSync(new URL(scene[0], assetRoot))).byteLength;
 assert.ok(bytes < 350_000, `CRT runtime exceeded its 350 kB gzip budget: ${bytes} bytes`);
 console.log(

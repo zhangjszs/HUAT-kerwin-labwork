@@ -1,6 +1,12 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import RadarChart from '../components/RadarChart.astro';
+import { getCollection } from 'astro:content';
+import { siteLinks } from '../lib/site-links';
+
+const [courses, articles] = await Promise.all([getCollection('projects'), getCollection('deep-dives')]);
+// Home, About, both indexes, and the static 404 page.
+const staticRoutes = courses.length + articles.length + 5;
 
 const radarCategories = [
 	{ category: 'Java', skills: ['Spring', 'Servlet', 'Swing', 'Maven'], level: 85 },
@@ -92,6 +98,25 @@ const timeline = [
 			</div>
 		</section>
 
+		<section class="section labos-contact" id="contact" aria-labelledby="contact-title">
+			<h2 class="section-title" id="contact-title" data-i18n="about.contact.title">联系与双站入口</h2>
+			<p data-i18n="about.contact.labos">
+				这座 2010 年机房保留了 Win7 风格的文件树、课程实验箱和小游戏，也能用命令提示符查档案、用画图保存本地 PNG。
+			</p>
+			<p class="labos-counts">
+				<span><strong>{courses.length}</strong> <span data-i18n="about.contact.courses">门建档课程</span></span>
+				<span><strong>{staticRoutes}</strong> <span data-i18n="about.contact.routes">条静态路由</span></span>
+			</p>
+			<ul class="labos-contact-links">
+				<li>
+					<a href={siteLinks.workstation} data-i18n="about.contact.workstation">现代 Ubuntu 工作站（Kerwin Lab OS）</a>
+				</li>
+				<li><a href={siteLinks.source} data-i18n="archive.source">GitHub 源码仓库</a></li>
+				<li><a href={siteLinks.email}>zhangjszs@foxmail.com</a></li>
+				<li><a href={siteLinks.homepage} data-i18n="nav.personal">个人主页</a></li>
+			</ul>
+		</section>
+
 		<!-- Skills -->
 		<section class="section section-alt reveal">
 			<span class="section-eyebrow" data-i18n="about.skills.eyebrow">Capabilities</span>
@@ -120,6 +145,21 @@ const timeline = [
 	</main>
 
 	<style>
+		.labos-contact {
+			scroll-margin-top: 5rem;
+		}
+		.labos-counts,
+		.labos-contact-links {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.45rem 1.2rem;
+		}
+		.labos-contact-links {
+			margin-top: 0.65rem;
+			padding-left: 1.1rem;
+			overflow-wrap: anywhere;
+		}
+
 		/* ===== Hero ===== */
 		.hero-section {
 			position: relative;

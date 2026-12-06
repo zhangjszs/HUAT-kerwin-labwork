@@ -60,6 +60,12 @@
 - 🤝 **分享学习成果**：为学弟学妹和同学提供学习参考
 - � **持续改进**：通过开源协作不断完善
 
+### 🖥️ 2010 机房 · Win7 课程档案
+
+[打开 HUAT Labwork](https://huat-kerwin-labwork.pages.dev/)：**25 门建档课程、34 条静态路由**。从 Win7 开始菜单或文件树浏览课程，体验课程实验箱、扫雷／纸牌接龙／翻牌配对，或打开[命令提示符](https://huat-kerwin-labwork.pages.dev/?app=cmd)与[画图](https://huat-kerwin-labwork.pages.dev/?app=paint)。命令提示符只操作站内虚拟档案，画图导出 PNG 留在本机。
+
+[现代 Ubuntu 工作站（Kerwin Lab OS）](https://zhangjszs.github.io/kerwin-lab-os/) · [个人主页](https://zhangjszs.github.io/) · [关于我与联系](https://huat-kerwin-labwork.pages.dev/about/#contact)
+
 ### ⚠️ 重要提示
 
 - 📝 本仓库代码**仅供学习交流和参考**，欢迎通过 [Issues](https://github.com/zhangjszs/HUAT-kerwin-labwork/issues) 提出建议

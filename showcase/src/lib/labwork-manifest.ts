@@ -1,6 +1,8 @@
 import { getCollection } from 'astro:content';
 
-const source = 'https://github.com/zhangjszs/HUAT-kerwin-labwork';
+import { siteLinks } from './site-links';
+
+const { source } = siteLinks;
 
 function safeHttps(value?: string): string | undefined {
 	if (!value) return;
@@ -80,8 +82,7 @@ export async function buildLabworkManifest() {
 			relatedProject: data.relatedProject,
 		})),
 		about: '/about/',
-		source,
-		homepage: 'https://zhangjszs.github.io/',
+		...siteLinks,
 	};
 }
 

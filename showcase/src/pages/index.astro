@@ -21,7 +21,7 @@ const launchSlugs = [...manifest.projects, ...manifest.articles].map((item) => i
 
 <BaseLayout labos title="HUAT Labwork · 计科课程档案" description={zh['archive.intro']}>
 	<div id="labos-preboot" aria-label="开机中 / Starting up">
-		<p>HUAT CS-LAB BIOS v2.4<br />Checking Labwork Archive (27 pages)... OK</p>
+		<p>HUAT CS-LAB BIOS v2.4<br />Checking Labwork Archive... OK</p>
 		<button type="button" id="labos-skip">跳过 / Skip</button>
 	</div>
 	<script define:vars={{ bootSessionKey: BOOT_SESSION_KEY, desktopApps, launchSlugs }}>

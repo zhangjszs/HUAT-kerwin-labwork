@@ -50,7 +50,7 @@ export default function BootSplash({
 				<p className="labos-bios">
 					HUAT CS-LAB BIOS v2.4
 					<br />
-					Checking Labwork Archive (27 pages)... OK
+					Checking Labwork Archive... OK
 				</p>
 			) : (
 				<>

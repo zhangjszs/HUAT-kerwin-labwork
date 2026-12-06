@@ -27,9 +27,22 @@ export default function SystemInfoApp({ manifest, t }: { manifest: LabworkManife
 					)}
 				</dd>
 			</dl>
-			<a className="aero-system-workstation" href={manifest.homepage} target="_blank" rel="noopener noreferrer">
-				{t(...workstationLabel)} ↗
-			</a>
+			<nav aria-label={t('工作站与联系', 'Workstation and contact')}>
+				<a className="aero-system-workstation" href={manifest.workstation} target="_blank" rel="noopener noreferrer">
+					{t(...workstationLabel)} ↗
+				</a>
+				<a className="aero-system-workstation" href={manifest.source} target="_blank" rel="noopener noreferrer">
+					{t('GitHub 源码仓库', 'GitHub source repository')} ↗
+				</a>
+				<a
+					className="aero-system-workstation"
+					href={manifest.about + '#contact'}
+					target="_blank"
+					rel="noopener noreferrer"
+				>
+					{t('联系我 / 关于我', 'Contact / About me')} ↗
+				</a>
+			</nav>
 		</div>
 	);
 }

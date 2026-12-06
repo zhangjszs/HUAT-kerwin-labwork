@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
 import type { LabworkManifest } from '../../lib/labwork-manifest';
-import { apps, labels, workstationLabel, readPreferences, type App, type Translate } from './model';
+import { apps, labels, readPreferences, type App, type Translate } from './model';
 import Taskbar from './Taskbar';
 import type { DesktopTarget } from './desktop-target';
 import DesktopContextMenu, { type MenuPoint } from './DesktopContextMenu';
@@ -19,6 +19,8 @@ import './win7-aero.css';
 import './snap.css';
 
 const noop = () => {};
+const CmdApp = lazy(() => import('./apps/CmdApp'));
+const PaintApp = lazy(() => import('./apps/PaintApp'));
 const GamesApp = lazy(() => import('./apps/games/GamesApp'));
 const NotepadApp = lazy(() => import('./apps/NotepadApp'));
 const SystemInfoApp = lazy(() => import('./apps/SystemInfoApp'));
@@ -300,9 +302,7 @@ export default function Win7Desktop({
 		setWindows((items) => items.filter((item) => item.id !== id));
 		requestAnimationFrame(() =>
 			surface.current
-				?.querySelector<HTMLButtonElement>(
-					id === 'system' || id === 'traffic' || id === 'games' ? '.aero-start' : `[data-launch="${id}"]`
-				)
+				?.querySelector<HTMLButtonElement>(!apps.some((app) => app === id) ? '.aero-start' : `[data-launch="${id}"]`)
 				?.focus()
 		);
 	}
@@ -464,7 +464,12 @@ export default function Win7Desktop({
 											{t(...labels[id])}
 										</button>
 									))}
-									<a href={manifest.homepage} target="_blank" rel="noopener noreferrer" title={t(...workstationLabel)}>
+									<a
+										href={manifest.homepage}
+										target="_blank"
+										rel="noopener noreferrer"
+										title={t('个人主页', 'Personal homepage')}
+									>
 										<Icon name="home" />
 										{t('个人主页', 'Homepage')}
 									</a>
@@ -532,6 +537,22 @@ export default function Win7Desktop({
 												<GamesApp selection={selection?.id === 'games' ? selection : null} t={t} play={sounds.play} />
 											</Suspense>
 										)}
+										{win.id === 'cmd' && (
+											<Suspense fallback={loadingWindow}>
+												<CmdApp
+													manifest={manifest}
+													t={t}
+													play={sounds.play}
+													openTarget={openTarget}
+													close={() => close('cmd')}
+												/>
+											</Suspense>
+										)}
+										{win.id === 'paint' && (
+											<Suspense fallback={loadingWindow}>
+												<PaintApp t={t} play={sounds.play} />
+											</Suspense>
+										)}
 										{win.id === 'traffic' && (
 											<Suspense fallback={loadingWindow}>
 												<TrafficApp manifest={manifest} t={t} openPage={openTrafficPage} />
@@ -575,7 +596,6 @@ export default function Win7Desktop({
 								muted={muted}
 								toggleMute={toggleMute}
 								wallpaper={switchWallpaper}
-								homepage={manifest.homepage}
 								onReturnRoom={canReturn && !focus ? returnToRoom : undefined}
 							/>
 						</div>

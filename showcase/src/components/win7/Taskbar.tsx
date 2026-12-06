@@ -23,7 +23,6 @@ type Props = {
 	muted: boolean;
 	toggleMute: () => void;
 	wallpaper: () => void;
-	homepage: string;
 	onReturnRoom?: () => void;
 };
 
@@ -45,7 +44,6 @@ export default function Taskbar({
 	muted,
 	toggleMute,
 	wallpaper,
-	homepage,
 	onReturnRoom,
 }: Props) {
 	const [start, setStart] = useState(false);
@@ -135,12 +133,12 @@ export default function Taskbar({
 					<Icon name="user" /> HUAT-PC042 · Kerwin
 				</strong>
 				<div className="aero-start-links" hidden={searching}>
-					{apps.map(launchEntry)}
+					{apps.filter((id) => id !== 'about').map(launchEntry)}
 					<button type="button" onClick={wallpaper}>
 						<Icon name="wallpaper" /> {t('切换壁纸', 'Switch wallpaper')}
 					</button>
 					<a
-						href={homepage}
+						href={manifest.workstation}
 						target="_blank"
 						rel="noopener noreferrer"
 						title={t(...workstationLabel)}
@@ -148,10 +146,21 @@ export default function Taskbar({
 					>
 						<Icon name="home" /> {t(...workstationLabel)}
 					</a>
+					<a href={manifest.source} target="_blank" rel="noopener noreferrer">
+						<Icon name="github" /> {t('GitHub 源码', 'GitHub source')}
+					</a>
+					<button type="button" onClick={() => choose({ id: 'about' })}>
+						<Icon name="about" /> {t('联系我 / 关于我', 'Contact / About me')}
+					</button>
+					<a href={manifest.email}>
+						<Icon name="user" /> {t('邮件联系', 'Email me')}
+					</a>
 					<a href="/?mode=classic">{t('经典阅读', 'Classic reading')}</a>
 					<button type="button" data-launch-games onClick={() => choose({ id: 'games' })}>
 						<Icon name="games" /> {t(...labels.games)}
 					</button>
+					{launchEntry('cmd')}
+					{launchEntry('paint')}
 					{launchEntry('system')}
 					{launchEntry('traffic')}
 					{onReturnRoom && (

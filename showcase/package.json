@@ -18,8 +18,9 @@
 		"check-content": "node scripts/check-content.mjs",
 		"check-retro": "node scripts/check-retro.mjs",
 		"check-stats": "node --test scripts/check-stats.test.mjs",
-		"ci": "npm run format:check && npm run check && npm run build && npm run check-content && npm run check-retro && npm run check-stats && npm run check-games",
-		"check-games": "node --test scripts/check-minesweeper.test.mjs scripts/check-solitaire.test.mjs scripts/check-pairs.test.mjs"
+		"ci": "npm run format:check && npm run check && npm run build && npm run check-content && npm run check-retro && npm run check-stats && npm run check-games && npm run check-cmd",
+		"check-games": "node --test scripts/check-minesweeper.test.mjs scripts/check-solitaire.test.mjs scripts/check-pairs.test.mjs",
+		"check-cmd": "node --test scripts/check-cmd.test.mjs"
 	},
 	"dependencies": {
 		"@astrojs/markdown-remark": "^7.3.0",
