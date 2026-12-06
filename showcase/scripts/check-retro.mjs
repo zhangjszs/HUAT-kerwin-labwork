@@ -21,11 +21,19 @@ const manifest = JSON.parse(
 	)
 );
 assert.ok(manifest.projects.length > 0 && manifest.articles.length > 0);
+assert.equal(
+	manifest.engineeringLab,
+	'https://zhangjszs.github.io/kerwin-lab-os/?open=engineeringlab',
+	'The modern workstation shortcut must open the Engineering Lab'
+);
 for (const url of [manifest.about, ...manifest.projects.map((p) => p.url), ...manifest.articles.map((a) => a.url)]) {
 	assert.match(url, /^\/(?:[\w-]+\/)+$/);
 	assert.ok(existsSync(new URL(`${url.slice(1)}index.html`, dist)), `Static route missing: ${url}`);
 }
 const assetRoot = new URL('_astro/', dist);
+const mount = readdirSync(assetRoot).find((name) => /^mount\..*\.js$/.test(name));
+assert.ok(mount, 'The desktop must have a generated mount entry');
+assert.match(readFileSync(new URL(mount, assetRoot), 'utf8'), /Kerwin Lab OS\.exe/);
 const scene = readdirSync(assetRoot).filter((name) => /^CrtScene\..*\.js$/.test(name));
 assert.equal(scene.length, 1, 'CRT runtime must have its own generated chunk');
 assert.ok(!home.includes(scene[0]), 'Homepage HTML must not preload the CRT runtime');

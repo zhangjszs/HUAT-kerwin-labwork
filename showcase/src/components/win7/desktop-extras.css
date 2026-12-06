@@ -185,7 +185,7 @@
 	color: #eaf4ff;
 }
 
-/* Seven built-in shortcuts still occupy two columns on a desktop and three at 320 px. */
+/* Eight built-in shortcuts occupy two columns on a desktop and three at 320 px. */
 .aero-icons {
 	grid-template-rows: repeat(4, minmax(3.7rem, auto));
 }

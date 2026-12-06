@@ -245,11 +245,11 @@ export default function Taskbar({
 							<Icon name="reader" />
 							<span>{t('经典阅读', 'Classic reading')}</span>
 						</a>
-						<a href={manifest.workstation} target="_blank" rel="noopener noreferrer" title={t(...workstationLabel)}>
-							<Icon name="home" />{' '}
+						<a href={manifest.engineeringLab} target="_blank" rel="noopener noreferrer" title={t(...workstationLabel)}>
+							<Icon name="workstation" />{' '}
 							<span>
-								{t('Ubuntu 工作站', 'Ubuntu workstation')}
-								<small>Kerwin Lab OS</small>
+								{t('现代工程工作站', 'Modern engineering workstation')}
+								<small>Kerwin Lab OS.exe</small>
 							</span>
 						</a>
 						<a href={manifest.source} target="_blank" rel="noopener noreferrer">

@@ -4,6 +4,7 @@ import type { App } from './model';
 export type IconName =
 	| App
 	| 'home'
+	| 'workstation'
 	| 'github'
 	| 'start'
 	| 'user'
@@ -163,6 +164,17 @@ export default function Icon({ name }: { name: IconName }) {
 				<path d="M7 9h18v10H7Z" fill="#145582" />
 				<path d="M9 15h4l2-4 3 6 2-3h3" fill="none" stroke="#b9f4ff" strokeWidth="1.5" />
 				<path d="M13 24h6v3h4v2H9v-2h4Z" fill={fill} stroke={line} />
+			</>
+		),
+		workstation: (
+			<>
+				<rect x="3" y="4" width="26" height="19" rx="2.5" fill={fill} stroke={line} />
+				<path d="M6 7h20v13H6Z" fill="#29253a" />
+				<circle cx="16" cy="13.5" r="4.25" fill="#e66539" />
+				<path d="M14.25 13.5h3.5m-1.75-1.75v3.5" stroke="#fff4eb" strokeWidth="1.25" />
+				<path d="M13 23h6v4h4v2H9v-2h4Z" fill={fill} stroke={line} />
+				<rect x="2" y="21" width="9" height="9" rx="1.25" fill="#fff" stroke={line} />
+				<path d="M4.5 27.5l4-4m-3 0h3v3" fill="none" stroke={line} strokeWidth="1.25" />
 			</>
 		),
 		home: (

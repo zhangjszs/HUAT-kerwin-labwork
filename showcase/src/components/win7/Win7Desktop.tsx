@@ -588,6 +588,20 @@ export default function Win7Desktop({
 										</button>
 									))}
 									<a
+										href={manifest.engineeringLab}
+										data-desktop-icon="workstation"
+										data-selected={marquee.selected.has('workstation')}
+										target="_blank"
+										rel="noopener noreferrer"
+										title={t(
+											'前往现代工程工作站（在新标签页打开）',
+											'Open the modern engineering workstation in a new tab'
+										)}
+									>
+										<Icon name="workstation" />
+										Kerwin Lab OS.exe
+									</a>
+									<a
 										href={manifest.homepage}
 										data-desktop-icon="home"
 										data-selected={marquee.selected.has('home')}
