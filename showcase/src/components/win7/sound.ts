@@ -46,7 +46,8 @@ export function createSounds() {
 	let booted = false;
 	let started = false;
 	let unlocking: Promise<void> | undefined;
-	function play(name: Sound) {
+	let queued: Sound | undefined;
+	function emit(name: Sound) {
 		if (muted || !context || context.state !== 'running' || !output) return;
 		try {
 			for (const [hz, delay, length, volume, wave = 'sine', end] of sounds[name]) {
@@ -74,10 +75,17 @@ export function createSounds() {
 	function startup() {
 		if (!started && booted && !muted && context?.state === 'running') {
 			started = true;
-			play('startup');
+			emit('startup');
 		}
 	}
-	function unlock() {
+	function play(name: Exclude<Sound, 'startup'>) {
+		started = true;
+		if (muted) return;
+		if (context?.state === 'running') emit(name);
+		else if (unlocking) queued = name;
+	}
+	function unlock(allowStartup: boolean) {
+		if (!allowStartup) started = true;
 		if (muted || unlocking) return;
 		try {
 			if (!context) {
@@ -93,10 +101,14 @@ export function createSounds() {
 			}
 			unlocking = context
 				.resume()
-				.then(startup)
+				.then(() => {
+					if (queued) emit(queued);
+					else startup();
+				})
 				.catch(() => {})
 				.finally(() => {
 					unlocking = undefined;
+					queued = undefined;
 				});
 		} catch {
 			/* not supported, or blocked by autoplay policy */
@@ -111,6 +123,7 @@ export function createSounds() {
 		},
 		setMuted: (value: boolean) => {
 			muted = value;
+			if (muted) queued = undefined;
 			if (output && context) output.gain.setTargetAtTime(value ? 0 : 0.6, context.currentTime, 0.015);
 			try {
 				localStorage.setItem(key, String(value));

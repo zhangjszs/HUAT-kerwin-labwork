@@ -53,6 +53,14 @@ export default function Icon({ name }: { name: IconName }) {
 				<path d="M10 3v5m5-5v5m5-5v5" stroke="#23466a" strokeWidth="1.5" />
 			</>
 		),
+		system: (
+			<>
+				<rect x="4" y="5" width="24" height="18" rx="2" fill={fill} stroke={line} />
+				<path d="M7 9h18v10H7Z" fill="#145582" />
+				<path d="M9 15h4l2-4 3 6 2-3h3" fill="none" stroke="#b9f4ff" strokeWidth="1.5" />
+				<path d="M13 24h6v3h4v2H9v-2h4Z" fill={fill} stroke={line} />
+			</>
+		),
 		home: (
 			<>
 				<circle cx="16" cy="16" r="13" fill={fill} stroke={line} />

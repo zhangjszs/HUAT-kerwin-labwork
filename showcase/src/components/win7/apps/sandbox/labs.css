@@ -1,0 +1,171 @@
+.aero-labs {
+	--lab-rule: #839cb4;
+	display: grid;
+	min-width: 0;
+	gap: 0.65rem;
+}
+.aero-lab-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.15rem;
+	border-bottom: 1px solid var(--lab-rule);
+}
+.aero-lab-tabs button {
+	flex: 0 1 auto;
+	min-height: 2rem;
+	padding: 0.25rem 0.6rem;
+	border: 1px solid var(--lab-rule);
+	border-radius: 0.35rem 0.35rem 0 0;
+	background: linear-gradient(#f6fbff, #d2e1ed);
+	color: #173954;
+}
+.aero-lab-tabs button[aria-selected='true'] {
+	background: linear-gradient(#fff, #e2f2ff);
+	border-color: #4386b8;
+	box-shadow: inset 0 2px #fff;
+	font-weight: 700;
+}
+.aero-lab-panel,
+.aero-lab-reader {
+	min-width: 0;
+}
+.aero-lab-maze {
+	display: grid;
+	grid-template-columns: repeat(7, minmax(0, 1fr));
+	max-width: 20rem;
+	gap: 3px;
+	margin-block: 0.5rem;
+}
+.aero-lab-maze > * {
+	appearance: none;
+	display: grid;
+	place-items: center;
+	min-width: 0;
+	padding: 0;
+	aspect-ratio: 1;
+	border: 1px solid #6d8ca6;
+	border-radius: 0.15rem;
+	background: #edf5fb;
+	color: #153750;
+	font-weight: bold;
+}
+.aero-lab-maze button[aria-pressed='true'] {
+	background: repeating-linear-gradient(135deg, #344b61 0 4px, #4a6176 4px 5px);
+}
+.aero-lab-maze button[data-explored='true'] {
+	background: #d2c6ed;
+}
+.aero-lab-maze button[data-path='true'] {
+	background: #79bbe5;
+	box-shadow: inset 0 0 0 2px #143c5e;
+}
+.aero-lab-maze [data-endpoint] {
+	background: #eaf4ca;
+}
+.aero-lab-maze button:focus-visible {
+	outline: 2px solid #086fa6;
+	outline-offset: 1px;
+}
+.aero-labs [role='status'] {
+	min-height: 1.5em;
+	margin-block: 0.5rem;
+}
+.aero-lab-sliders {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+	gap: 0.55rem;
+}
+.aero-lab-sliders label {
+	display: grid;
+	min-width: 0;
+}
+.aero-lab-sliders input,
+.aero-lab-quantum input {
+	width: 100%;
+	min-width: 0;
+}
+.aero-lab-sliders output,
+.aero-lab-quantum output {
+	font-variant-numeric: tabular-nums;
+	font-weight: bold;
+}
+.aero-lab-queue {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+	align-items: center;
+	gap: 0.5rem;
+	margin-block: 0.65rem;
+}
+.aero-lab-queue svg {
+	display: block;
+	width: 100%;
+	max-width: 15rem;
+	background: #f8fbfe;
+	border-radius: 0.35rem;
+}
+.aero-lab-stats {
+	margin: 0;
+	font-size: 0.85em;
+}
+.aero-lab-stats div {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 0.25rem;
+	padding: 0.125rem 0.375rem;
+	border-inline-start: 3px solid transparent;
+}
+.aero-lab-stats dd {
+	margin: 0;
+	font-variant-numeric: tabular-nums;
+	font-weight: bold;
+}
+.aero-lab-stats [data-category='accepted'] {
+	border-color: #327aaf;
+}
+.aero-lab-stats [data-category='early'] {
+	border-color: #8665a4;
+}
+.aero-lab-stats [data-category='tail'] {
+	border-color: #a05a20;
+}
+.aero-lab-processes {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 0.75rem;
+	list-style: none;
+	padding: 0;
+}
+.aero-lab-processes li {
+	white-space: nowrap;
+}
+.aero-lab-processes i {
+	display: inline-block;
+	width: 0.65rem;
+	height: 0.65rem;
+	margin-inline-end: 0.25rem;
+	border-radius: 0.125rem;
+}
+.aero-lab-quantum {
+	display: grid;
+	max-width: 12rem;
+	margin-block-start: 0.5rem;
+}
+.aero-lab-timeline {
+	margin-block: 0.6rem;
+	max-width: 100%;
+	overflow-x: auto;
+}
+.aero-lab-timeline svg {
+	display: block;
+	width: 100%;
+	min-width: 15rem;
+}
+.aero-lab-footer {
+	border-top: 1px solid var(--lab-rule);
+	padding-top: 0.5rem;
+	margin-top: 0.65rem;
+}
+.aero-lab-reader .aero-reader-frame {
+	height: 26rem;
+	min-height: 15rem;
+}

@@ -723,3 +723,107 @@ html:not(.theme-dark) .retro-home {
 		width: min(10rem, 16%);
 	}
 }
+
+.aero-context {
+	position: absolute;
+	z-index: 13;
+	display: grid;
+	gap: 1px;
+	width: min(11rem, 100%);
+	padding: 3px;
+	border: 1px solid #7691a8;
+	border-radius: 3px;
+	color: #14354c;
+	background: #f5f8fc;
+	box-shadow: 0 4px 12px #09182d80;
+}
+.aero-context button {
+	padding: 0.35rem 0.65rem;
+	border: 1px solid transparent;
+	border-radius: 2px;
+	background: transparent;
+	text-align: start;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+.aero-context button:is(:hover, :focus-visible) {
+	outline: none;
+	border-color: #92c4ef;
+	background: linear-gradient(#f4faff, #d6eafb);
+}
+.aero-icons[data-refreshing='true'] {
+	animation: aero-refresh 220ms ease-out;
+}
+@keyframes aero-refresh {
+	from {
+		opacity: 0.32;
+	}
+	to {
+		opacity: 1;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.aero-icons[data-refreshing='true'] {
+		animation: none;
+		outline: 1px solid #eef8ff;
+	}
+}
+.aero-start-workstation {
+	display: flex;
+	align-items: center;
+	gap: 0.45rem;
+	white-space: normal;
+}
+.aero-system-info {
+	padding: clamp(0.65rem, 2vw, 1.35rem);
+}
+.aero-system-breadcrumb {
+	margin-block: 0 0.8rem;
+	padding: 0.3rem 0.5rem;
+	border: 1px solid #91a9bd;
+	border-radius: 3px;
+	background: #eaf4fb;
+	color: #194764;
+}
+.aero-system-info header {
+	display: flex;
+	align-items: center;
+	gap: 0.65rem;
+}
+.aero-system-info header .labos-icon {
+	width: 2.5rem;
+	height: 2.5rem;
+}
+.aero-system-info h2 {
+	font-size: 1.12rem;
+}
+.aero-system-info dl {
+	display: grid;
+	grid-template-columns: minmax(5rem, auto) minmax(0, 1fr);
+	gap: 0.5rem 0.65rem;
+	margin: 0.9rem 0;
+}
+.aero-system-info dt {
+	font-weight: 700;
+}
+.aero-system-info dd {
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+.aero-system-workstation {
+	display: inline-block;
+	padding: 0.4rem 0.65rem;
+	border: 1px solid #82accb;
+	border-radius: 4px;
+	background: #e8f3fc;
+	color: #124b70;
+}
+
+/* The gaps between shortcuts are desktop, not shortcut hit targets. */
+.aero-icons {
+	pointer-events: none;
+}
+.aero-icons :is(button, a) {
+	pointer-events: auto;
+}

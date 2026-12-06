@@ -1,18 +1,23 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
 import type { LabworkManifest } from '../../lib/labwork-manifest';
-import { apps, labels, readPreferences, type App, type Translate } from './model';
+import { apps, labels, workstationLabel, readPreferences, type App, type Translate } from './model';
 import Taskbar from './Taskbar';
+import DesktopContextMenu, { type MenuPoint } from './DesktopContextMenu';
+import { workspacePoint } from './workspace-point';
 import Icon from './Icons';
 import BootSplash from './BootSplash';
 import { rememberBoot } from './boot-session';
 import { createSounds, storedMute } from './sound';
 import WindowManager, { type WindowState } from './WindowManager';
 import ExplorerApp from './apps/ExplorerApp';
-import ReaderApp from './apps/ReaderApp';
-import SandboxApp from './apps/SandboxApp';
+import ReaderApp, { ArchiveFrame } from './apps/ReaderApp';
 import NotepadApp from './apps/NotepadApp';
+import SystemInfoApp from './apps/SystemInfoApp';
 import CrtSceneIsland from '../crt/CrtSceneIsland';
 import './win7-aero.css';
+import './snap.css';
+
+const SandboxApp = lazy(() => import('./apps/SandboxApp'));
 
 export default function Win7Desktop({ manifest, ready }: { manifest: LabworkManifest; ready: () => void }) {
 	const [preferences, setPreferences] = useState(readPreferences);
@@ -45,6 +50,35 @@ export default function Win7Desktop({ manifest, ready }: { manifest: LabworkMani
 		if (hadFocus) requestAnimationFrame(() => document.querySelector<HTMLElement>('.aero-surface')?.focus());
 	}, []);
 	const [focus, setFocus] = useState(false);
+	const [snapPreview, setSnapPreview] = useState(false);
+	const [menu, setMenu] = useState<MenuPoint | null>(null);
+	const [refreshing, setRefreshing] = useState(false);
+	const refreshTimer = useRef(0);
+	const workspace = useRef<HTMLDivElement>(null);
+	const menuFocus = useRef<HTMLElement | null>(null);
+	useEffect(() => () => window.clearTimeout(refreshTimer.current), []);
+	const dismissMenu = useCallback((restore: boolean) => {
+		setMenu(null);
+		if (restore) (menuFocus.current ?? workspace.current)?.focus({ preventScroll: true });
+	}, []);
+	function openMenu(event: MouseEvent<HTMLDivElement>) {
+		if (event.target !== event.currentTarget) return;
+		const anchor =
+			event.clientX || event.clientY
+				? workspacePoint(event.currentTarget, event.clientX, event.clientY)
+				: { x: 8, y: 8 };
+		if (!anchor) return;
+		event.preventDefault();
+		menuFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+		setMenu(anchor);
+	}
+	function refreshIcons() {
+		dismissMenu(true);
+		setRefreshing(true);
+		window.clearTimeout(refreshTimer.current);
+		refreshTimer.current = window.setTimeout(() => setRefreshing(false), 220);
+		sounds.play('notify');
+	}
 	const [closeUp, setCloseUp] = useState(false);
 	const entering = useRef(false);
 	const [windows, setWindows] = useState<WindowState[]>(() =>
@@ -109,7 +143,8 @@ export default function Win7Desktop({ manifest, ready }: { manifest: LabworkMani
 				event.target.closest('[data-sound-toggle]')
 			)
 				return;
-			sounds.unlock();
+			const blank = event instanceof PointerEvent && event.button === 0 && event.target.matches('.aero-workspace');
+			sounds.unlock(blank);
 		}
 		document.addEventListener('pointerdown', gesture, true);
 		document.addEventListener('keydown', gesture, true);
@@ -205,7 +240,11 @@ export default function Win7Desktop({ manifest, ready }: { manifest: LabworkMani
 	function close(id: App) {
 		sounds.play('windowClose');
 		setWindows((items) => items.filter((item) => item.id !== id));
-		requestAnimationFrame(() => surface.current?.querySelector<HTMLButtonElement>(`[data-launch="${id}"]`)?.focus());
+		requestAnimationFrame(() =>
+			surface.current
+				?.querySelector<HTMLButtonElement>(id === 'system' ? '.aero-start' : `[data-launch="${id}"]`)
+				?.focus()
+		);
 	}
 	function theme() {
 		document.querySelector<HTMLElement>('theme-toggle button')?.click();
@@ -218,7 +257,7 @@ export default function Win7Desktop({ manifest, ready }: { manifest: LabworkMani
 		const next = !muted;
 		setMuted(next);
 		sounds.setMuted(next);
-		if (!next) sounds.unlock();
+		if (!next) sounds.unlock(false);
 	}
 	function switchWallpaper() {
 		const next = wallpaper === 'harmony' ? 'bliss' : 'harmony';
@@ -309,9 +348,23 @@ export default function Win7Desktop({ manifest, ready }: { manifest: LabworkMani
 						<div className="crt-desktop-content" inert={power !== 'on'}>
 							<div
 								className="aero-workspace"
+								ref={workspace}
+								tabIndex={0}
+								aria-label={t('桌面工作区', 'Desktop workspace')}
+								onContextMenu={openMenu}
+								onKeyDown={(event) => {
+									if (
+										event.target !== event.currentTarget ||
+										!(event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10'))
+									)
+										return;
+									event.preventDefault();
+									menuFocus.current = event.currentTarget;
+									setMenu({ x: 8, y: 8 });
+								}}
 								onClickCapture={(event) => {
 									const target = event.target as Element;
-									if (target.closest('a, [data-launch], h3 button, .aero-reader-tools button')) sounds.play('click');
+									if (target.closest('a, h3 button, .aero-reader-tools button')) sounds.play('click');
 								}}
 							>
 								{note && (
@@ -328,14 +381,14 @@ export default function Win7Desktop({ manifest, ready }: { manifest: LabworkMani
 										</p>
 									</aside>
 								)}
-								<div className="aero-icons">
+								<div className="aero-icons" data-refreshing={refreshing}>
 									{apps.map((id) => (
 										<button type="button" key={id} data-launch={id} onClick={() => launch(id)}>
 											<Icon name={id} />
 											{t(...labels[id])}
 										</button>
 									))}
-									<a href={manifest.homepage} target="_blank" rel="noopener noreferrer">
+									<a href={manifest.homepage} target="_blank" rel="noopener noreferrer" title={t(...workstationLabel)}>
 										<Icon name="home" />
 										{t('个人主页', 'Homepage')}
 									</a>
@@ -353,6 +406,8 @@ export default function Win7Desktop({ manifest, ready }: { manifest: LabworkMani
 										activate={() => activate(win.id)}
 										update={(changes) => update(win.id, changes)}
 										close={() => close(win.id)}
+										onSnap={() => sounds.play('windowOpen')}
+										onSnapPreview={setSnapPreview}
 									>
 										{win.id === 'explorer' && (
 											<ExplorerApp
@@ -373,9 +428,37 @@ export default function Win7Desktop({ manifest, ready }: { manifest: LabworkMani
 											/>
 										)}
 										{win.id === 'about' && <NotepadApp url={manifest.about} t={t} escape={escape} />}
-										{win.id === 'labs' && <SandboxApp t={t} />}
+										{win.id === 'labs' && (
+											<Suspense fallback={<p role="status">{t('正在加载课程实验…', 'Loading course experiments…')}</p>}>
+												<SandboxApp
+													t={t}
+													focus={requestFocus}
+													escape={escape}
+													visible={power === 'on' && !win.minimized}
+													ArchiveFrame={ArchiveFrame}
+												/>
+											</Suspense>
+										)}
+										{win.id === 'system' && <SystemInfoApp manifest={manifest} t={t} />}
 									</WindowManager>
 								))}
+								{snapPreview && <div className="aero-snap-preview" aria-hidden="true" />}
+								{menu && (
+									<DesktopContextMenu
+										t={t}
+										anchor={menu}
+										dismiss={dismissMenu}
+										refresh={refreshIcons}
+										wallpaper={() => {
+											dismissMenu(true);
+											switchWallpaper();
+										}}
+										properties={() => {
+											dismissMenu(false);
+											launch('system');
+										}}
+									/>
+								)}
 							</div>
 							<Taskbar
 								t={t}
@@ -393,6 +476,7 @@ export default function Win7Desktop({ manifest, ready }: { manifest: LabworkMani
 								muted={muted}
 								toggleMute={toggleMute}
 								wallpaper={switchWallpaper}
+								homepage={manifest.homepage}
 							/>
 						</div>
 					</div>

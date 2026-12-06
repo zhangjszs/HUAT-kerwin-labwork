@@ -1,0 +1,12 @@
+.aero-snap-preview {
+	position: absolute;
+	z-index: 20;
+	inset: 1px;
+	pointer-events: none;
+	border: 1px solid #d8f6ff;
+	border-radius: 0.45rem;
+	background: linear-gradient(150deg, #a7e8ff6b, #2a80b77a);
+	box-shadow:
+		inset 0 0 1.5rem #78caff82,
+		0 0 0 1px #0a4d8b;
+}

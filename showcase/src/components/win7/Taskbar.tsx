@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { apps, labels, type App, type Translate } from './model';
+import { apps, labels, workstationLabel, type App, type Translate } from './model';
 import Icon from './Icons';
 import type { WindowState } from './WindowManager';
 
@@ -19,6 +19,7 @@ type Props = {
 	muted: boolean;
 	toggleMute: () => void;
 	wallpaper: () => void;
+	homepage: string;
 };
 
 export default function Taskbar({
@@ -37,6 +38,7 @@ export default function Taskbar({
 	muted,
 	toggleMute,
 	wallpaper,
+	homepage,
 }: Props) {
 	const [start, setStart] = useState(false);
 	const [time, setTime] = useState(() => new Date());
@@ -75,6 +77,20 @@ export default function Taskbar({
 			window.removeEventListener('pointerdown', outside);
 		};
 	}, [start]);
+	function launchEntry(id: App) {
+		return (
+			<button
+				key={id}
+				type="button"
+				onClick={() => {
+					setStart(false);
+					launch(id);
+				}}
+			>
+				<Icon name={id} /> {t(...labels[id])}
+			</button>
+		);
+	}
 	return (
 		<footer className="aero-taskbar">
 			<button
@@ -92,22 +108,21 @@ export default function Taskbar({
 				<strong className="aero-user">
 					<Icon name="user" /> HUAT-PC042 · Kerwin
 				</strong>
-				{apps.map((id) => (
-					<button
-						key={id}
-						type="button"
-						onClick={() => {
-							setStart(false);
-							launch(id);
-						}}
-					>
-						<Icon name={id} /> {t(...labels[id])}
-					</button>
-				))}
+				{apps.map(launchEntry)}
 				<button type="button" onClick={wallpaper}>
 					<Icon name="wallpaper" /> {t('切换壁纸', 'Switch wallpaper')}
 				</button>
+				<a
+					href={homepage}
+					target="_blank"
+					rel="noopener noreferrer"
+					title={t(...workstationLabel)}
+					className="aero-start-workstation"
+				>
+					<Icon name="home" /> {t(...workstationLabel)}
+				</a>
 				<a href="/?mode=classic">{t('经典阅读', 'Classic reading')}</a>
+				{launchEntry('system')}
 			</div>
 			<div className="aero-tasks" aria-label={t('打开的窗口', 'Open windows')}>
 				{windows.map((win) => (
