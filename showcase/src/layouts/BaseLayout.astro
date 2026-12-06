@@ -9,6 +9,7 @@ import MainHead from '../components/MainHead.astro';
 import Nav from '../components/Nav.astro';
 import RevealObserver from '../components/RevealObserver.astro';
 import ScrollProgress from '../components/ScrollProgress.astro';
+import { BOOT_SESSION_KEY } from '../components/win7/boot-session';
 
 interface Props {
 	title?: string | undefined;
@@ -21,10 +22,16 @@ const { title, description, labos = false } = Astro.props;
 
 <html lang="zh-CN">
 	<head>
-		<script define:vars={{ labos }}>
+		<script define:vars={{ labos, bootSessionKey: BOOT_SESSION_KEY }}>
 			if (labos && new URLSearchParams(location.search).get('mode') !== 'classic') {
 				const root = document.documentElement;
-				root.dataset.labos = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'loading' : 'boot';
+				let booted = false;
+				try {
+					booted = sessionStorage.getItem(bootSessionKey) === '1';
+				} catch {
+					// Boot normally when session storage is unavailable.
+				}
+				root.dataset.labos = booted || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'loading' : 'boot';
 				setTimeout(() => {
 					if (root.dataset.labos === 'loading' || root.dataset.labos === 'boot') delete root.dataset.labos;
 				}, 13000);

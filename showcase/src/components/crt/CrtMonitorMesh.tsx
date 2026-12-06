@@ -1,4 +1,6 @@
 import { RoundedBox } from '@react-three/drei';
+import { useThree } from '@react-three/fiber';
+import { useEffect } from 'react';
 import type { Texture } from 'three';
 import { useCrtMaterials } from './materials';
 
@@ -21,7 +23,7 @@ function Box({
 	return (
 		<mesh position={at}>
 			<boxGeometry args={dimensions} />
-			<meshStandardMaterial color={color} roughness={roughness} map={map} />
+			<meshStandardMaterial key={map ? 'textured' : 'plain'} color={color} roughness={roughness} map={map} />
 		</mesh>
 	);
 }
@@ -62,12 +64,18 @@ function PropsOnDesk({ dark }: { dark: boolean }) {
 
 export default function CrtMonitorMesh({ dark, powered }: { dark: boolean; powered: boolean }) {
 	const maps = useCrtMaterials();
+	const invalidate = useThree((state) => state.invalidate);
+	useEffect(() => {
+		invalidate();
+	}, [maps, dark, powered, invalidate]);
 	const shell = dark ? '#a99b7e' : '#e0ceb0';
 	const trim = dark ? '#82765d' : '#b3a183';
 	return (
 		<>
 			<RoundedBox args={[5.89, 4.71, 1.3]} radius={0.16} smoothness={2} position={[0, 0.17, 0.7]}>
+				{/* Recompile the shader when the procedural textures first become available. */}
 				<meshStandardMaterial
+					key={maps?.plastic ? 'textured' : 'plain'}
 					map={maps?.plastic}
 					bumpMap={maps?.plastic}
 					bumpScale={0.014}

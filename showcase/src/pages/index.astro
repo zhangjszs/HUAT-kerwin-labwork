@@ -4,6 +4,7 @@ import '../styles/labos-boot.css';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import LabworkCourseIndex from '../components/LabworkCourseIndex.astro';
 import ProjectCard from '../components/ProjectCard.astro';
+import { BOOT_SESSION_KEY } from '../components/win7/boot-session';
 import { buildLabworkManifest } from '../lib/labwork-manifest';
 import { dictionary } from '../i18n/dictionary';
 
@@ -21,6 +22,18 @@ const manifest = await buildLabworkManifest();
 		<p>HUAT CS-LAB BIOS v2.4<br />Checking Labwork Archive (27 pages)... OK</p>
 		<button type="button" id="labos-skip">跳过 / Skip</button>
 	</div>
+	<script define:vars={{ bootSessionKey: BOOT_SESSION_KEY }}>
+		document.querySelector('#labos-skip')?.addEventListener('click', () => {
+			const root = document.documentElement;
+			if (root.dataset.labos !== 'boot') return;
+			try {
+				sessionStorage.setItem(bootSessionKey, '1');
+			} catch {
+				// The current boot can still be skipped without storage.
+			}
+			root.dataset.labos = 'loading';
+		});
+	</script>
 	<div id="retro-home" hidden data-manifest={JSON.stringify(manifest)}></div>
 	<main class="lab-main" id="classic-home">
 		<section class="lab-hero" aria-labelledby="lab-title">
@@ -399,10 +412,6 @@ const manifest = await buildLabworkManifest();
 	const classicMode = new URLSearchParams(location.search).get('mode') === 'classic';
 	if (classicMode) document.querySelector('#retro-home-link')?.removeAttribute('hidden');
 	if (host && classic && !classicMode) {
-		const skip = document.querySelector<HTMLButtonElement>('#labos-skip');
-		skip?.addEventListener('click', () => {
-			document.documentElement.dataset.labos = 'loading';
-		});
 		void import('../components/win7/mount')
 			.then(({ mount }) => mount(host, classic))
 			.catch(() => {

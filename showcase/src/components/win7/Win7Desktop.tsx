@@ -4,6 +4,7 @@ import { apps, labels, readPreferences, type App, type Translate } from './model
 import Taskbar from './Taskbar';
 import Icon from './Icons';
 import BootSplash from './BootSplash';
+import { rememberBoot } from './boot-session';
 import { createSounds, storedMute } from './sound';
 import WindowManager, { type WindowState } from './WindowManager';
 import ExplorerApp from './apps/ExplorerApp';
@@ -38,6 +39,7 @@ export default function Win7Desktop({ manifest, ready }: { manifest: LabworkMani
 	const beginScene = useCallback(() => setSceneStarted(true), []);
 	const finishBoot = useCallback(() => {
 		const hadFocus = document.activeElement?.closest('.labos-boot, #labos-preboot');
+		rememberBoot();
 		document.documentElement.dataset.labos = 'ready';
 		setBoot(false);
 		if (hadFocus) requestAnimationFrame(() => document.querySelector<HTMLElement>('.aero-surface')?.focus());
