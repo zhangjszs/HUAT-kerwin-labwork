@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { apps, icons, labels, type App, type Translate } from './model';
+import { apps, labels, type App, type Translate } from './model';
+import Icon from './Icons';
 import type { WindowState } from './WindowManager';
 
 type Props = {
@@ -15,6 +16,9 @@ type Props = {
 	scanlines: () => void;
 	focus: boolean;
 	toggleFocus: () => void;
+	muted: boolean;
+	toggleMute: () => void;
+	wallpaper: () => void;
 };
 
 export default function Taskbar({
@@ -30,8 +34,24 @@ export default function Taskbar({
 	scanlines,
 	focus,
 	toggleFocus,
+	muted,
+	toggleMute,
+	wallpaper,
 }: Props) {
 	const [start, setStart] = useState(false);
+	const [time, setTime] = useState(() => new Date());
+	useEffect(() => {
+		let timer = 0;
+		function tick() {
+			const now = new Date();
+			setTime(now);
+			timer = window.setTimeout(tick, 60000 - (now.getTime() % 60000));
+		}
+		tick();
+		return () => window.clearTimeout(timer);
+	}, []);
+	const hhmm = time.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
+	const date = `${time.getFullYear()}/${String(time.getMonth() + 1).padStart(2, '0')}/${String(time.getDate()).padStart(2, '0')}`;
 	const startButton = useRef<HTMLButtonElement>(null);
 	const startPanel = useRef<HTMLDivElement>(null);
 	useEffect(() => {
@@ -61,14 +81,17 @@ export default function Taskbar({
 				ref={startButton}
 				type="button"
 				className="aero-start"
+				aria-label={t('开始', 'Start')}
 				aria-expanded={start}
 				aria-controls="aero-start-menu"
 				onClick={() => setStart(!start)}
 			>
-				{t('开始', 'Start')}
+				<Icon name="start" />
 			</button>
 			<div id="aero-start-menu" className="aero-start-menu" ref={startPanel} hidden={!start}>
-				<strong>HUAT LABWORK</strong>
+				<strong className="aero-user">
+					<Icon name="user" /> HUAT-PC042 · Kerwin
+				</strong>
 				{apps.map((id) => (
 					<button
 						key={id}
@@ -78,9 +101,12 @@ export default function Taskbar({
 							launch(id);
 						}}
 					>
-						{icons[id]} {t(...labels[id])}
+						<Icon name={id} /> {t(...labels[id])}
 					</button>
 				))}
+				<button type="button" onClick={wallpaper}>
+					<Icon name="wallpaper" /> {t('切换壁纸', 'Switch wallpaper')}
+				</button>
 				<a href="/?mode=classic">{t('经典阅读', 'Classic reading')}</a>
 			</div>
 			<div className="aero-tasks" aria-label={t('打开的窗口', 'Open windows')}>
@@ -94,7 +120,7 @@ export default function Taskbar({
 						aria-pressed={active === win.id}
 						title={t(...labels[win.id])}
 					>
-						{icons[win.id]} <span>{t(...labels[win.id])}</span>
+						<Icon name={win.id} /> <span>{t(...labels[win.id])}</span>
 					</button>
 				))}
 			</div>
@@ -103,17 +129,39 @@ export default function Taskbar({
 					{t('EN', '中文')}
 				</button>
 				<button type="button" onClick={theme} aria-pressed={dark} title={t('切换机房灯光', 'Toggle room lighting')}>
-					{dark ? '☀' : '☾'}
+					<Icon name="lamp" />
 				</button>
 				<button type="button" onClick={scanlines} aria-pressed={scan} title={t('CRT 扫描线', 'CRT scanlines')}>
-					▤
+					<Icon name="scan" />
 				</button>
 				<button type="button" onClick={toggleFocus} aria-pressed={focus} title={t('聚焦屏幕', 'Focus screen')}>
-					⛶
+					<Icon name="focus" />
+				</button>
+				<button
+					type="button"
+					data-sound-toggle
+					title={t('静音', 'Mute')}
+					aria-label={t('静音', 'Mute')}
+					aria-pressed={muted}
+					onClick={toggleMute}
+				>
+					<Icon name={muted ? 'mute' : 'volume'} />
+				</button>
+				<button
+					type="button"
+					title={t('切换壁纸', 'Switch wallpaper')}
+					aria-label={t('切换壁纸', 'Switch wallpaper')}
+					onClick={wallpaper}
+				>
+					<Icon name="wallpaper" />
 				</button>
 				<a href="/?mode=classic" title={t('经典阅读', 'Classic reading')}>
 					{t('经典', 'Classic')}
 				</a>
+				<time className="aero-clock" dateTime={time.toISOString()} title={time.toLocaleString()}>
+					<span>{hhmm}</span>
+					<span>{date}</span>
+				</time>
 			</div>
 		</footer>
 	);

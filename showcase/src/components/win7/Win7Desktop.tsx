@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { LabworkManifest } from '../../lib/labwork-manifest';
-import { apps, icons, labels, readPreferences, type App, type Translate } from './model';
+import { apps, labels, readPreferences, type App, type Translate } from './model';
 import Taskbar from './Taskbar';
+import Icon from './Icons';
+import BootSplash from './BootSplash';
+import { createSounds, storedMute } from './sound';
 import WindowManager, { type WindowState } from './WindowManager';
 import ExplorerApp from './apps/ExplorerApp';
 import ReaderApp from './apps/ReaderApp';
@@ -13,6 +16,32 @@ import './win7-aero.css';
 export default function Win7Desktop({ manifest, ready }: { manifest: LabworkManifest; ready: () => void }) {
 	const [preferences, setPreferences] = useState(readPreferences);
 	const [scan, setScan] = useState(true);
+	const [sounds] = useState(createSounds);
+	const [muted, setMuted] = useState(storedMute);
+	const [wallpaper, setWallpaper] = useState<'harmony' | 'bliss'>(() => {
+		try {
+			return localStorage.getItem('labos-wallpaper') === 'bliss' ? 'bliss' : 'harmony';
+		} catch {
+			return 'harmony';
+		}
+	});
+	const [note, setNote] = useState(() => {
+		try {
+			return sessionStorage.getItem('labos-note-closed') !== 'true';
+		} catch {
+			return true;
+		}
+	});
+	const [boot, setBoot] = useState(() => document.documentElement.dataset.labos === 'boot');
+	const [sceneSettled, setSceneSettled] = useState(false);
+	const [sceneStarted, setSceneStarted] = useState(false);
+	const beginScene = useCallback(() => setSceneStarted(true), []);
+	const finishBoot = useCallback(() => {
+		const hadFocus = document.activeElement?.closest('.labos-boot, #labos-preboot');
+		document.documentElement.dataset.labos = 'ready';
+		setBoot(false);
+		if (hadFocus) requestAnimationFrame(() => document.querySelector<HTMLElement>('.aero-surface')?.focus());
+	}, []);
 	const [focus, setFocus] = useState(false);
 	const [closeUp, setCloseUp] = useState(false);
 	const entering = useRef(false);
@@ -38,16 +67,22 @@ export default function Win7Desktop({ manifest, ready }: { manifest: LabworkMani
 	function togglePower() {
 		if (power === 'closing' || power === 'booting') return;
 		const starting = power === 'off';
+		sounds.play(starting ? 'powerOn' : 'powerOff');
 		setPower(starting ? 'booting' : 'closing');
 		powerTimer.current = window.setTimeout(() => settlePower(starting ? 'on' : 'off'), starting ? 730 : 380);
 	}
-	const showProjection = useCallback(() => setProjected(true), []);
+	const showProjection = useCallback(() => {
+		setProjected(true);
+		setSceneSettled(true);
+	}, []);
 	const hideProjection = useCallback(() => {
+		setSceneSettled(true);
 		setProjected(false);
 		clearTimeout(powerTimer.current);
 		setPower('on');
 	}, []);
 	const failProjection = useCallback(() => {
+		setSceneSettled(true);
 		setProjected(false);
 		setRendererFailed(true);
 		clearTimeout(powerTimer.current);
@@ -58,6 +93,30 @@ export default function Win7Desktop({ manifest, ready }: { manifest: LabworkMani
 	useEffect(() => {
 		ready();
 	}, [ready]);
+	useEffect(() => {
+		if (!boot) {
+			document.documentElement.dataset.labos = 'ready';
+			sounds.ready();
+		}
+	}, [boot, sounds]);
+	useEffect(() => {
+		function gesture(event: Event) {
+			if (
+				!(event.target instanceof Element) ||
+				!event.target.closest('.retro-home, #labos-preboot') ||
+				event.target.closest('[data-sound-toggle]')
+			)
+				return;
+			sounds.unlock();
+		}
+		document.addEventListener('pointerdown', gesture, true);
+		document.addEventListener('keydown', gesture, true);
+		return () => {
+			document.removeEventListener('pointerdown', gesture, true);
+			document.removeEventListener('keydown', gesture, true);
+			sounds.dispose();
+		};
+	}, [sounds]);
 	useEffect(() => {
 		const observer = new MutationObserver(() => setPreferences(readPreferences()));
 		observer.observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'class'] });
@@ -114,6 +173,7 @@ export default function Win7Desktop({ manifest, ready }: { manifest: LabworkMani
 		};
 	}, [focus]);
 	function launch(id: App) {
+		sounds.play('windowOpen');
 		setWindows((items) => {
 			const existing = items.find((item) => item.id === id);
 			return [
@@ -128,6 +188,7 @@ export default function Win7Desktop({ manifest, ready }: { manifest: LabworkMani
 		);
 	}
 	function update(id: App, changes: Partial<WindowState>) {
+		if (changes.minimized) sounds.play('windowClose');
 		setWindows((items) => items.map((item) => (item.id === id ? { ...item, ...changes } : item)));
 		if (changes.minimized)
 			requestAnimationFrame(() => surface.current?.querySelector<HTMLButtonElement>(`[data-task="${id}"]`)?.focus());
@@ -140,6 +201,7 @@ export default function Win7Desktop({ manifest, ready }: { manifest: LabworkMani
 		});
 	}
 	function close(id: App) {
+		sounds.play('windowClose');
 		setWindows((items) => items.filter((item) => item.id !== id));
 		requestAnimationFrame(() => surface.current?.querySelector<HTMLButtonElement>(`[data-launch="${id}"]`)?.focus());
 	}
@@ -150,9 +212,36 @@ export default function Win7Desktop({ manifest, ready }: { manifest: LabworkMani
 		document.querySelector<HTMLElement>('lang-switcher button')?.click();
 	}
 
+	function toggleMute() {
+		const next = !muted;
+		setMuted(next);
+		sounds.setMuted(next);
+		if (!next) sounds.unlock();
+	}
+	function switchWallpaper() {
+		const next = wallpaper === 'harmony' ? 'bliss' : 'harmony';
+		setWallpaper(next);
+		try {
+			localStorage.setItem('labos-wallpaper', next);
+		} catch {
+			/* optional persistence */
+		}
+		sounds.play('notify');
+	}
+	function closeNote() {
+		setNote(false);
+		try {
+			sessionStorage.setItem('labos-note-closed', 'true');
+		} catch {
+			/* optional persistence */
+		}
+		sounds.play('notify');
+		requestAnimationFrame(() => surface.current?.querySelector<HTMLButtonElement>('[data-launch=explorer]')?.focus());
+	}
 	return (
 		<main className="retro-home" data-view={focus ? 'focus' : 'desk'}>
-			<div className="retro-shell">
+			{boot && <BootSplash t={t} ready={sceneSettled} begin={beginScene} finish={finishBoot} />}
+			<div className="retro-shell" inert={boot}>
 				<header className="retro-heading">
 					<div>
 						<small>HUAT / COMPUTER SCIENCE / ARCHIVE</small>
@@ -163,7 +252,7 @@ export default function Win7Desktop({ manifest, ready }: { manifest: LabworkMani
 					</button>
 				</header>
 				<div className="crt-stage" ref={stage} data-projected={projected}>
-					{!rendererFailed && (
+					{!rendererFailed && (!boot || sceneStarted) && (
 						<CrtSceneIsland
 							stage={stage}
 							surface={surface}
@@ -191,6 +280,8 @@ export default function Win7Desktop({ manifest, ready }: { manifest: LabworkMani
 					<div
 						ref={surface}
 						className="aero-surface"
+						tabIndex={-1}
+						data-wallpaper={wallpaper}
 						data-focused={focus}
 						data-scan={scan && !focus}
 						data-dark={preferences.dark}
@@ -214,20 +305,41 @@ export default function Win7Desktop({ manifest, ready }: { manifest: LabworkMani
 							</div>
 						)}
 						<div className="crt-desktop-content" inert={power !== 'on'}>
-							<div className="aero-workspace">
+							<div
+								className="aero-workspace"
+								onClickCapture={(event) => {
+									const target = event.target as Element;
+									if (target.closest('a, [data-launch], h3 button, .aero-reader-tools button')) sounds.play('click');
+								}}
+							>
+								{note && (
+									<aside className="aero-sticky" aria-label={t('机房便签', 'Lab sticky note')}>
+										<button type="button" onClick={closeNote} aria-label={t('关闭便签', 'Close sticky note')}>
+											×
+										</button>
+										<strong>{t('机房使用提示', 'Lab notes')}</strong>
+										<p>
+											{t(
+												'打开「计算机」找课程；长文可聚焦阅读，按 Esc 返回。',
+												'Find courses in Computer. Focus on long reads, then press Esc to return.'
+											)}
+										</p>
+									</aside>
+								)}
 								<div className="aero-icons">
 									{apps.map((id) => (
 										<button type="button" key={id} data-launch={id} onClick={() => launch(id)}>
-											<span aria-hidden="true">{icons[id]}</span>
+											<Icon name={id} />
 											{t(...labels[id])}
 										</button>
 									))}
 									<a href={manifest.homepage} target="_blank" rel="noopener noreferrer">
-										<span aria-hidden="true">↗</span>
+										<Icon name="home" />
 										{t('个人主页', 'Homepage')}
 									</a>
 									<a href={manifest.source} target="_blank" rel="noopener noreferrer">
-										<span aria-hidden="true">⌘</span>GitHub
+										<Icon name="github" />
+										GitHub
 									</a>
 								</div>
 								{windows.map((win, index) => (
@@ -276,6 +388,9 @@ export default function Win7Desktop({ manifest, ready }: { manifest: LabworkMani
 								scanlines={() => setScan(!scan)}
 								focus={focus}
 								toggleFocus={focus ? escape : requestFocus}
+								muted={muted}
+								toggleMute={toggleMute}
+								wallpaper={switchWallpaper}
 							/>
 						</div>
 					</div>

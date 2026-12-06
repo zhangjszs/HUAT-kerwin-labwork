@@ -1,34 +1,38 @@
 :root {
-	/* Warm paper mode */
+	/* Aero paper */
 	color-scheme: light;
-	--lab-bg: #f5f4eb;
-	--lab-surface: #eeede2;
-	--lab-raised: #e7e8da;
-	--lab-text: #171914;
-	--lab-muted: #555a49;
-	--lab-line: #d3d5c4;
-	--lab-accent: #466010;
-	--lab-on-accent: #fffef1;
+	scrollbar-color: #94b5d6 #e6eef8;
+	--doc-paper: #ffffff;
+	--doc-code: #eef3fa;
+	--doc-head: #daeafb;
+	--lab-bg: #f5f8fc;
+	--lab-surface: #e9f1fa;
+	--lab-raised: #dceaf7;
+	--lab-text: #182839;
+	--lab-muted: #40536a;
+	--lab-line: #bbcde0;
+	--lab-accent: #17588c;
+	--lab-on-accent: #ffffff;
 
 	/* Compatibility tokens used in project pages and articles. */
 	--gray-0: var(--lab-text);
-	--gray-50: #24271e;
-	--gray-100: #2a2e23;
-	--gray-200: #383c30;
-	--gray-300: #474c3c;
+	--gray-50: #182c42;
+	--gray-100: #193652;
+	--gray-200: #254360;
+	--gray-300: #36516a;
 	--gray-400: var(--lab-muted);
-	--gray-500: #626950;
-	--gray-600: #757b67;
-	--gray-700: #a8ae98;
+	--gray-500: #516981;
+	--gray-600: #637990;
+	--gray-700: #8fa9c2;
 	--gray-800: var(--lab-line);
 	--gray-900: var(--lab-surface);
 	--gray-999: var(--lab-bg);
 	--gray-999_40: color-mix(in srgb, var(--lab-bg) 40%, transparent);
 
-	--accent-light: #385009;
+	--accent-light: #104b7c;
 	--accent-regular: var(--lab-accent);
-	--accent-secondary: #2e7759;
-	--accent-dark: #395010;
+	--accent-secondary: #3978ad;
+	--accent-dark: #1d426c;
 	--accent-overlay: color-mix(in srgb, var(--lab-accent) 55%, transparent);
 	--accent-subtle-overlay: color-mix(in srgb, var(--lab-accent) 12%, transparent);
 	--accent-text-over: var(--lab-on-accent);
@@ -78,26 +82,30 @@
 
 :root.theme-dark {
 	color-scheme: dark;
-	--lab-bg: #10120f;
-	--lab-surface: #171a13;
-	--lab-raised: #1e2319;
-	--lab-text: #efefdf;
-	--lab-muted: #a0a598;
-	--lab-line: #34382e;
-	--lab-accent: #ceff56;
-	--lab-on-accent: #14180f;
+	scrollbar-color: #597da4 #12263e;
+	--doc-paper: #101e32;
+	--doc-code: #0b182a;
+	--doc-head: #1e3a57;
+	--lab-bg: #0b1525;
+	--lab-surface: #13233a;
+	--lab-raised: #1a304b;
+	--lab-text: #e8f2fc;
+	--lab-muted: #b2c7dc;
+	--lab-line: #304c68;
+	--lab-accent: #89caff;
+	--lab-on-accent: #0b2336;
 
-	--gray-50: #eeefe3;
-	--gray-100: #e4e6d9;
-	--gray-200: #d2d5c8;
-	--gray-300: #b6bbae;
-	--gray-500: #969d8b;
-	--gray-600: #818a75;
-	--gray-700: #545b4b;
+	--gray-50: #f0f7ff;
+	--gray-100: #e3effd;
+	--gray-200: #d3e4f7;
+	--gray-300: #bfd5eb;
+	--gray-500: #acc2d9;
+	--gray-600: #94acc7;
+	--gray-700: #547592;
 
-	--accent-light: #a5ce41;
-	--accent-secondary: #6db896;
-	--accent-dark: #e5ff9c;
+	--accent-light: #72b8f9;
+	--accent-secondary: #71acd7;
+	--accent-dark: #b8defe;
 
 	--shadow-sm: 0 2px 12px rgb(0 0 0 / 12%);
 	--shadow-md: 0 6px 24px rgb(0 0 0 / 20%);
@@ -466,4 +474,32 @@ html {
 	.lg\:gap-48 {
 		gap: 12rem;
 	}
+}
+
+/* Win7 Help-style paper, including the same-origin reader. */
+:where(.project-article, .article-page, .lab-main, .about-page) {
+	background-color: var(--doc-paper);
+}
+.content-wrapper :is(h2, h3, h4) {
+	color: var(--lab-accent);
+}
+main .content-wrapper :is(th, pre),
+article .content-wrapper :is(th, pre) {
+	background: var(--doc-code);
+	border-color: var(--lab-line);
+}
+.content-wrapper .content-table table th {
+	background: var(--doc-head);
+	color: var(--gray-100);
+}
+.site-header {
+	background: linear-gradient(var(--doc-paper), var(--doc-head));
+}
+.site-footer {
+	border-top: 1px solid var(--lab-line);
+}
+.labos-back {
+	margin-left: auto;
+	color: var(--link-color);
+	font-size: 0.875rem;
 }

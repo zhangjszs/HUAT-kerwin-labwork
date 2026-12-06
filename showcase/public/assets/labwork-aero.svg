@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 810" aria-labelledby="title">
+ <title id="title">HUAT LabOS workbench</title>
+ <defs><linearGradient id="bg" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#e0effd"/><stop offset="1" stop-color="#578ac3"/></linearGradient>
+ <linearGradient id="display" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#174275"/><stop offset=".6" stop-color="#329ccd"/><stop offset="1" stop-color="#132d5b"/></linearGradient>
+ <linearGradient id="case" x2=".7" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fff5e3"/><stop offset="1" stop-color="#ad947c"/></linearGradient></defs>
+ <path d="M0 0h1440v810H0z" fill="url(#bg)"/><path d="M0 596h1440v214H0z" fill="#a77c59"/>
+ <ellipse cx="730" cy="624" rx="361" ry="43" fill="#223f63" opacity=".24"/>
+ <path d="M660 492h139l26 112H630z" fill="url(#case)"/><rect x="520" y="590" width="408" height="30" rx="15" fill="#c6ae94"/>
+ <rect x="391" y="108" width="683" height="416" rx="34" fill="url(#case)" stroke="#887663" stroke-width="4"/>
+ <rect x="421" y="136" width="623" height="348" rx="23" fill="url(#display)"/>
+ <path d="M429 401C627 191 769 500 1036 273m-608 151c207-201 464 86 609-122" fill="none" stroke="#c7f5ff" stroke-width="3" opacity=".48"/>
+ <rect x="539" y="178" width="395" height="233" rx="12" fill="#f5faff" stroke="#76a9ce" stroke-width="6"/>
+ <path d="M546 206h381v-16H546z" fill="#a1c8e8"/><path d="M567 237h146v23H567zm0 45h339v13H567zm0 34h291v12H567zm0 32h322v12H567z" fill="#b4cde1"/>
+ <circle cx="1017" cy="501" r="9" fill="#8ecad5"/>
+ <path d="M492 661h470l41 57H451z" fill="#e4d1ba" stroke="#a38367" stroke-width="3"/><path d="M515 674h420m-430 13h440m-453 13h465" stroke="#9b826d" stroke-width="4" stroke-dasharray="13 7"/>
+</svg>

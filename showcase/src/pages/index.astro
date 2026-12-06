@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import '../styles/labos-boot.css';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import LabworkCourseIndex from '../components/LabworkCourseIndex.astro';
 import ProjectCard from '../components/ProjectCard.astro';
@@ -15,7 +16,11 @@ const zh = dictionary.zh;
 const manifest = await buildLabworkManifest();
 ---
 
-<BaseLayout title="HUAT Labwork · 计科课程档案" description={zh['archive.intro']}>
+<BaseLayout labos title="HUAT Labwork · 计科课程档案" description={zh['archive.intro']}>
+	<div id="labos-preboot" aria-label="开机中 / Starting up">
+		<p>HUAT CS-LAB BIOS v2.4<br />Checking Labwork Archive (27 pages)... OK</p>
+		<button type="button" id="labos-skip">跳过 / Skip</button>
+	</div>
 	<div id="retro-home" hidden data-manifest={JSON.stringify(manifest)}></div>
 	<main class="lab-main" id="classic-home">
 		<section class="lab-hero" aria-labelledby="lab-title">
@@ -32,7 +37,7 @@ const manifest = await buildLabworkManifest();
 			</div>
 			<figure class="hero-cover">
 				<img
-					src="/assets/labwork-cover.jpeg"
+					src="/assets/labwork-aero.svg"
 					alt={zh['archive.imageAlt']}
 					data-i18n="archive.imageAlt"
 					data-i18n-attr="alt"
@@ -93,10 +98,16 @@ const manifest = await buildLabworkManifest();
 		margin: clamp(1rem, 3vw, 2.5rem) auto 0;
 	}
 
+	:global(.theme-dark) .lab-hero {
+		--hero-base: #152945;
+		--hero-text: #eaf4ff;
+		--hero-accent: #a2d5ff;
+	}
+
 	.lab-hero {
-		--hero-base: #141710;
-		--hero-text: #efefdf;
-		--hero-accent: #ceff56;
+		--hero-base: #e2effb;
+		--hero-text: #183853;
+		--hero-accent: #135589;
 		position: relative;
 		isolation: isolate;
 		display: grid;
@@ -149,7 +160,7 @@ const manifest = await buildLabworkManifest();
 	.hero-description {
 		max-width: 23em;
 		margin: 0.65rem 0 0;
-		color: #c3c7b8;
+		color: var(--lab-muted);
 		font-size: 1rem;
 		line-height: 1.75;
 	}
@@ -185,11 +196,11 @@ const manifest = await buildLabworkManifest();
 	}
 
 	.hero-actions .primary-link:hover {
-		background: #dfff8c;
+		background: #b6dcfc;
 	}
 
 	.hero-actions .secondary-link {
-		border-color: #7a836d;
+		border-color: #819fba;
 		background: var(--hero-base);
 		color: var(--hero-text);
 	}
@@ -223,13 +234,13 @@ const manifest = await buildLabworkManifest();
 
 	.hero-cover::after {
 		background:
-			linear-gradient(90deg, var(--hero-base), rgb(20 23 16 / 60%) 18%, transparent 49%),
-			linear-gradient(0deg, rgb(11 13 9 / 75%), transparent 28%);
+			linear-gradient(90deg, var(--hero-base), rgb(222 239 252 / 61%) 18%, transparent 49%),
+			linear-gradient(0deg, rgb(38 70 102 / 58%), transparent 28%);
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
 		.hero-cover::before {
-			background: linear-gradient(0deg, transparent 42%, rgb(206 255 86 / 17%) 48%, transparent 52%);
+			background: linear-gradient(0deg, transparent 42%, rgb(169 223 255 / 19%) 48%, transparent 52%);
 			mix-blend-mode: screen;
 			animation: scan-cover 2.2s 0.3s ease-out both;
 		}
@@ -368,7 +379,7 @@ const manifest = await buildLabworkManifest();
 		}
 
 		.hero-cover::after {
-			background: linear-gradient(0deg, rgb(11 13 9 / 85%), transparent 45%);
+			background: linear-gradient(0deg, rgb(30 58 91 / 67%), transparent 45%);
 		}
 
 		.highlights,
@@ -388,9 +399,14 @@ const manifest = await buildLabworkManifest();
 	const classicMode = new URLSearchParams(location.search).get('mode') === 'classic';
 	if (classicMode) document.querySelector('#retro-home-link')?.removeAttribute('hidden');
 	if (host && classic && !classicMode) {
+		const skip = document.querySelector<HTMLButtonElement>('#labos-skip');
+		skip?.addEventListener('click', () => {
+			document.documentElement.dataset.labos = 'loading';
+		});
 		void import('../components/win7/mount')
 			.then(({ mount }) => mount(host, classic))
 			.catch(() => {
+				delete document.documentElement.dataset.labos;
 				// An unavailable client bundle must not hide the static archive.
 			});
 	}

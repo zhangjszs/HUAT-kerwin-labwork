@@ -7,7 +7,7 @@ export const dictionary = {
 		'archive.intro':
 			'Labs, course projects, and notes from my undergraduate studies, from data structures to intelligent vehicles.',
 		'archive.browseCourses': 'Browse courses',
-		'archive.imageAlt': 'On a workbench, a lime-green route runs through a maze beside a notebook and circuit board.',
+		'archive.imageAlt': 'A classic CRT computer showing the course archive.',
 		'archive.coverCaption': 'Coursework archive · concept art',
 		'archive.projectNotes': 'project write-ups',
 		'archive.source': 'GitHub repository',
@@ -122,7 +122,7 @@ export const dictionary = {
 		'archive.subtitle': '计科开源课程档案',
 		'archive.intro': '从数据结构到智能网联汽车，这里收录了我本科阶段的课程设计、实验源码和学习笔记。',
 		'archive.browseCourses': '浏览课程目录',
-		'archive.imageAlt': '实验工作台上，一条荧光绿路径穿过迷宫，旁边摆着实验笔记和电路板。',
+		'archive.imageAlt': '一台显示课程档案的复古 CRT 机房电脑。',
 		'archive.coverCaption': '课程档案封面 · 概念插画',
 		'archive.projectNotes': '篇项目记录',
 		'archive.source': 'GitHub 仓库',

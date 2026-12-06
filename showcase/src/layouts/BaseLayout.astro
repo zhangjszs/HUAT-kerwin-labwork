@@ -13,13 +13,23 @@ import ScrollProgress from '../components/ScrollProgress.astro';
 interface Props {
 	title?: string | undefined;
 	description?: string | undefined;
+	labos?: boolean;
 }
 
-const { title, description } = Astro.props;
+const { title, description, labos = false } = Astro.props;
 ---
 
-<html lang="zh-CN" class="theme-dark">
+<html lang="zh-CN">
 	<head>
+		<script define:vars={{ labos }}>
+			if (labos && new URLSearchParams(location.search).get('mode') !== 'classic') {
+				const root = document.documentElement;
+				root.dataset.labos = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'loading' : 'boot';
+				setTimeout(() => {
+					if (root.dataset.labos === 'loading' || root.dataset.labos === 'boot') delete root.dataset.labos;
+				}, 13000);
+			}
+		</script>
 		<MainHead title={title} description={description} />
 		<script is:inline>
 			if (new URLSearchParams(location.search).get('embed') === '1') document.documentElement.dataset.embed = 'true';
@@ -30,6 +40,13 @@ const { title, description } = Astro.props;
 		<a href="#page-content" class="skip-link">跳到正文 / Skip to content</a>
 		<div class="stack site-shell">
 			<Nav />
+			{
+				!labos && (
+					<a class="labos-back wrapper" href="/">
+						← 返回机房桌面 / Back to LabOS
+					</a>
+				)
+			}
 			<div id="page-content" tabindex="-1"><slot /></div>
 			<Footer />
 		</div>
@@ -135,7 +152,7 @@ const { title, description } = Astro.props;
 		</script>
 
 		<style is:global>
-			html[data-embed='true'] :is(.site-header, .site-footer, .skip-link) {
+			html[data-embed='true'] :is(.site-header, .site-footer, .skip-link, .labos-back) {
 				display: none;
 			}
 			html[data-embed='true'] :is(.project-hero, .article-hero, .hero-section) {
