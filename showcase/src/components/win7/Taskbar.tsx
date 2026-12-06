@@ -149,6 +149,9 @@ export default function Taskbar({
 						<Icon name="home" /> {t(...workstationLabel)}
 					</a>
 					<a href="/?mode=classic">{t('经典阅读', 'Classic reading')}</a>
+					<button type="button" data-launch-games onClick={() => choose({ id: 'games' })}>
+						<Icon name="games" /> {t(...labels.games)}
+					</button>
 					{launchEntry('system')}
 					{launchEntry('traffic')}
 					{onReturnRoom && (

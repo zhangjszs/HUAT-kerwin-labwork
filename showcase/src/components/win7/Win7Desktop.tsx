@@ -12,8 +12,6 @@ import { createSounds, storedMute } from './sound';
 import WindowManager, { type WindowState } from './WindowManager';
 import ExplorerApp from './apps/ExplorerApp';
 import ReaderApp, { ArchiveFrame } from './apps/ReaderApp';
-import NotepadApp from './apps/NotepadApp';
-import SystemInfoApp from './apps/SystemInfoApp';
 import CrtSceneIsland from '../crt/CrtSceneIsland';
 import RoomHud from './RoomHud';
 import './room.css';
@@ -21,6 +19,9 @@ import './win7-aero.css';
 import './snap.css';
 
 const noop = () => {};
+const GamesApp = lazy(() => import('./apps/games/GamesApp'));
+const NotepadApp = lazy(() => import('./apps/NotepadApp'));
+const SystemInfoApp = lazy(() => import('./apps/SystemInfoApp'));
 const TrafficApp = lazy(() => import('./apps/TrafficApp'));
 const SandboxApp = lazy(() => import('./apps/SandboxApp'));
 
@@ -163,6 +164,7 @@ export default function Win7Desktop({
 	}, []);
 	const origin = useRef<HTMLElement | null>(null);
 	const t: Translate = useCallback((zh, en) => (preferences.lang === 'en' ? en : zh), [preferences.lang]);
+	const loadingWindow = <p role="status">{t('正在加载…', 'Loading…')}</p>;
 	useEffect(() => {
 		ready();
 	}, [ready]);
@@ -299,7 +301,7 @@ export default function Win7Desktop({
 		requestAnimationFrame(() =>
 			surface.current
 				?.querySelector<HTMLButtonElement>(
-					id === 'system' || id === 'traffic' ? '.aero-start' : `[data-launch="${id}"]`
+					id === 'system' || id === 'traffic' || id === 'games' ? '.aero-start' : `[data-launch="${id}"]`
 				)
 				?.focus()
 		);
@@ -503,9 +505,13 @@ export default function Win7Desktop({
 												escape={onReaderEscape}
 											/>
 										)}
-										{win.id === 'about' && <NotepadApp url={manifest.about} t={t} escape={onReaderEscape} />}
+										{win.id === 'about' && (
+											<Suspense fallback={loadingWindow}>
+												<NotepadApp url={manifest.about} t={t} escape={onReaderEscape} />
+											</Suspense>
+										)}
 										{win.id === 'labs' && (
-											<Suspense fallback={<p role="status">{t('正在加载课程实验…', 'Loading course experiments…')}</p>}>
+											<Suspense fallback={loadingWindow}>
 												<SandboxApp
 													selection={selection?.id === 'labs' ? selection : null}
 													t={t}
@@ -516,9 +522,18 @@ export default function Win7Desktop({
 												/>
 											</Suspense>
 										)}
-										{win.id === 'system' && <SystemInfoApp manifest={manifest} t={t} />}
+										{win.id === 'system' && (
+											<Suspense fallback={loadingWindow}>
+												<SystemInfoApp manifest={manifest} t={t} />
+											</Suspense>
+										)}
+										{win.id === 'games' && (
+											<Suspense fallback={loadingWindow}>
+												<GamesApp selection={selection?.id === 'games' ? selection : null} t={t} play={sounds.play} />
+											</Suspense>
+										)}
 										{win.id === 'traffic' && (
-											<Suspense fallback={<p role="status">{t('正在加载流量监控…', 'Loading network monitor…')}</p>}>
+											<Suspense fallback={loadingWindow}>
 												<TrafficApp manifest={manifest} t={t} openPage={openTrafficPage} />
 											</Suspense>
 										)}

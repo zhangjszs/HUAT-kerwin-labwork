@@ -37,6 +37,17 @@ export default function Icon({ name }: { name: IconName }) {
 	const art = {
 		network,
 		traffic: network,
+		games: (
+			<>
+				<rect x="6" y="4" width="15" height="22" rx="2" transform="rotate(-14 13 15)" fill={fill} stroke={line} />
+				<rect x="12" y="6" width="14" height="22" rx="2" transform="rotate(12 19 17)" fill="#f9fdff" stroke={line} />
+				<path
+					d="M20 13c-5 2-7 5-4 7 1 .7 2 .4 3-.2l-1 3 4 .7-.4-3c2 2 5 .5 4-1.8-.6-1.7-2.3-3.4-5.6-5.7Z"
+					fill="#205284"
+				/>
+				<path d="m9 11 2 2-1 3-2-2z" fill="#ad2834" />
+			</>
+		),
 		power: (
 			<path
 				d="M16 3.5v12M9 8.7a11 11 0 1 0 14 0"

@@ -1,0 +1,165 @@
+.aero-mines {
+	display: grid;
+	gap: 0.7rem;
+	justify-items: center;
+	min-inline-size: 0;
+}
+
+.aero-mines-options,
+.aero-mines-info {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 0.45rem 0.75rem;
+	text-align: center;
+}
+
+.aero-mines-mode,
+.aero-mines-face {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.25rem;
+}
+
+.aero-mines-mode[aria-pressed='true'] {
+	box-shadow: inset 0 1px 4px #154c77;
+	background: #c5e8ff;
+	color: #142c42;
+}
+
+.aero-mines-frame {
+	box-sizing: border-box;
+	display: grid;
+	gap: 0.35rem;
+	inline-size: min(100%, max(12rem, calc(var(--mine-size) * 1.53rem)));
+	padding: 0.35rem;
+	border: 1px solid #708ba8;
+	border-radius: 0.25rem;
+	background: linear-gradient(#e0e9f5, #b5c7da);
+	box-shadow: inset 0 0 2px 1px #fff9;
+	color: #172737;
+}
+
+.aero-mines-dashboard {
+	display: flex;
+	min-inline-size: 0;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.3rem;
+	padding: 0.22rem;
+	border: 1px solid #94aec8;
+	background-color: #bdcddd;
+}
+
+.aero-mines-counter {
+	min-inline-size: 3ch;
+	padding: 0.15rem 0.27rem;
+	border: 1px inset #6c7c8b;
+	background: #300e13;
+	color: #ff8b90;
+	font:
+		bold 1.18rem/1.12 ui-monospace,
+		monospace;
+	font-variant-numeric: tabular-nums;
+}
+
+.aero-mines button.aero-mines-face {
+	min-inline-size: 2rem;
+	min-block-size: 1.9rem;
+	padding: 0.1rem;
+	border: 1px solid #8c9caf;
+	border-radius: 3px;
+	background: linear-gradient(#f5f7fb, #cedbe9);
+}
+
+.aero-mines-board {
+	inline-size: 100%;
+	border: 1px solid #6b82a1;
+	box-sizing: border-box;
+}
+
+.aero-mines-row {
+	display: grid;
+	grid-template-columns: repeat(var(--mine-size), minmax(0, 1fr));
+}
+
+.aero-mines button.aero-mines-cell {
+	position: relative;
+	display: grid;
+	place-items: center;
+	box-sizing: border-box;
+	inline-size: 100%;
+	aspect-ratio: 1;
+	min-inline-size: 0;
+	min-block-size: 0;
+	padding: 0;
+	border: 1px solid;
+	border-color: #fff #92a3b5 #73889d #fff;
+	border-radius: 0;
+	background: linear-gradient(145deg, #f4fbff, #a9c5e0);
+	color: #242c3a;
+	font:
+		bold clamp(0.65rem, 2.8vw, 0.85rem)/1 system-ui,
+		sans-serif;
+	touch-action: manipulation;
+}
+
+.aero-mines button.aero-mines-cell[data-open='false']:hover {
+	background: #d5efff;
+}
+
+.aero-mines button.aero-mines-cell[data-open='true'] {
+	border-color: #cbd7e5;
+	background: #e8eef5;
+}
+
+.aero-mines button.aero-mines-cell[data-exploded='true'] {
+	background: #fc8f8e;
+}
+
+.aero-mines button.aero-mines-cell[data-wrong='true']::after {
+	position: absolute;
+	inline-size: 80%;
+	block-size: 2px;
+	background: #970f10;
+	content: '';
+	transform: rotate(-38deg);
+}
+
+.aero-mines button.aero-mines-cell[data-near='1'] {
+	color: #14559e;
+}
+.aero-mines button.aero-mines-cell[data-near='2'] {
+	color: #236329;
+}
+.aero-mines button.aero-mines-cell[data-near='3'] {
+	color: #a52a24;
+}
+.aero-mines button.aero-mines-cell[data-near='4'] {
+	color: #483a8a;
+}
+.aero-mines button.aero-mines-cell[data-near='5'] {
+	color: #712b1e;
+}
+.aero-mines button.aero-mines-cell[data-near='6'] {
+	color: #09656d;
+}
+
+.aero-mines button.aero-mines-cell:focus-visible {
+	z-index: 1;
+	outline: 2px solid #05294e;
+	outline-offset: -2px;
+}
+
+.aero-mines-cell svg {
+	max-inline-size: 90%;
+	max-block-size: 90%;
+}
+
+.aero-mines-hint {
+	margin: 0;
+	font-size: 0.83rem;
+	text-align: center;
+}

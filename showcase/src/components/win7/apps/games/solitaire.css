@@ -1,0 +1,159 @@
+.sol-game {
+	min-width: 0;
+	max-width: 46rem;
+	margin-inline: auto;
+}
+
+.sol-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.35rem 0.6rem;
+}
+
+.sol-toolbar button {
+	min-height: 2rem;
+	padding-inline: 0.5rem;
+}
+
+.sol-toolbar span {
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+
+.sol-help,
+.sol-status {
+	font-size: 0.85rem;
+	margin-block: 0.45rem;
+}
+
+.sol-status {
+	min-height: 1.3em;
+}
+
+.sol-table {
+	--sol-gap: clamp(0.15rem, 0.65vw, 0.4rem);
+	--sol-down-step: clamp(0.5rem, 1.25vw, 0.85rem);
+	--sol-up-step: clamp(1.5rem, 2.1vw, 2rem);
+	border: 1px solid #0d4b37;
+	border-radius: 0.45rem;
+	padding: clamp(0.24rem, 1.7vw, 0.75rem);
+	background: radial-gradient(ellipse at top, #287c59 0%, #12573f 70%);
+	min-width: 0;
+}
+
+.sol-table[data-won='true'] {
+	box-shadow: 0 0 0 2px #f3d48a;
+}
+
+.sol-top,
+.sol-columns {
+	display: grid;
+	grid-template-columns: repeat(7, minmax(0, 1fr));
+	gap: var(--sol-gap);
+}
+
+.sol-top {
+	margin-bottom: 0.55rem;
+}
+
+.sol-card {
+	position: relative;
+	display: inline-flex;
+	box-sizing: border-box;
+	width: 100%;
+	aspect-ratio: 5 / 7;
+	min-width: 0;
+	align-items: flex-start;
+	justify-content: center;
+	gap: 0.12em;
+	padding: 0.12rem 0 0;
+	border: 1px solid #6c7d88;
+	border-radius: min(0.45rem, 1vw);
+	font-family: system-ui, sans-serif;
+	font-size: clamp(0.65rem, 1.8vw, 1.2rem);
+	font-variant-numeric: tabular-nums;
+	font-weight: 700;
+	line-height: 1.15;
+	color: #192b34;
+	background: linear-gradient(#fff, #e9f0f4);
+	box-shadow: 0 1px 2px #0004;
+}
+
+button.sol-card:not(:disabled) {
+	cursor: pointer;
+}
+
+.sol-card[data-red='true'] {
+	color: #9f1635;
+}
+
+.sol-card[aria-pressed='true'] {
+	border-color: #ffe6a3;
+	box-shadow: inset 0 0 0 2px #e5a211;
+}
+
+.sol-card:focus-visible {
+	z-index: 2;
+	outline: 2px solid #ffdf6c;
+	outline-offset: 1px;
+}
+
+.sol-card.sol-back,
+.sol-card.sol-empty {
+	align-items: center;
+	padding: 0;
+}
+
+.sol-card.sol-back {
+	color: white;
+	background: repeating-linear-gradient(135deg, #264e7c 0 3px, #346699 3px 6px);
+	border-color: #dceafa;
+	box-shadow:
+		inset 0 0 0 1px #264e7c,
+		0 1px 2px #0004;
+}
+
+.sol-card.sol-empty {
+	border-color: #9bc6aa;
+	background: #0c482f70;
+	color: #ecfff4;
+}
+
+.sol-column {
+	display: grid;
+	grid-auto-rows: max-content;
+	align-content: start;
+}
+
+.sol-card-row {
+	position: relative;
+	min-width: 0;
+	display: flex;
+	align-items: flex-start;
+}
+
+.sol-card-row:not(:last-child) {
+	height: var(--sol-down-step);
+}
+
+.sol-card-row[data-face-up='true']:not(:last-child) {
+	height: var(--sol-up-step);
+}
+
+@media (max-width: 480px) {
+	.sol-card.sol-back:not(button),
+	.sol-card-row > .sol-card {
+		font-size: clamp(0.64rem, 2.6vw, 0.82rem);
+	}
+
+	.sol-card {
+		border-radius: 0.18rem;
+	}
+
+	.sol-table {
+		--sol-gap: 0.15rem;
+		--sol-down-step: 0.47rem;
+		--sol-up-step: 1.5rem;
+	}
+}

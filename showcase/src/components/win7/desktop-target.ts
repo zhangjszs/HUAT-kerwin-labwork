@@ -1,12 +1,13 @@
 import type { LabworkManifest } from '../../lib/labwork-manifest';
-import { apps, labels, type App, type Translate } from './model';
+import { apps, gameIds, gameLabels, labels, type App, type GameId, type Translate } from './model';
 
-export const desktopApps = [...apps, 'traffic', 'system'] as const;
+export const desktopApps = [...apps, 'traffic', 'system', 'games'] as const;
 export const labTabs = ['maze', 'red', 'schedule'] as const;
 export type LabTab = (typeof labTabs)[number];
 export type DesktopTarget =
 	| { id: 'explorer' | 'reader'; slug?: string }
 	| { id: 'labs'; tab?: LabTab }
+	| { id: 'games'; game?: GameId }
 	| { id: 'about' | 'traffic' | 'system' };
 
 export function desktopTarget(params: URLSearchParams, manifest: LabworkManifest): DesktopTarget | null {
@@ -19,6 +20,7 @@ export function desktopTarget(params: URLSearchParams, manifest: LabworkManifest
 	const id = desktopApps.find((app) => app === params.get('app'));
 	if (!id) return null;
 	if (id === 'labs') return { id, tab: labTabs.find((tab) => tab === params.get('tab')) };
+	if (id === 'games') return { id, game: gameIds.find((game) => game === params.get('game')) };
 	return { id };
 }
 
@@ -29,6 +31,7 @@ const appAliases: Record<App, string[]> = {
 	labs: ['实验', 'labs', 'simulation'],
 	about: ['个人简介', '关于', 'notepad', 'about'],
 	system: ['系统', '电脑属性', 'system info', 'control panel'],
+	games: ['游戏中心', 'games', 'game center'],
 	traffic: ['流量', '统计', '访客', '联网', 'traffic', 'network', 'stats'],
 };
 
@@ -55,12 +58,23 @@ export function desktopSearchIndex(manifest: LabworkManifest, t: Translate) {
 			keywords: ['调度', 'FCFS', 'SJF', 'RR', 'Gantt', 'scheduling'],
 		},
 	];
+	const gameKeywords: Record<GameId, string[]> = {
+		minesweeper: ['扫雷', 'minesweeper', 'mines'],
+		solitaire: ['纸牌', '纸牌接龙', 'solitaire', 'klondike'],
+		pairs: ['配对', '翻牌', 'pairs', 'purble'],
+	};
 	const entries: SearchEntry[] = [
 		...desktopApps.map((id) => ({
 			target: { id },
 			text: t(...labels[id]),
 			category: program,
 			keywords: appAliases[id],
+		})),
+		...gameIds.map((game) => ({
+			target: { id: 'games' as const, game },
+			text: t(...gameLabels[game]),
+			category: t('游戏', 'Game'),
+			keywords: gameKeywords[game],
 		})),
 		...labItems.map(({ tab, text, keywords }) => ({
 			target: { id: 'labs' as const, tab },

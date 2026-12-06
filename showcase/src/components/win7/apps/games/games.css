@@ -1,0 +1,48 @@
+.aero-games {
+	display: grid;
+	gap: 0.65rem;
+	min-width: 0;
+	padding: clamp(0.4rem, 2vw, 1rem);
+}
+.game-tabs,
+.game-tools,
+.game-metrics {
+	display: flex;
+	gap: 0.4rem;
+	align-items: center;
+	flex-wrap: wrap;
+}
+.game-tabs {
+	border-bottom: 1px solid #86a9c7;
+	padding-bottom: 0.4rem;
+}
+.aero-games :is(.game-tabs, .game-tools) button {
+	border: 1px solid #819eb8;
+	border-radius: 0.25rem;
+	background: linear-gradient(#fff, #e1edf9 44%, #c3ddf3 49%, #e1f1ff);
+	color: #162f48;
+	padding: 0.35em 0.55em;
+	font: inherit;
+	cursor: pointer;
+}
+.aero-games :is(.game-tabs, .game-tools) button:disabled {
+	opacity: 0.58;
+	cursor: default;
+}
+.aero-games :is(.game-tabs, .game-tools) button:is([aria-selected='true'], [aria-pressed='true']) {
+	background: linear-gradient(#e9f7ff, #a6d5f8 48%, #81bee9 49%, #c5e7ff);
+	box-shadow: inset 0 0 0 1px #fff9;
+	border-color: #467fb5;
+}
+.game-panel {
+	min-width: 0;
+}
+.game-metrics,
+.game-status {
+	margin: 0.35rem 0;
+	font-size: 0.86rem;
+}
+.aero-games button:focus-visible {
+	outline: 2px solid #216fae;
+	outline-offset: -2px;
+}
