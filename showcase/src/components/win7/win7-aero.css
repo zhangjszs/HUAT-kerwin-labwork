@@ -429,3 +429,59 @@ html:not(.theme-dark) .retro-home {
 		display: none;
 	}
 }
+
+.crt-stage {
+	position: relative;
+	isolation: isolate;
+}
+.crt-canvas {
+	position: absolute;
+	inset: 0;
+	visibility: hidden;
+	border-radius: 0.65rem;
+	overflow: hidden;
+}
+.crt-stage[data-projected='true'] {
+	height: clamp(29rem, 72vh, 52rem);
+	border-radius: 0.65rem;
+	background: #0b1725;
+}
+.crt-stage[data-projected='true'] .crt-canvas {
+	visibility: visible;
+}
+.crt-stage[data-projected='true'] .aero-surface[data-focused='false'] {
+	position: absolute;
+	inset: 0 auto auto 0;
+	width: 920px;
+	height: 690px;
+	border-radius: 1.15rem;
+	border: 0;
+	transform-origin: 0 0;
+	transform: var(--crt-projection);
+}
+.crt-power {
+	position: absolute;
+	z-index: 4;
+	transform: translate(-50%, -50%);
+	width: 1.65rem;
+	height: 1.65rem;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	color: #efeee7;
+	cursor: pointer;
+	font-size: 0.66rem;
+	text-shadow: 0 1px 2px #292419;
+}
+.crt-power:hover {
+	box-shadow: 0 0 0.45rem #f1eee7;
+}
+.crt-stage[data-projected='true'] .aero-surface[data-powered='false'] {
+	background: #061015;
+}
+.crt-stage[data-projected='true'] .aero-surface[data-powered='false'] > * {
+	visibility: hidden;
+}
+.crt-stage[data-projected='true'] .aero-surface[data-powered='false']::after {
+	content: none;
+}
