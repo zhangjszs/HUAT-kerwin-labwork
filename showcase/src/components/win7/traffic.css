@@ -1,0 +1,161 @@
+.aero-traffic {
+	display: grid;
+	gap: 0.65rem;
+	padding: clamp(0.5rem, 2vw, 1rem);
+	overflow-wrap: anywhere;
+	background: linear-gradient(#ebf5fc, #fafdff 12rem);
+	color: #132e45;
+	font-size: 0.88rem;
+	font-variant-numeric: tabular-nums;
+}
+.aero-traffic :is(h2, h3, p, dl, figure, dd) {
+	margin: 0;
+}
+.traffic-heading {
+	display: flex;
+	align-items: center;
+	gap: 0.7rem;
+}
+.traffic-heading .labos-icon {
+	width: 2.1rem;
+	height: 2.1rem;
+}
+.traffic-heading h2 {
+	color: #153b60;
+	font-size: 1.12rem;
+}
+.traffic-heading p {
+	color: #436582;
+	font-size: 0.78rem;
+}
+.aero-traffic h3 {
+	color: #153b60;
+	font-size: 0.93rem;
+}
+.traffic-metrics {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(7rem, 100%), 1fr));
+	gap: 0.4rem;
+}
+.traffic-metrics > div {
+	display: grid;
+	align-content: start;
+	gap: 0.2rem;
+	min-width: 0;
+	padding: 0.45rem;
+	border: 1px solid #aac4da;
+	border-radius: 0.24rem;
+	background: linear-gradient(#fff, #e6f0f9);
+}
+.traffic-metrics dt {
+	color: #355776;
+	font-size: 0.75rem;
+}
+.traffic-metrics dd {
+	font-size: 1.18rem;
+	font-weight: 650;
+	line-height: 1.2;
+}
+.traffic-metrics .traffic-source {
+	color: #244f76;
+	font-size: 0.85rem;
+}
+.traffic-local-note {
+	color: #36546f;
+	font-size: 0.78rem;
+}
+.traffic-trend {
+	min-width: 0;
+	padding: 0.45rem;
+	border: 1px solid #476483;
+	border-radius: 0.28rem;
+	background: #091b24;
+	color: #d3f2ed;
+}
+.traffic-graph {
+	position: relative;
+	height: clamp(5.8rem, 24vh, 10rem);
+	background:
+		repeating-linear-gradient(to right, #40666764 0 1px, transparent 1px 14.3%),
+		repeating-linear-gradient(to bottom, #40666764 0 1px, transparent 1px 20%), #101f27;
+}
+.traffic-graph svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+.traffic-area {
+	fill: #47deb329;
+}
+.traffic-line {
+	fill: none;
+	stroke: #7ff0b4;
+	stroke-width: 2px;
+	stroke-linejoin: round;
+	stroke-linecap: round;
+}
+.traffic-graph button.traffic-point {
+	position: absolute;
+	display: grid;
+	width: 1.5rem;
+	height: 1.5rem;
+	place-items: center;
+	transform: translate(-50%, -50%);
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	cursor: pointer;
+}
+.traffic-point::before {
+	content: '';
+	width: 0.43rem;
+	height: 0.43rem;
+	border: 1px solid #a1ffd8;
+	border-radius: 50%;
+	background: #113c2c;
+}
+.traffic-point:is(:hover, :focus-visible)::before {
+	background: #dbfff3;
+}
+.traffic-labels {
+	display: flex;
+	justify-content: space-between;
+	padding: 0.15rem max(0rem, calc(7% - 1.4ch)) 0;
+	font-size: 0.64rem;
+}
+.traffic-trend figcaption {
+	min-height: 1.2rem;
+	margin-top: 0.35rem;
+	text-align: center;
+	font-size: 0.78rem;
+}
+.traffic-ranking {
+	display: grid;
+	gap: 0.5rem;
+	margin: 0;
+	padding-left: 1.3rem;
+}
+.traffic-ranking li {
+	padding-left: 0.1rem;
+}
+.traffic-ranking li > div {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: baseline;
+	gap: 0.25rem 0.65rem;
+}
+.traffic-rank-track {
+	grid-column: 1 / -1;
+	height: 0.26rem;
+	border-radius: 1rem;
+	background: #dfeaf3;
+}
+.traffic-rank-track div {
+	height: 100%;
+	border-radius: inherit;
+	background: linear-gradient(90deg, #13508b, #2785a8);
+}
+.traffic-empty {
+	color: #456580;
+}

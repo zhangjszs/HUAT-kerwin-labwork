@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { LabworkManifest } from '../../../lib/labwork-manifest';
 import type { Locale, Translate } from '../model';
 
@@ -12,6 +12,10 @@ function embedUrl(input: string) {
 
 export function ArchiveFrame({ url, title, escape }: { url: string; title: string; escape: () => void }) {
 	const frameUrl = embedUrl(url);
+	const latestEscape = useRef(escape);
+	useEffect(() => {
+		latestEscape.current = escape;
+	}, [escape]);
 	if (!frameUrl) return null;
 	return (
 		<iframe
@@ -22,7 +26,7 @@ export function ArchiveFrame({ url, title, escape }: { url: string; title: strin
 				const doc = event.currentTarget.contentDocument;
 				if (!doc) return;
 				doc.addEventListener('keydown', (e) => {
-					if (e.key === 'Escape' && !e.defaultPrevented) escape();
+					if (e.key === 'Escape' && !e.defaultPrevented) latestEscape.current();
 				});
 				doc.querySelectorAll<HTMLAnchorElement>('a[href]').forEach((a) => {
 					const href = a.getAttribute('href');
@@ -40,6 +44,7 @@ export function ArchiveFrame({ url, title, escape }: { url: string; title: strin
 }
 
 export default function ReaderApp({
+	selection,
 	manifest,
 	lang,
 	t,
@@ -47,12 +52,16 @@ export default function ReaderApp({
 	escape,
 }: {
 	manifest: LabworkManifest;
+	selection?: { slug: string } | null;
 	lang: Locale;
 	t: Translate;
 	focus: () => void;
 	escape: () => void;
 }) {
 	const [slug, setSlug] = useState('');
+	useEffect(() => {
+		if (selection) setSlug(selection.slug);
+	}, [selection]);
 	const article = manifest.articles.find((item) => item.slug === slug);
 	return (
 		<div className="aero-reader">

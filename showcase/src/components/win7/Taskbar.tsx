@@ -20,6 +20,7 @@ type Props = {
 	toggleMute: () => void;
 	wallpaper: () => void;
 	homepage: string;
+	onReturnRoom?: () => void;
 };
 
 export default function Taskbar({
@@ -39,6 +40,7 @@ export default function Taskbar({
 	toggleMute,
 	wallpaper,
 	homepage,
+	onReturnRoom,
 }: Props) {
 	const [start, setStart] = useState(false);
 	const [time, setTime] = useState(() => new Date());
@@ -104,7 +106,7 @@ export default function Taskbar({
 			>
 				<Icon name="start" />
 			</button>
-			<div id="aero-start-menu" className="aero-start-menu" ref={startPanel} hidden={!start}>
+			<div id="aero-start-menu" className="aero-start-menu" ref={startPanel} data-room-layer hidden={!start}>
 				<strong className="aero-user">
 					<Icon name="user" /> HUAT-PC042 · Kerwin
 				</strong>
@@ -123,6 +125,18 @@ export default function Taskbar({
 				</a>
 				<a href="/?mode=classic">{t('经典阅读', 'Classic reading')}</a>
 				{launchEntry('system')}
+				{launchEntry('traffic')}
+				{onReturnRoom && (
+					<button
+						type="button"
+						onClick={() => {
+							setStart(false);
+							onReturnRoom();
+						}}
+					>
+						<Icon name="explorer" /> {t('退回 3D 机房', 'Return to 3D lab')}
+					</button>
+				)}
 			</div>
 			<div className="aero-tasks" aria-label={t('打开的窗口', 'Open windows')}>
 				{windows.map((win) => (
@@ -140,6 +154,24 @@ export default function Taskbar({
 				))}
 			</div>
 			<div className="aero-tray" aria-label={t('系统托盘', 'System tray')}>
+				{onReturnRoom && (
+					<button
+						type="button"
+						onClick={onReturnRoom}
+						title={t('退回 3D 机房', 'Return to 3D lab')}
+						aria-label={t('退回 3D 机房', 'Return to 3D lab')}
+					>
+						<Icon name="explorer" />
+					</button>
+				)}
+				<button
+					type="button"
+					onClick={() => launch('traffic')}
+					title={t(...labels.traffic)}
+					aria-label={t(...labels.traffic)}
+				>
+					<Icon name="network" />
+				</button>
 				<button type="button" onClick={language} title={t('切换语言', 'Switch language')}>
 					{t('EN', '中文')}
 				</button>

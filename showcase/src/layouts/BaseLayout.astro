@@ -42,7 +42,7 @@ const { title, description, labos = false } = Astro.props;
 			if (new URLSearchParams(location.search).get('embed') === '1') document.documentElement.dataset.embed = 'true';
 		</script>
 	</head>
-	<body>
+	<body data-stats-path={Astro.url.pathname}>
 		<ScrollProgress />
 		<a href="#page-content" class="skip-link">跳到正文 / Skip to content</a>
 		<div class="stack site-shell">
@@ -75,6 +75,8 @@ const { title, description, labos = false } = Astro.props;
 		<RevealObserver />
 
 		<script>
+			import '../lib/stats-page';
+
 			// Code block copy buttons
 			const addCopyButtons = () => {
 				document.querySelectorAll('pre').forEach((pre) => {

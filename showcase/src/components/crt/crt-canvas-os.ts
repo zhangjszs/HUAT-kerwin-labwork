@@ -384,16 +384,25 @@ export function createCanvasOs(manifest: LabworkManifest, canvas: HTMLCanvasElem
 		hit(x, y, w, h, () => {});
 		icon(active, x + 12, y + 8, 29);
 		text(title(active), x + 49, y + 23, 21, '#143c5d', 700, w - 150);
-		button(x + w - 111, y + 8, 30, 29, '−', () => {
-			active = null;
-		});
-		button(x + w - 79, y + 8, 30, 29, max ? '❐' : '□', () => {
-			max = !max;
-		});
-		button(x + w - 47, y + 8, 38, 29, '×', () => {
-			active = null;
-			max = false;
-		});
+		// Paint Aero caption symbols as strokes rather than font-dependent glyphs.
+		for (let i = 0; i < 3; i++) {
+			const bx = x + w - 87 + i * 25;
+			box(bx, y + 6, 24, 16, i === 2 ? '#b53f42' : '#588eb8', 3, '#d3eaff');
+			g.strokeStyle = '#fff';
+			g.lineWidth = 2;
+			g.beginPath();
+			if (i === 0) {
+				g.moveTo(bx + 8, y + 16);
+				g.lineTo(bx + 16, y + 16);
+			} else if (i === 1) g.rect(bx + 8, y + 10, 8, 8);
+			else {
+				g.moveTo(bx + 9, y + 11);
+				g.lineTo(bx + 15, y + 17);
+				g.moveTo(bx + 15, y + 11);
+				g.lineTo(bx + 9, y + 17);
+			}
+			g.stroke();
+		}
 		const left = x + 8,
 			top = y + 43,
 			wide = w - 16,

@@ -1,11 +1,17 @@
 import { RoundedBox } from '@react-three/drei';
 import { useThree } from '@react-three/fiber';
-import { useEffect } from 'react';
-import { Blocks } from './LabRoomMesh';
+import { useEffect, useState } from 'react';
+import { Blocks } from './Blocks';
 import { useCrtMaterials } from './materials';
 
-export const screen = { width: 5.12, height: 3.84, centerY: 0.36, z: 1.5 };
-export const powerPosition = [2.49, -1.9, 1.52] as const;
+import { makeScreenGeometry, monitorScale, monitorY, monitorZ } from './station-layout';
+
+const button = [2.49, -1.9, 1.52] as const;
+export const powerPosition = [
+	button[0] * monitorScale,
+	monitorY + button[1] * monitorScale,
+	monitorZ + button[2] * monitorScale,
+] as const;
 
 const speaker = Array.from({ length: 12 }, (_, i): [number, number, number, number, number, number] => [
 	-2.48 + i * 0.139,
@@ -32,14 +38,36 @@ const trim: typeof speaker = [
 	[0, -1.61, 1.473, 5.27, 0.105, 0.035],
 ];
 
+function IdleGlass({ dark }: { dark: boolean }) {
+	const [geometry, setGeometry] = useState<ReturnType<typeof makeScreenGeometry>>();
+	useEffect(() => {
+		const surface = makeScreenGeometry(5.12, 3.84, 0.23);
+		setGeometry(surface);
+		return () => surface.dispose();
+	}, []);
+	if (!geometry) return null;
+	return (
+		<mesh position={[0, 0.36, 1.73]} geometry={geometry}>
+			<meshStandardMaterial
+				color={dark ? '#152f4b' : '#314b67'}
+				emissive="#3b7aab"
+				emissiveIntensity={dark ? 0.24 : 0.39}
+				roughness={0.42}
+			/>
+		</mesh>
+	);
+}
+
 export default function CrtMonitorMesh({
 	dark,
 	powered,
 	togglePower,
+	x = 0,
 }: {
 	dark: boolean;
 	powered: boolean;
-	togglePower: () => void;
+	togglePower?: () => void;
+	x?: number;
 }) {
 	const maps = useCrtMaterials();
 	const invalidate = useThree((state) => state.invalidate);
@@ -56,7 +84,7 @@ export default function CrtMonitorMesh({
 	const shell = dark ? '#a89c7f' : '#e0d1af';
 	const base = dark ? '#82765d' : '#b9aa8b';
 	return (
-		<group>
+		<group position={[x, monitorY, monitorZ]} scale={monitorScale}>
 			{/* The face never protrudes beyond the curved glass at z=1.50. */}
 			<RoundedBox args={[5.92, 4.75, 1.19]} radius={0.16} smoothness={2} position={[0, 0.18, 0.868]}>
 				<meshStandardMaterial
@@ -69,12 +97,13 @@ export default function CrtMonitorMesh({
 				/>
 			</RoundedBox>
 			<mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0.19, -0.65]} scale={[1, 1, 0.81]}>
-				<cylinderGeometry args={[2.28, 4.11, 2.4, 4, 1, false, Math.PI / 4]} />
+				<cylinderGeometry args={[4.11, 2.28, 2.4, 4, 1, false, Math.PI / 4]} />
 				<meshStandardMaterial color={base} roughness={0.82} />
 			</mesh>
 			<RoundedBox args={[5.96, 4.78, 0.055]} radius={0.025} smoothness={1} position={[0, 0.18, 0.297]}>
 				<meshStandardMaterial color={base} roughness={0.87} />
 			</RoundedBox>
+			{!togglePower && <IdleGlass dark={dark} />}
 			<Blocks boxes={trim} color="#493f32" />
 			<Blocks boxes={speaker} color="#6b604c" />
 			<Blocks boxes={vents} color="#635949" />
@@ -84,13 +113,15 @@ export default function CrtMonitorMesh({
 				<meshStandardMaterial color="#7d7057" roughness={0.65} />
 			</mesh>
 			<mesh
-				position={[...powerPosition]}
+				position={[...button]}
 				rotation={[Math.PI / 2, 0, 0]}
 				onClick={(event) => {
+					if (!togglePower) return;
 					event.stopPropagation();
 					togglePower();
 				}}
 				onPointerOver={(event) => {
+					if (!togglePower) return;
 					event.stopPropagation();
 					element.style.cursor = 'pointer';
 				}}
@@ -101,13 +132,13 @@ export default function CrtMonitorMesh({
 				<cylinderGeometry args={[0.132, 0.132, 0.079, 20]} />
 				<meshStandardMaterial color="#928775" roughness={0.57} />
 			</mesh>
-			<mesh position={[2.49, -1.9, 1.561]}>
+			<mesh position={[2.49, -1.9, 1.573]}>
 				<ringGeometry args={[0.047, 0.059, 16, 1, Math.PI * 0.64, Math.PI * 1.72]} />
-				<meshStandardMaterial color="#413c34" />
+				<meshStandardMaterial color="#413c34" polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-2} />
 			</mesh>
-			<mesh position={[2.49, -1.85, 1.562]}>
+			<mesh position={[2.49, -1.85, 1.574]}>
 				<boxGeometry args={[0.012, 0.056, 0.003]} />
-				<meshStandardMaterial color="#413c34" />
+				<meshStandardMaterial color="#413c34" polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-2} />
 			</mesh>
 			<mesh position={[2.17, -1.9, 1.485]}>
 				<sphereGeometry args={[0.048, 12, 8]} />

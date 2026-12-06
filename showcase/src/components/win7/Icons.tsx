@@ -12,7 +12,9 @@ export type IconName =
 	| 'wallpaper'
 	| 'lamp'
 	| 'scan'
-	| 'focus';
+	| 'focus'
+	| 'power'
+	| 'network';
 
 export default function Icon({ name }: { name: IconName }) {
 	const id = useId();
@@ -20,7 +22,30 @@ export default function Icon({ name }: { name: IconName }) {
 	const line = '#23466a';
 	const gradient =
 		name === 'reader' ? ['#fff4a7', '#d99a2a'] : name === 'labs' ? ['#ddeaff', '#4174af'] : ['#f5fcff', '#5e9cd3'];
+	const network = (
+		<>
+			<path d="M9 21v6h14v-4" fill="none" stroke="#adceec" strokeWidth="2" />
+			<rect x="2" y="4" width="18" height="15" rx="2" fill={fill} stroke={line} />
+			<rect x="4.5" y="6.5" width="13" height="9" rx="1" fill="#206dac" />
+			<path d="m6 13 6-5h4v1.5L11 14Z" fill="#94e4ff" />
+			<rect x="14" y="14" width="16" height="13" rx="2" fill={fill} stroke={line} />
+			<rect x="16.5" y="16.5" width="11" height="7" rx="1" fill="#206dac" />
+			<path d="m18 22 5-4h3v1l-4 3Z" fill="#94e4ff" />
+			<circle cx="26" cy="25" r="1" fill="#76d692" />
+		</>
+	);
 	const art = {
+		network,
+		traffic: network,
+		power: (
+			<path
+				d="M16 3.5v12M9 8.7a11 11 0 1 0 14 0"
+				fill="none"
+				stroke="currentColor"
+				strokeWidth="2.7"
+				strokeLinecap="round"
+			/>
+		),
 		explorer: (
 			<>
 				<rect x="3" y="4" width="26" height="20" rx="3" fill={fill} stroke={line} />

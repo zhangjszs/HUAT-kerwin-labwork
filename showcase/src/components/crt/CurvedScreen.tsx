@@ -1,11 +1,20 @@
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { CanvasTexture, LinearFilter, PlaneGeometry, SRGBColorSpace, type ShaderMaterial, type Vector2 } from 'three';
+import {
+	CanvasTexture,
+	LinearFilter,
+	type PlaneGeometry,
+	SRGBColorSpace,
+	type ShaderMaterial,
+	type Vector2,
+} from 'three';
 import type { LabworkManifest } from '../../lib/labwork-manifest';
 import { createCanvasOs } from './crt-canvas-os';
 import { crtFragmentShader, crtVertexShader } from './crt-shader';
 
-export const crtScreen = { width: 5.12, height: 3.84, centerY: 0.36, edgeZ: 1.5, centerZ: 1.73 };
+import { crtScreen, makeScreenGeometry } from './station-layout';
+
+export { crtScreen } from './station-layout';
 
 type Properties = {
 	manifest: LabworkManifest;
@@ -18,21 +27,6 @@ type Properties = {
 	ready: () => void;
 	action: (item: { type: 'read'; url: string; title: string } | { type: 'external'; url: string }) => void;
 };
-
-function makeScreenGeometry() {
-	const { width, height, centerZ, edgeZ } = crtScreen;
-	const sag = centerZ - edgeZ;
-	const radius = (width ** 2 / 4 + height ** 2 / 4 + sag ** 2) / (2 * sag);
-	const surface = new PlaneGeometry(width, height, 28, 22);
-	const points = surface.attributes.position!;
-	for (let i = 0; i < points.count; i++) {
-		const radiusAtPointSquared = points.getX(i) ** 2 + points.getY(i) ** 2;
-		points.setZ(i, Math.sqrt(radius ** 2 - radiusAtPointSquared) - radius);
-	}
-	surface.computeVertexNormals();
-	surface.computeBoundingSphere();
-	return surface;
-}
 
 export default function CurvedScreen({
 	manifest,

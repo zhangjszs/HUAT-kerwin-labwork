@@ -17,7 +17,8 @@
 		"format:write": "prettier --write .",
 		"check-content": "node scripts/check-content.mjs",
 		"check-retro": "node scripts/check-retro.mjs",
-		"ci": "npm run format:check && npm run check && npm run build && npm run check-content && npm run check-retro"
+		"check-stats": "node --test scripts/check-stats.test.mjs",
+		"ci": "npm run format:check && npm run check && npm run build && npm run check-content && npm run check-retro && npm run check-stats"
 	},
 	"dependencies": {
 		"@astrojs/markdown-remark": "^7.3.0",

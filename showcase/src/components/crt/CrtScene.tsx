@@ -1,13 +1,14 @@
 import { Canvas } from '@react-three/fiber';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 import type { LabworkManifest } from '../../lib/labwork-manifest';
 import type { Locale } from '../win7/model';
 import CrtMonitorMesh from './CrtMonitorMesh';
 import LabRoomMesh from './LabRoomMesh';
 import CurvedScreen from './CurvedScreen';
-import CameraRig, { roomCamera } from './CameraRig';
+import { getStatsSnapshot, subscribeStats } from '../../lib/stats-client';
+import CameraRig, { roomCamera, roomFov } from './CameraRig';
 
-export type RoomAction = { type: 'read'; url: string; title: string } | { type: 'external'; url: string };
+const ignorePreviewAction = () => {};
 export type SceneProps = {
 	manifest: LabworkManifest;
 	lang: Locale;
@@ -20,17 +21,30 @@ export type SceneProps = {
 	togglePower: () => void;
 	ready: () => void;
 	fail: () => void;
-	action: (action: RoomAction) => void;
+	arrived: (atSeat: boolean) => void;
+	interactive: boolean;
 };
 
 export default function CrtScene(props: SceneProps) {
 	const cleanup = useRef<(() => void) | undefined>(undefined);
 	useEffect(() => () => cleanup.current?.(), []);
+	const stats = useSyncExternalStore(subscribeStats, getStatsSnapshot, getStatsSnapshot);
+	const en = props.lang === 'en';
+	const fmt = new Intl.NumberFormat(en ? 'en' : 'zh-CN');
+	const path = stats.topPages.find((entry) =>
+		[...props.manifest.projects, ...props.manifest.articles].some((item) => item.url === entry.path)
+	)?.path;
+	const top = [...props.manifest.projects, ...props.manifest.articles].find((item) => item.url === path)?.title;
+	const scope = stats.mode === 'local' ? (en ? 'LOCAL' : '本地') : en ? 'SITE' : '全站';
+	const statsLabel = en
+		? `HUAT CS-LAB · ${scope} ${fmt.format(stats.totalViews)} · TODAY ${fmt.format(stats.todayViews)}`
+		: `HUAT CS-LAB · ${scope}访问 ${fmt.format(stats.totalViews)} · 今日 ${fmt.format(stats.todayViews)}`;
+	const popularLabel = en ? `TOP COURSE: ${top ?? 'NO DATA'}` : `热门课程：${top ?? '暂无数据'}`;
 	return (
 		<Canvas
 			aria-hidden="true"
 			frameloop="demand"
-			camera={{ position: roomCamera, fov: 46, near: 0.14, far: 47 }}
+			camera={{ position: roomCamera, fov: roomFov, near: 0.14, far: 47 }}
 			dpr={[1, 1.35]}
 			gl={{ antialias: true, powerPreference: 'low-power', alpha: false }}
 			fallback={null}
@@ -46,26 +60,30 @@ export default function CrtScene(props: SceneProps) {
 			<directionalLight position={[-10, 4, 6]} color="#a9d6ff" intensity={props.dark ? 0.34 : 1.6} />
 			<directionalLight position={[6, 9, 3]} color="#f7fbff" intensity={props.dark ? 0 : 2.1} />
 			<pointLight
-				position={[0, -0.55, 2.8]}
+				position={[0, -1.2, 1.95]}
 				color="#70def0"
 				intensity={props.powered ? (props.dark ? 6.5 : 2.5) : 0}
 				distance={8}
 				decay={2}
 			/>
-			<LabRoomMesh dark={props.dark} powered={props.powered} />
-			<CrtMonitorMesh dark={props.dark} powered={props.powered} togglePower={props.togglePower} />
+			<LabRoomMesh dark={props.dark} statsLabel={statsLabel} popularLabel={popularLabel} />
+			<CrtMonitorMesh
+				dark={props.dark}
+				powered={props.powered}
+				togglePower={props.interactive ? props.togglePower : ignorePreviewAction}
+			/>
 			<CurvedScreen
 				manifest={props.manifest}
 				lang={props.lang}
 				wallpaper={props.wallpaper}
 				scan={props.scan}
 				powered={props.powered}
-				seated={props.seated}
-				sit={props.sit}
+				seated={false}
+				sit={props.interactive ? props.sit : ignorePreviewAction}
 				ready={props.ready}
-				action={props.action}
+				action={ignorePreviewAction}
 			/>
-			<CameraRig seated={props.seated} />
+			<CameraRig seated={props.seated} sit={props.sit} arrived={props.arrived} />
 		</Canvas>
 	);
 }

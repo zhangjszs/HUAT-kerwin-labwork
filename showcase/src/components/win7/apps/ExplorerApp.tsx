@@ -4,6 +4,7 @@ import { ArchiveFrame } from './ReaderApp';
 import type { Locale, Translate } from '../model';
 
 export default function ExplorerApp({
+	selection,
 	manifest,
 	lang,
 	t,
@@ -11,6 +12,7 @@ export default function ExplorerApp({
 	escape,
 }: {
 	manifest: LabworkManifest;
+	selection?: { slug: string } | null;
 	lang: Locale;
 	t: Translate;
 	focus: () => void;
@@ -30,6 +32,9 @@ export default function ExplorerApp({
 	);
 	const stacks = [...new Set(manifest.projects.flatMap((p) => p.tech))].sort();
 	const [selected, setSelected] = useState('');
+	useEffect(() => {
+		if (selection) setSelected(selection.slug);
+	}, [selection]);
 	const back = useRef<HTMLButtonElement>(null);
 	const launchers = useRef(new Map<string, HTMLButtonElement>());
 	const last = useRef('');

@@ -1,132 +1,66 @@
 import { useThree } from '@react-three/fiber';
-import { useLayoutEffect, useEffect, useRef } from 'react';
-import { InstancedMesh, Matrix4, type Texture } from 'three';
-import { useCrtMaterials } from './materials';
+import { useEffect } from 'react';
+import { Blocks, type Block } from './Blocks';
+import CrtMonitorMesh from './CrtMonitorMesh';
+import { useCrtMaterials, useTrafficMarquee } from './materials';
+import { stationXs, worktopY } from './station-layout';
 
-type Block = [x: number, y: number, z: number, w: number, h: number, d: number];
-
-export function Blocks({
-	boxes,
-	color,
-	map,
-	emissive,
-}: {
-	boxes: Block[];
-	color: string;
-	map?: Texture | null;
-	emissive?: string;
-}) {
-	const ref = useRef<InstancedMesh>(null);
-	useLayoutEffect(() => {
-		const mesh = ref.current;
-		if (!mesh) return;
-		const matrix = new Matrix4();
-		boxes.forEach(([x, y, z, w, h, d], i) => {
-			matrix.makeScale(w, h, d).setPosition(x, y, z);
-			mesh.setMatrixAt(i, matrix);
-		});
-		mesh.instanceMatrix.needsUpdate = true;
-		mesh.computeBoundingSphere();
-	}, [boxes]);
-	return (
-		<instancedMesh ref={ref} args={[undefined, undefined, boxes.length]}>
-			<boxGeometry />
-			<meshStandardMaterial
-				key={map ? 'texture' : 'solid'}
-				color={color}
-				map={map}
-				roughness={0.78}
-				emissive={emissive}
-				emissiveIntensity={emissive ? 0.7 : 0}
-			/>
-		</instancedMesh>
-	);
-}
-
-const stations = [
-	[-7.9, -1.8],
-	[7.9, -1.8],
-	[-8.7, 7.6],
-	[8.7, 7.6],
-];
-const wood: Block[] = [[0, -2.9, 0, 7.9, 0.28, 5.6]];
+const wood: Block[] = [];
 const steel: Block[] = [];
-const furniture: Block[] = [];
 const partitions: Block[] = [];
 const towerCases: Block[] = [];
 const towerPanels: Block[] = [];
 const curtains: Block[] = [];
 const folds: Block[] = [];
-const plastic: Block[] = [];
-const graphics: Block[] = [];
 const darkBits: Block[] = [];
 const keys: Block[] = [];
 const towerLeds: Block[] = [];
-const emit: Block[] = [];
-for (const [x, z] of [[0, 0], ...stations]) {
-	const main = x === 0;
-	const w = main ? 7.9 : 5.4;
-	if (!main) wood.push([x, -2.9, z, w, 0.28, 4.6]);
+for (const x of stationXs) {
+	const w = 5.8;
+	const d = 4.6;
+	wood.push([x, worktopY - 0.14, 0, w, 0.28, d]);
 	for (const side of [-1, 1]) {
-		partitions.push([x + side * (w / 2 - 0.09), -1.91, z - 0.41, 0.1, 1.7, main ? 4.54 : 3.58]);
-		steel.push([x + side * (w / 2 - 0.09), -1.065, z - 0.41, 0.13, 0.08, main ? 4.62 : 3.66]);
-		steel.push(
-			[x + side * (w / 2 - 0.26), -4.43, z - 1.86, 0.16, 2.9, 0.18],
-			[x + side * (w / 2 - 0.26), -4.43, z + 1.86, 0.16, 2.9, 0.18],
-			[x + side * (w / 2 - 0.26), -5.52, z, 0.13, 0.12, 3.8]
-		);
+		partitions.push([x + side * (w / 2 - 0.1), -1.91, -0.45, 0.12, 1.7, 3.66]);
+		steel.push([x + side * (w / 2 - 0.1), -1.03, -0.45, 0.15, 0.07, 3.7]);
+		for (const z of [-1.86, 1.86]) steel.push([x + side * (w / 2 - 0.26), -4.52, z, 0.16, 2.96, 0.18]);
+		steel.push([x + side * (w / 2 - 0.26), -5.52, 0, 0.13, 0.12, 3.8]);
 	}
-	steel.push([x, -3.17, z + 2.08, w - 0.48, 0.24, 0.12]);
-	// Stools sit on the viewer's side of the desks; the main aisle stays clear.
-	if (!main) {
-		for (const u of [-0.65, 0.65]) {
-			for (const v of [-0.48, 0.48]) steel.push([x + u, -5.21, z + 3.21 + v, 0.11, 1.53, 0.11]);
-			steel.push([x + u, -4.2, z + 3.75, 0.1, 1.55, 0.11]);
-		}
-		furniture.push([x, -4.44, z + 3.21, 1.52, 0.16, 1.16], [x, -3.49, z + 3.75, 1.4, 0.46, 0.14]);
-		plastic.push(
-			[x - 0.43, -1.48, z - 0.45, 2.54, 2.03, 1.8],
-			[x - 0.43, -2.57, z - 0.42, 1.36, 0.35, 1.22],
-			[x - 0.41, -2.71, z + 1.41, 1.88, 0.1, 0.62]
-		);
-		darkBits.push([x - 0.43, -1.35, z + 0.46, 2.18, 1.63, 0.04]);
-		graphics.push([x - 0.43, -1.35, z + 0.486, 1.99, 1.44, 0.012]);
-		emit.push([x + 0.53, -2.345, z + 0.48, 0.065, 0.04, 0.012]);
-	}
-}
-// The tray is shown pulled out, with the keyboard below the desktop edge.
-partitions.push([0, -3.24, 3.12, 3.68, 0.14, 2.04]);
-steel.push([-1.84, -3.14, 2.75, 0.07, 0.11, 1.66], [1.84, -3.14, 2.75, 0.07, 0.11, 1.66]);
-darkBits.push([0, -3.1, 3.43, 3.36, 0.13, 0.96], [2.22, -2.751, 2.1, 0.85, 0.02, 0.95]);
+	steel.push([x, -3.17, 2.08, w - 0.48, 0.24, 0.12]);
 
-// The blue seat and powder-coated steel legs share the angled stool frame.
-const stoolLegs: Block[] = [];
-for (const dx of [-0.57, 0.57]) {
-	for (const dz of [-0.5, 0.5]) stoolLegs.push([dx, -0.73, dz, 0.11, 1.34, 0.11]);
-	stoolLegs.push([dx, -0.83, 0, 0.075, 0.085, 1.14]);
-}
-for (const [x, z] of [[0, 0], ...stations]) {
-	const main = x === 0;
-	const offset = main ? 2.84 : 1.66;
-	const front = z + (main ? 2.21 : 1.14);
-	const center = x + offset;
-	const width = main ? 1.05 : 0.75;
-	towerCases.push([center, -4.65, front - 0.81, width, 2.52, 1.78]);
-	towerPanels.push([center, -4.65, front + 0.086, width - 0.12, 2.36, 0.058]);
-	darkBits.push(
-		[center, -3.67, front + 0.124, width - 0.23, 0.09, 0.025],
-		[center, -3.88, front + 0.124, width - 0.23, 0.075, 0.025],
-		[center, -4.08, front + 0.124, width - 0.22, 0.235, 0.025]
-	);
-	towerLeds.push([center + 0.19, -4.13, front + 0.151, 0.058, 0.037, 0.015]);
-}
-for (let row = 0; row < 4; row++) {
-	for (let col = 0; col < 14; col++) {
-		if (row === 3 && col >= 4 && col <= 8) continue;
-		keys.push([(col - 6.5) * 0.226, -3.018, 3.15 + row * 0.192, 0.19, 0.048, 0.151]);
+	// Same pulled-out tray on every seat, with a shallower black membrane keyboard.
+	partitions.push([x - 0.47, -3.24, 2.37, 3.38, 0.14, 1.05]);
+	for (const dx of [-2.14, 1.2]) steel.push([x + dx, -3.14, 2.16, 0.07, 0.11, 1.2]);
+	darkBits.push([x - 0.47, -3.12, 2.37, 2.86, 0.1, 0.82], [x + 1.84, worktopY + 0.01, 1.58, 0.72, 0.02, 0.77]);
+	for (let row = 0; row < 4; row++) {
+		for (let col = 0; col < 14; col++) {
+			if (row === 3 && col >= 4 && col <= 8) continue;
+			keys.push([x - 0.47 + (col - 6.5) * 0.187, -3.056, 2.1 + row * 0.17, 0.16, 0.028, 0.138]);
+		}
 	}
+	keys.push([x - 0.565, -3.056, 2.61, 0.91, 0.028, 0.138]);
+
+	const tx = x + 1.99;
+	const ty = -6 + 2.35 / 2;
+	const tz = 0.77;
+	const face = tz + 1.75 / 2;
+	towerCases.push([tx, ty, tz, 0.85, 2.35, 1.75]);
+	towerPanels.push([tx, ty, face + 0.026, 0.68, 2.25, 0.054]);
+	darkBits.push(
+		[tx, ty + 0.88, face + 0.064, 0.56, 0.088, 0.025],
+		[tx, ty + 0.68, face + 0.064, 0.56, 0.075, 0.025],
+		[tx, ty + 0.48, face + 0.064, 0.57, 0.21, 0.025]
+	);
+	towerLeds.push([tx + 0.19, ty + 0.44, face + 0.081, 0.058, 0.037, 0.015]);
 }
-keys.push([-0.106, -3.018, 3.726, 1.09, 0.048, 0.151]);
+
+const stoolLegs: Block[] = [];
+for (const dx of [-0.53, 0.53]) {
+	for (const dz of [-0.5, 0.5]) stoolLegs.push([dx, -0.74, dz, 0.11, 1.45, 0.11]);
+	stoolLegs.push([dx, -0.85, 0, 0.08, 0.08, 1.1]);
+}
+const seat: Block[] = [[0, 0, 0, 1.32, 0.15, 1.24]];
+// The marquee fits between the left window and the rules board with no overlap from the side.
+const marqueePosition = [-1.58, 3.78, -5.75] as const;
 
 const walls: Block[] = [
 	[0, 2, -6.1, 36.2, 16, 0.2],
@@ -183,12 +117,21 @@ for (const x of [-9, 0, 9]) {
 	}
 }
 
-export default function LabRoomMesh({ dark, powered }: { dark: boolean; powered: boolean }) {
+export default function LabRoomMesh({
+	dark,
+	statsLabel,
+	popularLabel,
+}: {
+	dark: boolean;
+	statsLabel: string;
+	popularLabel: string;
+}) {
 	const maps = useCrtMaterials('room');
+	const marquee = useTrafficMarquee(statsLabel, popularLabel);
 	const invalidate = useThree((state) => state.invalidate);
 	useEffect(() => {
 		invalidate();
-	}, [maps, dark, powered, invalidate]);
+	}, [maps, dark, marquee, invalidate]);
 	return (
 		<group>
 			<Blocks boxes={[[0, -6.05, 8, 36.2, 0.1, 28]]} color={dark ? '#96968d' : '#bbb5a8'} map={maps?.tile} />
@@ -214,44 +157,54 @@ export default function LabRoomMesh({ dark, powered }: { dark: boolean; powered:
 			<Blocks boxes={towerPanels} color="#aaaeb2" />
 			<Blocks boxes={curtains} color={dark ? '#294974' : '#31578c'} />
 			<Blocks boxes={folds} color={dark ? '#3b5a86' : '#416ba3'} />
-			<mesh position={[-3.78, -1.29, 1.908]}>
-				<planeGeometry args={[0.68, 0.22]} />
-				<meshStandardMaterial key={maps?.badge ? 'texture' : 'solid'} color="#ffffff" map={maps?.badge} />
-			</mesh>
-			{(
-				[
-					[-8.97, maps?.leftBadge],
-					[6.83, maps?.rightBadge],
-				] as const
-			).map(([x, map]) => (
-				<mesh key={x} position={[x, -2.874, 0.516]}>
-					<planeGeometry args={[0.58, 0.19]} />
-					<meshStandardMaterial key={map ? 'texture' : 'solid'} color="#ffffff" map={map} />
+			{/* The neighboring monitors share the exact 042 case, vent and swivel-base geometry. */}
+			{stationXs
+				.filter((x) => x !== 0)
+				.map((x) => (
+					<CrtMonitorMesh key={x} x={x} dark={dark} powered={false} />
+				))}
+			{stationXs.map((x, i) => {
+				const badge = [maps?.leftBadge, maps?.badge, maps?.rightBadge][i];
+				return (
+					<group key={x} position={[x, 0, 0]}>
+						<mesh position={[-2.8, -1.26, 1.4]}>
+							<planeGeometry args={[0.58, 0.19]} />
+							<meshStandardMaterial key={badge ? 'texture' : 'solid'} color="#ffffff" map={badge} />
+						</mesh>
+						<mesh position={[2.27, worktopY + 0.006, 0.65]} rotation={[-Math.PI / 2, 0, 0]}>
+							<circleGeometry args={[0.14, 18]} />
+							<meshStandardMaterial color="#232729" />
+						</mesh>
+						<mesh position={[1.84, worktopY + 0.048, 1.58]} scale={[0.176, 0.082, 0.254]}>
+							<sphereGeometry args={[1, 12, 8]} />
+							<meshStandardMaterial color="#22262a" roughness={0.65} />
+						</mesh>
+						<group position={[-0.42, -4.53, 3.45]} rotation={[0, -0.19, 0]}>
+							<Blocks boxes={seat} color="#4274aa" />
+							<Blocks boxes={stoolLegs} color="#a1adad" />
+						</group>
+					</group>
+				);
+			})}
+			<group position={[...marqueePosition]}>
+				<mesh>
+					<boxGeometry args={[9.44, 1.72, 0.22]} />
+					<meshStandardMaterial color={dark ? '#211c22' : '#1d1b20'} roughness={0.8} />
 				</mesh>
-			))}
-			<mesh position={[2.93, -2.754, 0.65]} rotation={[-Math.PI / 2, 0, 0]}>
-				<circleGeometry args={[0.188, 20]} />
-				<meshStandardMaterial color="#15181a" />
-			</mesh>
-			<mesh position={[2.93, -2.75, 0.65]} rotation={[-Math.PI / 2, 0, 0]}>
-				<ringGeometry args={[0.122, 0.188, 20]} />
-				<meshStandardMaterial color="#3a3d3c" />
-			</mesh>
-			<mesh position={[2.22, -2.681, 2.1]} scale={[0.23, 0.114, 0.335]}>
-				<sphereGeometry args={[1, 12, 8]} />
-				<meshStandardMaterial color="#22262a" roughness={0.65} />
-			</mesh>
-			<group position={[-1.12, -4.59, 4.53]} rotation={[0, -0.19, 0]}>
-				<Blocks boxes={[[0, 0, 0, 1.46, 0.15, 1.32]]} color="#4274aa" />
-				<Blocks boxes={stoolLegs} color="#a1adad" />
+				<mesh position={[0, 0, 0.119]}>
+					<planeGeometry args={[9.14, 1.52]} />
+					<meshBasicMaterial
+						key={marquee ? 'lit' : 'dark'}
+						color={marquee ? '#ffffff' : '#24060a'}
+						map={marquee}
+						toneMapped={false}
+					/>
+				</mesh>
+				{dark && <pointLight position={[0, -0.29, 0.42]} color="#eb3227" intensity={2.3} distance={4.4} decay={2} />}
 			</group>
 			<Blocks boxes={steel} color="#4c6059" />
-			<Blocks boxes={furniture} color={dark ? '#365985' : '#4674a9'} />
-			<Blocks boxes={plastic} color={dark ? '#aa9e7c' : '#ded0af'} />
 			<Blocks boxes={darkBits} color="#36362f" />
-			<Blocks boxes={graphics} color={dark ? '#192b32' : '#394e53'} />
 			<Blocks boxes={keys} color={dark ? '#363d45' : '#464a50'} />
-			<Blocks boxes={emit} color="#508459" emissive={powered ? '#499644' : undefined} />
 			<Blocks boxes={towerLeds} color="#4b96e8" emissive="#246fca" />
 		</group>
 	);
