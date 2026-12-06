@@ -1,114 +1,161 @@
 ---
 title: 'Java Programming Homework'
-description: 'Java 编程作业合集，从基础语法到 Socket 网络编程，涵盖 GUI 开发、设计模式和多线程动画。'
+description: '七组独立的 Java SE 作业：控制台运算、继承与接口、内存学生档案、Swing 事件处理、线程协作及单连接 TCP 聊天。'
 repoPath: 'school-java-homework'
 tags: ['Java', 'Socket', 'Swing', 'Coursework']
-keywords: ['Java', 'Socket Programming', 'DAO Pattern', 'Multi-threading', 'Swing GUI', 'OOP']
-techStack: ['Java', 'Java Swing', 'Socket API', 'IntelliJ IDEA']
+keywords: ['Java', 'Socket', 'In-Memory DAO', 'Swing EDT', 'Thread Coordination', 'OOP']
+techStack: ['Java SE', 'Java Swing', 'Java Socket API', 'OpenJDK']
 screenshotsDir: 'school-java-homework'
 codeSnippets: ['school-java-homework/Client.java']
 domain: 'cs-fundamentals'
 courseType: 'lab-series'
+term: '2023（代码注释标注 9–11 月，开课学期未核实）'
 featured: false
 date: '2023-06'
 difficulty: '入门'
 status: 'Completed'
-architecture: '渐进式作业结构：从基础语法（计算器）到面向对象（学生管理系统 DAO 模式），再到网络编程（Socket 聊天）和多线程（动画），逐步深入。'
+assignmentBrief:
+  summary: '作业覆盖命令行输入、类与接口、Swing 事件、线程协作和 Socket 通信。每组有自己的入口，未发现把各组组装成同一个应用的工程。'
+  requirements:
+    - '输入数值完成四则运算、几何计算与成绩统计；用图形按钮完成数字输入或字体切换。'
+    - '用继承和接口展示多态；用 IStudentDAO 表达新增、查询、更新、删除和展示学生资料的操作。'
+    - '观察线程接力与逐字输出的开始、暂停、恢复；区分 Socket 的监听、连接、发送和接收。'
+  constraints:
+    - '两个学生管理演示都仅用进程内 ArrayList；没有文件 DAO、数据库、Swing 学生界面或独立 Service 层。'
+    - 'Swing 程序需要图形环境；Socket 服务端代码只接受一个连接，不是多人广播聊天室。'
+  sourceNote: '未发现此目录的原始任务书、实验指导书或单独报告。以上考核点基于仓库源码与 README 梳理，非教师原文；代码注释日期不能确认开课学期。'
+subLabs:
+  - id: 'homework-1'
+    title: 'Homework 1：控制台四则运算与问候'
+    summary: 'Scanner 读两个 double，除数为零时只输出前三项运算与提示。'
+    codePath: 'school-java-homework/src/Homework1JavaProgrammingFundamentals/Calculator.java'
+  - id: 'homework-2'
+    title: 'Homework 2：几何类与成绩统计'
+    summary: '成绩程序先逐项解析，再由 GradeAnalyzer 求最大、最小和平均值；几何另有两个入口。'
+    codePath: 'school-java-homework/src/Homework2JavaProgrammingExercise/GradeStatistics.java'
+  - id: 'homework-3'
+    title: 'Homework 3：Swing 数字键盘与文本显示'
+    summary: 'NumberPad 通过按钮维护显示串，只实现整数相加，不是通用表达式计算器。'
+    codePath: 'school-java-homework/src/Homework3JavaProgrammingSwing/NumberPad.java'
+  - id: 'lab-3'
+    title: 'Lab 3：多态、接口与内存学生档案'
+    summary: '学生档案由命令行调用 StudentDAOImpl；独立示例还覆盖人员继承、工资多态及 Display 接口。'
+    codePath: 'school-java-homework/src/labhomework3/MainClass.java'
+  - id: 'lab-4'
+    title: 'Lab 4：Swing 艺术字设置器'
+    summary: '字体、字号、粗斜体及颜色由控件事件驱动；窗体外观受宿主平台可用实现限制。'
+    codePath: 'school-java-homework/src/Labhomework4/ArtFont.java'
+  - id: 'lab-5'
+    title: 'Lab 5：线程接力与暂停恢复'
+    summary: 'MoveButton 的三个线程按共享坐标轮换，另有 RunnableDemo 分批向界面追加字符。'
+    codePath: 'school-java-homework/src/Labhomework5/MoveButton.java'
+  - id: 'lab-6'
+    title: 'Lab 6：单连接 Socket 聊天'
+    summary: 'Server 接受一个客户端，双方使用 writeUTF/readUTF 交换文本，接收后提交 Swing 界面更新。'
+    codePath: 'school-java-homework/src/Labhomework6/Server.java'
+architecture: '各包独立运行。控制台学生菜单直接调用内存 DAO；Swing 聊天双方各起一个接收线程，经 SwingUtilities.invokeLater 回写文本区。'
 challenges:
-  ['Socket 双向通信的消息同步与断线处理', 'DAO 模式实现数据访问层与业务逻辑层的解耦', '多线程动画的线程安全与帧率控制']
+  - '接口定义与数据持久化是两回事，学号相等也不会自动拒绝新增重复项。'
+  - '同步共享坐标和满足 Swing 组件的线程约束是两件事。'
+  - '把读消息放到线程里，不会自动消除事件回调中的 connect、accept 或发送阻塞。'
 lessons:
-  ['掌握了 Java 从基础到进阶的完整知识体系', '理解了 DAO 设计模式的分层架构思想', '学会了 Socket 网络编程和多线程协调']
+  - '显示层的字符串如果同时被当作算式输入，结果文字可能污染下一次运算。'
+  - 'TCP 是字节流；应用通过 DataInputStream / DataOutputStream 保留文本的消息边界。'
 ---
 
-## 项目背景
+## 一、实验背景与考核要求
 
-Java 编程课程作业，包含 7 个递进式实验，从 Java 基础语法到网络编程，覆盖了 Java SE 的核心知识点。
+这不是一个由七个模块共同组成的应用，而是 [README](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/2f06ac5b226e1b7e6eed53aa8bff618dbae3b9a0/school-java-homework/README.md) 列出的七组练习。实际入口在 `school-java-homework/src/`，目录大小写就是 Java 包名；Lab 3 用小写 `labhomework3`，Lab 4–6 用大写开头的 `Labhomework4`、`Labhomework5`、`Labhomework6`。此目录未归档原始任务书、实验报告或 Maven／Gradle 构建。以下是按代码梳理的验收点，不作原题转述。前置档案日期仍保留，另外录入了代码注释的时间范围，不推定开课学期。
 
-## 核心功能
+| 作业              | 按源码核对的验收点                                                                                |
+| ----------------- | ------------------------------------------------------------------------------------------------- |
+| Homework 1、2     | 运算明确处理除数为零；几何状态由类封装；分数列表与统计操作分开，非法字符串可被跳过。              |
+| Homework 3、Lab 4 | 做出能响应按钮、选项或输入动作的 Swing 窗口；数字键盘实现整数加法，文本和艺术字练习切换显示属性。 |
+| Lab 3             | 分别展示人员继承、子类工资计算、`Display` 接口和学生档案更新；学生菜单不是 Swing 界面。           |
+| Lab 5、6          | 对照接力的同步条件与逐字输出的暂停控制；区分一端监听、一端连接与双方收发。                        |
 
-- **Homework 1**：Java 基础 — 计算器、问候程序
-- **Homework 2**：面向对象 — 圆/矩形计算、成绩统计
-- **Homework 3**：Swing GUI — 数字键盘、文本显示
-- **Lab 3**：设计模式 — 学生信息管理系统（DAO 模式）
-- **Lab 4**：艺术字设置器
-- **Lab 5**：多线程 — 动画与线程控制
-- **Lab 6**：网络编程 — Socket 聊天应用
-
-## 系统架构
+## 二、核心设计与实现思路
 
 <MermaidDiagram
 	chart={`
-graph TD
-    subgraph "Student Info System (DAO Pattern)"
-        A[View Layer - Swing] --> B[Controller]
-        B --> C[Service Layer]
-        C --> D[DAO Interface]
-        D --> E[FileDAO Implementation]
-    end
-
-    subgraph "Socket Chat"
-        F[Client GUI] --> G[Client Socket]
-        G --> H[(Server)]
-        H --> I[Client 2]
-    end
-
+flowchart TD
+    A["MainClass.main / menuSelect"] --> B["StudentDAOImpl 增删查改"]
+    B --> C["ArrayList 中保存 StudentInfo"]
+    C --> D["按 sno 线性找首项；打印或更新"]
+    E["Server 监听按钮 → start → accept 一次"] --> F["单一连接；双方分别持有数据流"]
+    G["Client 连接按钮 → connect"] --> F
+    F --> H["输入框事件：writeUTF / flush"]
+    F --> I["RecvThread：readUTF"]
+    I --> J["appendMessage → invokeLater → JTextArea"]
 `}
-caption="Key Architecture Patterns"
+	caption="学生档案与聊天各有独立入口；聊天的接收与界面更新分开，但监听和连接仍从 Swing 按钮回调发起。"
 />
 
-## 项目结构
+- **学生档案**：`StudentInfo` 保存学号、姓名和系部；`IStudentDAO` 声明操作，`StudentDAOImpl` 用 `ArrayList` 实作。菜单直接构造具体的 `StudentDAOImpl`，并向它查找、更新或展示，不经过虚构的 Controller／Service／FileDAO。`MainClass1` 是独立的演示入口，用嵌套类和固定操作顺序展示插入、更新、查询和删除。
+- **窗口与线程**：`NumberPad` 把整数加法表达式放在文本框里，按等号用 `split("\\+")` 分段并累加；`TextDisplay` 和 `ArtFont` 走不同窗口。两个 Lab 5 程序也各自独立：`MoveButton.moveComponent()` 在同一个监视器内用 `wait()/notifyAll()` 按坐标轮换，线程直接调用组件的 `setLocation`；`RunnableDemo` 把逐字追加排到 Swing 事件线程，而不是用同一套机制刷新动画。
+- **TCP 文本**：`Server.start()` 调用一次 `accept()`，`Client.connect()` 创建一个 `Socket`。两端均以 `DataOutputStream.writeUTF()` 写入带长度的文本，`DataInputStream.readUTF()` 读取，不依赖 TCP 的分段凑成一条消息。这个目录没有连接池、广播表或用户名握手，不应把网络课程报告里的另一份聊天代码当作其实现。
 
-<FileTree
-	tree={`
-school-java-homework/
-├── Homework1JavaProgrammingFundamentals/  # 基础语法
-├── Homework2JavaProgrammingExercise/      # 面向对象
-├── Homework3JavaProgrammingSwing/         # Swing GUI
-├── labhomework3/                          # 学生管理系统（DAO）
-├── Labhomework4/                          # 艺术字
-├── Labhomework5/                          # 多线程动画
-├── Labhomework6/                          # Socket 聊天
-├── .gitignore
-└── README.md
-`}
-	caption="Project Directory Structure"
-/>
+## 三、关键实现与源码拆解
 
-## 核心代码
+### 查询返回的是列表里第一个匹配对象
 
-### Socket 聊天客户端
+摘自 [MainClass.java 的 findStudentBySno](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/2f06ac5b226e1b7e6eed53aa8bff618dbae3b9a0/school-java-homework/src/labhomework3/MainClass.java#L103-L111)。新增只调用 `studentInfos.add(stu)`；虽然 `StudentInfo.equals()/hashCode()` 根据 `sno` 判等，`ArrayList.add()` 不会用判等规则去重。因此同号可以有两条，查找和更新只处理第一条。
 
-<CodePreview
-	src="/code-snippets/school-java-homework/Client.java"
-	lang="java"
-	caption="Client.java - Socket-based Chat Client"
-/>
-
-## 技术要点
-
-### DAO 设计模式
-
-```
-StudentView → StudentController → StudentService → StudentDAO
-                                                      ↓
-                                               FileStudentDAO
+```java
+public StudentInfo findStudentBySno(String sno) {
+    for (StudentInfo stu : studentInfos) {
+        if (stu.getSno().equals(sno)) {
+            return stu;
+        }
+    }
+    return null;
+}
 ```
 
-- 接口隔离：Service 只依赖 DAO 接口
-- 可替换实现：从文件存储切换到数据库只需替换 DAO 层
+### 接收有后台线程，监听并没有
 
-### Socket 聊天
+摘自 [Server.java 的 start](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/2f06ac5b226e1b7e6eed53aa8bff618dbae3b9a0/school-java-homework/src/Labhomework6/Server.java#L63-L79)。`accept()` 在接收线程建立之前执行；找到客户端后才构造数据流并启动 `RecvThread`。尽管界面日志由 `SwingUtilities.invokeLater()` 更新，监听按钮仍直接调用 `start()`，等客户端时会阻塞 Swing 事件线程。
 
-- `ServerSocket` 监听端口，接受客户端连接
-- `Socket` 实现双向消息传递
-- 多线程处理多个客户端并发连接
+```java
+ss = new ServerSocket(port);
+connected = true;
+appendMessage("等待客户端连接...");
+s = ss.accept();
+appendMessage("客户端已连接: " + s.getInetAddress());
+os = new DataOutputStream(s.getOutputStream());
+is = new DataInputStream(s.getInputStream());
+recvThread = new Thread(new RecvThread());
+recvThread.start();
+```
 
-### 多线程动画
+## 四、调试踩坑与验证结果
 
-- `Thread.sleep()` 控制帧间隔
-- `repaint()` 触发画面重绘
-- 线程安全的共享状态管理
+用 OpenJDK 21.0.13.1 将原始 `src/` 下的 **17 个 Java 文件一起编译**，生成 47 个类文件。当前环境直接用 JDK 编译器模块入口 `java -m jdk.compiler/com.sun.tools.javac.Main`；以下是在完整 JDK 中等价的命令。不用构建器，不改原作业，不把这次结果当作 Java 8 运行兼容性证明。
 
-## 效果展示
+```sh
+# 在 school-java-homework 目录，使用 POSIX shell
+out="$(mktemp -d)"
+find src -name '*.java' -print0 | xargs -0 javac -encoding UTF-8 -d "$out"
+printf '5 0\n' | java -cp "$out" Homework1JavaProgrammingFundamentals.Calculator
+printf '90,bad,70\n' | java -cp "$out" Homework2JavaProgrammingExercise.GradeStatistics
+printf '90.55,NaN,101\n' | java -cp "$out" Homework2JavaProgrammingExercise.GradeStatistics
+printf '1\nDEMO Alice CS\n1\nDEMO Bob EE\n3\nDEMO Carol IT\n5\nDEMO\n2\nDEMO\n5\nDEMO\n0\n' |
+  java -cp "$out" labhomework3.MainClass
+```
 
-<ScreenshotGallery dir="school-java-homework" />
+| 用例                                 | 本轮观察                                                                                                                                                  |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 计算器输入 `5 0`                     | 输出加、减、乘结果 `5.0 / 5.0 / 0.0`，除法给出「除数不能为零」。                                                                                          |
+| 成绩输入 `90,bad,70`                 | 报告 `bad` 无效，保留两项，平均为 `80.00`。另一组 `90.55,NaN,101` 没被拒绝，最高及平均打印 `NaN`，证明「最多一位小数」只是提示；代码也未限制 0–100 范围。 |
+| 连续插入两个同号学生，更新后删除一次 | 使用虚构数据。第一次查询显示 `Carol / IT`，删除后同号还能查到 `Bob / EE`。另起进程选择「显示所有」，无学生记录；没有持久化。                              |
+| Swing 实验与聊天                     | 已编译，窗口交互、动画时序、网络收发和断线未联调。下述限制属于静态审查，不是图形或抓包实测。                                                              |
+
+`NumberPad` 按等号后将 `=结果` 写回原表达式框，再次按等号可让含等号的片段进入 `Integer.parseInt()`，没有异常分支。`RunnableDemo` 的 `move` 判定在同步区外，恢复时写入再通知，存在检查与进入等待之间错过通知的窗口；这和 `MoveButton` 共享坐标是否受同步方法保护是两个问题。聊天接收线程退出来时也没有完整的重连接状态复位，不能把 `volatile connected` 等同于连接生命周期管理。以上均保留为归档局限，未改历史源码。
+
+## 五、核心源码索引
+
+- **基本输入与数值**：[Calculator.java](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/2f06ac5b226e1b7e6eed53aa8bff618dbae3b9a0/school-java-homework/src/Homework1JavaProgrammingFundamentals/Calculator.java) 和 [CalculatorNew.java](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/2f06ac5b226e1b7e6eed53aa8bff618dbae3b9a0/school-java-homework/src/Homework1JavaProgrammingFundamentals/CalculatorNew.java) 是两个四则运算展示版本，[GreetingProgram.java](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/2f06ac5b226e1b7e6eed53aa8bff618dbae3b9a0/school-java-homework/src/Homework1JavaProgrammingFundamentals/GreetingProgram.java) 独立读一整行问候；[CircleCalculator.java](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/2f06ac5b226e1b7e6eed53aa8bff618dbae3b9a0/school-java-homework/src/Homework2JavaProgrammingExercise/CircleCalculator.java)／[RectangleCalculator.java](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/2f06ac5b226e1b7e6eed53aa8bff618dbae3b9a0/school-java-homework/src/Homework2JavaProgrammingExercise/RectangleCalculator.java) 封装几何公式，[GradeStatistics.java](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/2f06ac5b226e1b7e6eed53aa8bff618dbae3b9a0/school-java-homework/src/Homework2JavaProgrammingExercise/GradeStatistics.java) 分开解析和统计。
+- **图形事件**：[NumberPad.java](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/2f06ac5b226e1b7e6eed53aa8bff618dbae3b9a0/school-java-homework/src/Homework3JavaProgrammingSwing/NumberPad.java) 读写算式显示串；[TextDisplay.java](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/2f06ac5b226e1b7e6eed53aa8bff618dbae3b9a0/school-java-homework/src/Homework3JavaProgrammingSwing/TextDisplay.java) 改变文本样式；[ArtFont.java](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/2f06ac5b226e1b7e6eed53aa8bff618dbae3b9a0/school-java-homework/src/Labhomework4/ArtFont.java) 还接入字体、字号、颜色选择器和外观切换。
+- **继承、接口和档案**：[lab3_1.java](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/2f06ac5b226e1b7e6eed53aa8bff618dbae3b9a0/school-java-homework/src/labhomework3/lab3_1.java) 定义 Person 的两个子类，[HardWork.java](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/2f06ac5b226e1b7e6eed53aa8bff618dbae3b9a0/school-java-homework/src/labhomework3/HardWork.java) 按员工类型计算工资，[lab3_3.java](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/2f06ac5b226e1b7e6eed53aa8bff618dbae3b9a0/school-java-homework/src/labhomework3/lab3_3.java) 调用数组里的各个 Display 实现；[MainClass.java](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/2f06ac5b226e1b7e6eed53aa8bff618dbae3b9a0/school-java-homework/src/labhomework3/MainClass.java) 是菜单，[MainClass1.java](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/2f06ac5b226e1b7e6eed53aa8bff618dbae3b9a0/school-java-homework/src/labhomework3/MainClass1.java) 是固定顺序的档案演示。
+- **线程协作**：[MoveButton.java](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/2f06ac5b226e1b7e6eed53aa8bff618dbae3b9a0/school-java-homework/src/Labhomework5/MoveButton.java) 用同步方法轮转三个工作线程；[RunnableDemo.java](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/2f06ac5b226e1b7e6eed53aa8bff618dbae3b9a0/school-java-homework/src/Labhomework5/RunnableDemo.java) 把文字追加交给事件线程。
+- **单连接聊天**：[Server.java](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/2f06ac5b226e1b7e6eed53aa8bff618dbae3b9a0/school-java-homework/src/Labhomework6/Server.java) 监听一条连接；[Client.java](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/2f06ac5b226e1b7e6eed53aa8bff618dbae3b9a0/school-java-homework/src/Labhomework6/Client.java) 主动连接。双方各有接收循环，不能根据这个示例推断多人聊天或自动重连行为。

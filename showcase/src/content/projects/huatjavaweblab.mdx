@@ -1,129 +1,158 @@
 ---
 title: 'HUAT Java Web Labs'
-description: 'Java Web 基础实验合集，从 Servlet 入门到 JSP MVC 完整 Web 应用，涵盖登录认证、数据库 CRUD、过滤器和监听器。'
+description: '五组独立 Java Web 实验：静态页面、JSP 与 JDBC、Session 购物车、Servlet 与 DAO 登录、学生信息管理。'
 repoPath: 'java-web-lab'
 tags: ['Java', 'Web', 'Servlet', 'JSP', 'Coursework']
-keywords: ['Servlet', 'JSP', 'JDBC', 'MVC', 'Filter', 'Listener', 'Session', 'Cookie']
+keywords: ['Servlet', 'JSP', 'JDBC', 'MVC', 'Session', 'JSTL', 'WAR']
 techStack: ['Java', 'Servlet', 'JSP', 'JSTL', 'MySQL', 'JDBC', 'Maven', 'Tomcat']
 screenshotsDir: 'huatjavaweblab'
 codeSnippets: ['huatjavaweblab/HelloServlet.java', 'huatjavaweblab/LoginServlet.java']
 domain: 'software-web'
 courseType: 'lab-series'
+term: '2024-03（原档案标注，开课学期未核实）'
 featured: false
 date: '2024-03'
 difficulty: '入门'
 status: 'Completed'
-architecture: '每个实验基于 MVC 模式分层：Servlet 作为 Controller 处理请求，JSP 作为 View 渲染页面，DAO 层封装 JDBC 数据库操作。使用 Jakarta EE 10 规范（原 Java EE）。'
+assignmentBrief:
+  summary: '原实验指导书将环境配置、JSP 表单和数据库、JSP 内置对象、JavaBean 与 Servlet、MVC 综合训练列为五项。'
+  requirements:
+    - '实验一：配置 JSP 环境，制作包含登录、注册、作者介绍入口的静态页面。'
+    - '实验二：完成 JSP 注册和登录表单，经 JDBC 写入、验证并显示用户表数据。'
+    - '实验三：分别展示历史和计算机图书，支持添加、显示和删除购物车条目。'
+    - '实验四：用 JavaBean 封装学生信息，将学号与密码提交给 Servlet，通过 DAO 查询，按结果展示姓名或提示失败。'
+    - '实验五：列表、按姓名模糊查询和删除学生信息；新增与修改是提高题。'
+  constraints:
+    - '课程原题与现存版本分开验收；实验一的静态表单、实验三的删除按钮不代表后端已接通。'
+    - '实验一至四与实验五使用不同版本的 Servlet API 或不同目录布局；数据库示例仅适合隔离学习，不沿用档案内的数据或凭据。'
+  sourceNote: '核对 JAVA高级编程实验2023.doc 和五份 javaweb 实验报告（Git LFS 大小及 SHA-256 均已校验），以源码和实际配置判断归档实现；指导书文件名年份不是开课时间。'
+subLabs:
+  - id: 'web-layout'
+    title: '实验一 · 页面布局与运行环境'
+    summary: '宿主页把登录、注册、作者介绍三个静态页面载入 iframe；HelloServlet 是独立示例。'
+    codePath: 'java-web-lab/WebLab1/src/main/webapp/index.jsp'
+  - id: 'jsp-jdbc'
+    title: '实验二 · JSP 表单与 JDBC'
+    summary: '结果页中的 JSP 脚本直接访问数据库，绑定账号参数后检查并写入。'
+    codePath: 'java-web-lab/WebLab2/src/main/webapp/register_result.jsp'
+  - id: 'session-cart'
+    title: '实验三 · Session 购物车'
+    summary: '服务器在 HttpSession 内保存 Book 列表，同一本书复购累加数量；删除未接通。'
+    codePath: 'java-web-lab/WebLab3/src/main/java/org/example/weblab3/AddToCartServlet.java'
+  - id: 'dao-login'
+    title: '实验四 · Servlet 与 DAO 登录'
+    summary: 'POST 表单经 LoginServlet 调用 BaseDao；成功视图当前从学号列取值。'
+    codePath: 'java-web-lab/webLab4/src/main/java/org/example/weblab4/LoginServlet.java'
+  - id: 'student-mvc'
+    title: '实验五 · 学生信息管理'
+    summary: 'StudentServlet 通过 service_imp 和 DateImp 处理列表、查找、添加、修改和删除。'
+    codePath: 'java-web-lab/WebLab5/src/servlet/StudentServlet.java'
+architecture: '五个独立模块，分别使用静态 iframe、JSP 脚本直连 JDBC、Session 购物车和两种 Servlet/DAO 组织方式，不是同一套 MVC 应用。'
 challenges:
-  [
-    '理解 Servlet 生命周期和请求转发/重定向的区别',
-    'JDBC 连接池配置与 SQL 注入防护（PreparedStatement）',
-    '过滤器链实现登录验证和统一编码处理',
-  ]
+  - '通过请求转发传递一次性视图数据，通过 Session 在多个请求之间保留对象。'
+  - '区分 JDBC 参数绑定、登录时的行匹配与真正的认证会话。'
+  - '区分 javax.servlet 和 jakarta.servlet，以及 README 推荐环境、各模块真实编译目标与目录结构。'
 lessons:
-  [
-    '掌握了 Java Web 的核心规范和开发流程',
-    '理解了 HTTP 请求处理模型和会话管理机制',
-    '为后续学习 Spring Boot 打下了坚实基础',
-  ]
+  - '页面出现一个按钮，不代表存在可调用的后端动作。'
+  - 'Servlet 能查到一行记录，不代表页面取了正确的列，或建立了长期登录态。'
 ---
 
-## 项目背景
+## 一、实验背景与考核要求
 
-Java Web 实验是理解企业级 Web 开发的基础。本合集包含 5 个递进实验，从最简单的 Servlet Hello World 到包含用户认证、数据库操作的完整 Web 应用。
+[原始指导书](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/2f06ac5b226e1b7e6eed53aa8bff618dbae3b9a0/java-web-lab/JAVA%E9%AB%98%E7%BA%A7%E7%BC%96%E7%A8%8B%E5%AE%9E%E9%AA%8C2023.doc)和五份报告对应同一组练习，但不能用题目直接反推源码。实验一主要是界面与环境，不是登录系统；实验二已开始访问数据库；实验三反而不需要数据库。
 
-## 核心功能
+| 实验 | 指导书任务                                            | 归档实现                                                                                                                          |
+| ---- | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| 一   | 静态首页展示登录、注册和作者简介，熟悉 JSP 运行环境。 | `index.jsp` 使用 `loadPage` 更新 iframe；登录和注册是未配置业务提交目标的 HTML 表单，另有独立 `HelloServlet`。                    |
+| 二   | JS 表单校验、注册写库、登录验证、用户列表。           | `register_result.jsp`、`login_result.jsp` 和 `users.jsp` 内直接用 JDBC，未抽成独立 DAO 或 MVC 服务。                              |
+| 三   | 分类浏览、添加、查看及删除购物车条目。                | `AddToCartServlet` 与 `ShowCartServlet` 操作会话数据；模板里的删除表单已注释，未找到实际删除处理器。                              |
+| 四   | 学号加密码登录，Servlet 调 DAO，成功展示姓名。        | `LoginServlet` 负责 POST 和视图转发，但成功分支用学号列给名为 `stuname` 的请求属性赋值。                                          |
+| 五   | 列出学生、模糊查询、删除；新增、修改为提高项。        | 源码实现五个动作，使用 `users` 表及 `num/name/sex` 等列，不是原题列出的 `t_student` 和 `stuno/stuname/stusex`；删除后重定向首页。 |
 
-- **WebLab1**: Servlet 基础、请求/响应处理、生命周期
-- **WebLab2**: JSP 语法、JSTL 标签、EL 表达式
-- **WebLab3**: JDBC 数据库连接、CRUD 操作
-- **WebLab4**: MVC 模式、登录注册、Session 管理
-- **WebLab5**: Filter 过滤器、Listener 监听器、文件上传
-
-## 系统架构
+## 二、核心设计与实现思路
 
 <MermaidDiagram
 	chart={`
-graph TD
-    A[Browser] -->|HTTP| B[Tomcat]
-    B --> C[Filter]
-    C --> D[Servlet Controller]
-    D --> E[Service]
-    E --> F[DAO]
-    F --> G[(MySQL)]
-    D --> H[JSP View]
-    H --> I[HTML/CSS/JS]
+flowchart TD
+    A["WebLab1 index.jsp"] --> A1["loadPage：iframe 载入静态 HTML"]
+    B["WebLab2 注册、登录与用户列表 JSP"] --> B1["结果 JSP 或 users.jsp 执行 JDBC"]
+    B1 --> B2["javalab2 / accounts"]
+    C["WebLab3 分类书单 JSP"] --> C1["AddToCartServlet 更新 HttpSession 中的 cart"]
+    C1 --> C2["ShowCartServlet 计算总额并设置两个 request 属性"]
+    C2 --> C3["forward 到 show_cart.jsp"]
+    D["webLab4 index.jsp 表单 POST"] --> D1["LoginServlet 调用 BaseDao.queryStudent"]
+    D1 --> D2["ResultSet → welcome.jsp 或 index.jsp"]
+    E["WebLab5 StudentServlet 映射 Student 路径"] --> E1["BaseServlet.service 依 URI 末段分派"]
+    E1 --> E2["service_imp → DateImp → databasebean JDBC"]
+    E2 --> E3["列表或搜索：students 放入 Session 后重定向到 show.jsp"]
 `}
-	caption="Java Web MVC Architecture"
+	caption="五组独立实现；转发可读到同一次请求的属性，重定向后由 Session 保留需跨请求的数据。"
 />
 
-## 实验列表
+- **购物车的数据留在服务器会话。** `cart` 是 `List<Book>`；添加后重定向回对应分类或首页。展示时 `ShowCartServlet` 重新读会话，再把列表与 `totalPrice` 写到请求中交给 JSP。空车则重定向首页。
+- **登录结果只转发到页面。** Lab 4 的 `BaseDao.queryStudent` 构造两个绑定参数，`executeQuery` 通过 `setObject` 绑定；`LoginServlet` 读结果集决定转发分支，不在该路径写入认证 Session。它与 Lab 2 的 JSP 内联 JDBC 不同。
+- **综合实验把查询与呈现隔开。** Lab 5 的 `BaseServlet.service` 按 URI 末段查找对应的方法；`StudentServlet` 调用 `service_imp`，由 `DateImp` 使用 `databasebean` 提供的连接操作数据库。展示、搜索把 `LinkedList<User>` 放入 `students` 会话属性，`show.jsp` 再读取它渲染；图片验证码 JSP 的存在并不证明学生管理动作校验了它。
 
-| 实验    | 重点内容     | 技术点                  |
-| ------- | ------------ | ----------------------- |
-| WebLab1 | Servlet 入门 | doGet/doPost, 请求参数  |
-| WebLab2 | JSP 页面     | JSTL, EL, 页面包含      |
-| WebLab3 | JDBC 操作    | 连接池, CRUD, 事务      |
-| WebLab4 | MVC + 登录   | Session, Cookie, 过滤器 |
-| WebLab5 | 综合应用     | 文件上传, 监听器        |
+## 三、关键实现与源码拆解
 
-## 项目结构
+### 同一本书是数量变化，不是重复增加一行
 
-<FileTree
-	tree={`
-java-web-lab/
-├── WebLab1/              # Servlet 基础
-├── WebLab2/              # JSP 页面
-├── WebLab3/              # JDBC 数据库
-├── webLab4/              # MVC + 登录
-├── WebLab5/              # 综合实验
-└── README.md
-`}
-	caption="Lab Directory Structure"
-/>
+[`AddToCartServlet.java` · 按书名合并](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/2f06ac5b226e1b7e6eed53aa8bff618dbae3b9a0/java-web-lab/WebLab3/src/main/java/org/example/weblab3/AddToCartServlet.java#L38-L54)：
 
-## 核心代码
-
-### Hello Servlet
-
-<CodePreview
-	src="/code-snippets/huatjavaweblab/HelloServlet.java"
-	lang="java"
-	caption="HelloServlet.java - Basic Servlet GET/POST Handling"
-/>
-
-### 登录认证 Servlet
-
-<CodePreview
-	src="/code-snippets/huatjavaweblab/LoginServlet.java"
-	lang="java"
-	caption="LoginServlet.java - Session-based Authentication"
-/>
-
-## 效果展示
-
-<ScreenshotGallery dir="huatjavaweblab" />
-
-## 技术要点
-
-### Servlet 生命周期
-
-1. **加载实例化**：Tomcat 启动时或首次请求时
-2. **初始化**：`init()` 方法，只执行一次
-3. **服务**：`service()` → `doGet()`/`doPost()`，每次请求
-4. **销毁**：`destroy()`，服务器关闭时
-
-### JDBC 最佳实践
-
-- 使用 `DataSource` 连接池（Druid/HikariCP）
-- 必须使用 `PreparedStatement` 防止 SQL 注入
-- 资源释放放在 `finally` 块或使用 try-with-resources
-
-### Filter 过滤器链
-
-```
-请求 → EncodingFilter → AuthFilter → Servlet
-响应 ← EncodingFilter ← AuthFilter ← Servlet
+```java
+boolean found = false;
+for (Book book : cart) {
+    if (book.getName().equals(bookName)) {
+        book.incrementQuantity();
+        found = true;
+        break;
+    }
+}
+if (!found) {
+    for (Book book : getAllBooks()) {
+        if (book.getName().equals(bookName)) {
+            cart.add(book);
+            break;
+        }
+    }
+}
 ```
 
-过滤器可以：统一编码、登录验证、日志记录、权限检查
+这里选的是书名而不是独立商品 ID。读到已有书名就修改现有 `Book`，否则从源码里的目录取对象。若目录也没有对应名称，就不会加入；`ShowCartServlet.calculateTotalPrice` 按每项价格乘数量求和，没有数据库或结算服务参与。
+
+### 模糊查询由 DAO 生成结果，不靠 JSP 过滤
+
+[`DateImp.java` · `search` 的 SQL 与行映射](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/2f06ac5b226e1b7e6eed53aa8bff618dbae3b9a0/java-web-lab/WebLab5/src/dateimp/DateImp.java#L40-L50)（省略局部初始化和外围异常处理）：
+
+```java
+String sql = "select * from users where name like ?";
+// 原程序在此初始化 student 与 students，并进入 try。
+psmt = con.prepareStatement(sql);
+psmt.setString(1,"%"+name+"%");
+rs = psmt.executeQuery();
+while(rs.next()){
+    student = new User(rs.getString("num"), rs.getString("name"), rs.getString("sex"));
+    students.add(student);
+}
+```
+
+两侧 `%` 实现包含匹配；结果集每行映射为 `User` 后才交给上层。SQL 占位符在这里用于绑定搜索值；应用是否正确分派、管理会话或适合部署，是不同的检查项。
+
+## 四、调试踩坑与验证结果
+
+1. **版本兼容性不能只看 README。** README 推荐 JDK 21、Tomcat 10.1 和 MySQL 8；实验一至四的 POM 目标为 Java 11，其中实验三依赖 Jakarta Servlet 5.0，其余三个为 6.0。实验五源码仍导入 `javax.servlet`，`web.xml` 为 4.0，虽有 Maven wrapper 却没有同级 POM，不能承诺五个目录直接运行同一套 Maven 或 Tomcat 配置。
+2. **购物车的验收要分别看数据变化与页面动作。** 隔离使用 OpenJDK 21 编译原始 `Book.java`，以合成样例实测数量从 1 增至 2、单价 2.50 的小计为 5.00；这不是容器中的完整购物车测试。静态检查显示 `show_cart.jsp` 的删除表单被注释，按钮还在，但未发现注册的删除 Servlet。
+3. **登录显示的列与会话不是一回事。** 实验四的 JSP 显示请求属性 `stuname`，收到的却是 `rs.getString("stuno")`；`error.jsp` 也不在归档文件中。实验二的数据库说明、实验四的 `sql.md` 和实验五的 `mysql.md` 给出了不同库表，不能只照 README 建一个库。
+
+**独立编译结果：** 使用 OpenJDK 21 的编译器，以 `-proc:none -source 11 -target 11 -encoding UTF-8` 和各自对应的 Servlet API JAR，将各组归档 Java 源码编译到临时目录。实验一至五分别编译 1、1、3、5、8 个文件，均退出 0；有 Java 11 模块路径提示，实验三另有 unchecked 提示。此检查不是在 Java 11 运行，也不是 WAR 打包或容器集成验证。本轮未启动 Tomcat、编译 JSP、运行建库脚本、连接 MySQL 或部署。后续验收应使用离线容器、合成数据和单独配置。
+
+## 五、核心源码索引
+
+| 归档入口                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 建议读法                                                     |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| [实验一 `index.jsp`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/2f06ac5b226e1b7e6eed53aa8bff618dbae3b9a0/java-web-lab/WebLab1/src/main/webapp/index.jsp)                                                                                                                                                                                                                                                                                                                                                                                                                       | 看 `loadPage` 怎样替换内容 iframe，区分导航原型和认证。      |
+| [实验二 `register_result.jsp`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/2f06ac5b226e1b7e6eed53aa8bff618dbae3b9a0/java-web-lab/WebLab2/src/main/webapp/register_result.jsp)、[`login_result.jsp`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/2f06ac5b226e1b7e6eed53aa8bff618dbae3b9a0/java-web-lab/WebLab2/src/main/webapp/login_result.jsp)                                                                                                                                                                                                                       | 对照读参数、数据库查询与插入的调用位置。                     |
+| [实验三 `AddToCartServlet.java`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/2f06ac5b226e1b7e6eed53aa8bff618dbae3b9a0/java-web-lab/WebLab3/src/main/java/org/example/weblab3/AddToCartServlet.java)、[`ShowCartServlet.java`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/2f06ac5b226e1b7e6eed53aa8bff618dbae3b9a0/java-web-lab/WebLab3/src/main/java/org/example/weblab3/ShowCartServlet.java)、[`show_cart.jsp`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/2f06ac5b226e1b7e6eed53aa8bff618dbae3b9a0/java-web-lab/WebLab3/src/main/webapp/show_cart.jsp) | 对照 Session 增量、请求内汇总传递及未接通的删除按钮。        |
+| [实验四 `LoginServlet.java`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/2f06ac5b226e1b7e6eed53aa8bff618dbae3b9a0/java-web-lab/webLab4/src/main/java/org/example/weblab4/LoginServlet.java)、[`BaseDao.java` 查询段](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/2f06ac5b226e1b7e6eed53aa8bff618dbae3b9a0/java-web-lab/webLab4/src/main/java/org/example/weblab4/BaseDao.java#L64-L86)                                                                                                                                                                                | 从两项 SQL 参数追到结果列和 JSP 转发。                       |
+| [实验五 `BaseServlet.java`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/2f06ac5b226e1b7e6eed53aa8bff618dbae3b9a0/java-web-lab/WebLab5/src/servlet/BaseServlet.java)、[`StudentServlet.java`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/2f06ac5b226e1b7e6eed53aa8bff618dbae3b9a0/java-web-lab/WebLab5/src/servlet/StudentServlet.java)、[`DateImp.java`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/2f06ac5b226e1b7e6eed53aa8bff618dbae3b9a0/java-web-lab/WebLab5/src/dateimp/DateImp.java)                                                               | 按请求路径、应用动作、数据库操作顺序查看。                   |
+| [课程 README](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/2f06ac5b226e1b7e6eed53aa8bff618dbae3b9a0/java-web-lab/README.md)                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 作为环境入口参考；模块版本仍以本目录 POM、导入和描述符为准。 |

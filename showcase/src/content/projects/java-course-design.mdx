@@ -1,102 +1,148 @@
 ---
 title: 'Java Game Collection'
-description: 'Java 课程设计项目，使用 Java Swing 实现四个经典小游戏：大鱼吃小鱼、贪食蛇、吞食鱼和超级玛丽。'
+description: '四份独立 Swing 游戏归档：分阶段吃鱼、定时器贪食蛇、多鱼种吞食鱼和四场景超级玛丽。'
 repoPath: 'java-course-design'
 tags: ['Java', 'Game', 'Swing', 'Coursework']
-keywords: ['Java Swing', 'Game Development', 'Snake', 'Super Mario', 'OOP', 'Animation']
-techStack: ['Java', 'Java Swing', 'AWT', 'IntelliJ IDEA']
+keywords: ['Java Swing', 'AWT', 'Snake', 'Super Mario', 'Timer', 'JavaLayer']
+techStack: ['Java', 'Swing', 'AWT', 'JavaLayer']
 screenshotsDir: 'java-course-design'
 domain: 'software-web'
 courseType: 'course-design'
+term: '2023-06（原档案标注，开课学期未核实）'
 featured: false
 date: '2023-06'
 difficulty: '进阶'
 status: 'Completed'
-architecture: '经典游戏循环架构：GamePanel 负责游戏逻辑更新和画面渲染，KeyListener 处理用户输入，Timer 控制帧率。面向对象设计分离游戏实体（Player、Enemy、Food）。'
+assignmentBrief:
+  summary: '四个独立 GUI 项目各有入口与资源。以下是基于归档整理的可核对目标，不是统一的教师评分表。'
+  requirements:
+    - '大鱼吃小鱼：对照从建窗到暂停与重开的逐步源码，解释离屏绘制、碰撞和积分如何加入。'
+    - '贪食蛇：按包内说明核对图片加载、定时步进、穿越边界、进食计分和自撞结束。'
+    - '吞食鱼：核对实际鱼类矩形、分数驱动的难度分支、敌鱼生成和重置。'
+    - '超级玛丽：按包内说明核对角色控制、四个场景、障碍和敌人、计分与通关。'
+  constraints:
+    - 'Git 只跟踪外层 ZIP；包内 Java 源文件不能伪造为 GitHub blob 路径。'
+    - '键盘和画面需要桌面图形环境；玛丽音频调用 JavaLayer，不是单靠 JDK 就能编译。'
+  sourceNote: '基于仓库 README、四个经 LFS SHA-256 与大小校验的源码归档，以及贪食蛇和超级玛丽包内的需求说明梳理。未找到四个项目共用的教师原始任务书。'
+subLabs:
+  - id: 'fish-stages'
+    title: '大鱼吃小鱼 · 分阶段源码'
+    summary: '独立的 com.sxt 快照对照窗口、离屏绘制、矩形碰撞以及暂停重开。'
+    codePath: 'java-course-design/大鱼吃小鱼源码.zip'
+  - id: 'snake'
+    title: '贪食蛇 · Swing Timer 网格'
+    summary: 'GamePanel 按 25 像素步进；越界从对侧返回，蛇头自撞才结束。'
+    codePath: 'java-course-design/项目2贪食蛇.zip'
+  - id: 'feeding-fish'
+    title: '吞食鱼 · 等级、敌鱼与 Boss'
+    summary: 'com.rt.GameWin 在绘制回调中推进鱼群，用矩形相交与等级决定结局。'
+    codePath: 'java-course-design/项目3吞食鱼.zip'
+  - id: 'mario'
+    title: '超级玛丽 · 四场景横版闯关'
+    summary: 'MyFrame 处理输入与场景切换；Mario 维护坐标、得分和旗杆通关状态。'
+    codePath: 'java-course-design/项目4超级玛丽.zip'
+architecture: '四个独立入口：贪食蛇由 Swing Timer 更新，两个鱼类项目由 repaint 触发绘制内的逻辑，超级玛丽由窗口与角色线程分工。'
 challenges:
-  [
-    '双缓冲技术解决画面闪烁问题',
-    '碰撞检测算法的设计与实现',
-    '游戏状态机管理（开始、暂停、结束）',
-    '超级玛丽的关卡设计与物理引擎',
-  ]
-lessons: ['掌握了 Java 2D 图形编程和事件处理', '理解了游戏循环和帧率控制的核心原理', '学会了用面向对象思想设计游戏实体']
+  - '区分 Timer 的游戏步进与只负责发出 repaint 请求的循环。'
+  - '区分矩形相交、坐标阈值以及蛇的同格碰撞，避免笼统说成像素级物理。'
+  - '分别定位打包资源、外部 JavaLayer 类和 JDK 内部包导入。'
+lessons:
+  - '实际边界规则比游戏名称更可靠：这里的蛇越界不死，反向进身体才死。'
+  - '压缩包附带产物不等于普通 JDK 能从源码编译，也不等于已验证游戏可玩和音效。'
 ---
 
-## 项目背景
+## 一、实验背景与考核要求
 
-Java 课程设计要求综合运用 Java 面向对象编程、GUI 开发和多线程技术。选择游戏开发是因为它能直观展示这些技术的实际应用，同时具有趣味性。
+仓库把四个小游戏分别保存在 ZIP 中。贪食蛇的包内 `项目需求/需求文档.docx` 记录窗口、绘制和移动；超级玛丽的 `需求文档.docx` 解释窗口、角色、敌人、障碍、场景、图片和音乐七个类。两份文件都以项目说明为主；未见另外两项的独立任务书，也没有可核对的统一评分表。
 
-## 核心功能
+| 归档       | 能从文件核对的目标                                                                                  |
+| ---------- | --------------------------------------------------------------------------------------------------- |
+| 大鱼吃小鱼 | 按阶段拆开看，窗口、背景与封面、双缓冲、碰撞、积分、Boss 和暂停是逐步出现的，不是要一起编译的模块。 |
+| 贪食蛇     | 验证空格开始或暂停、方向键改方向、食物后加长和自撞；包内说明明确是对边回绕。                        |
+| 吞食鱼     | 验证鱼群从两侧生成、按分数切难度、碰撞后得分或结束，以及清场重开。                                  |
+| 超级玛丽   | 验证场景切换、顶砖、踩怪和旗杆通关；需要分别确认图片与音频是否能加载。                              |
 
-- **大鱼吃小鱼**：控制大鱼吃掉比自己小的鱼，逐渐成长
-- **贪食蛇**：经典贪食蛇玩法，吃食物增长，撞墙/自身 Game Over
-- **吞食鱼**：海底捕鱼主题，躲避大鱼，吃掉小鱼
-- **超级玛丽**：横版卷轴闯关，跳跃、踩怪、吃金币
-
-## 游戏架构
+## 二、核心设计与实现思路
 
 <MermaidDiagram
 	chart={`
-graph TD
-    A[Game Loop] --> B[Input Handler]
-    A --> C[Update Logic]
-    A --> D[Render]
-    B --> E[Key Events]
-    C --> F[Player Update]
-    C --> G[Enemy AI]
-    C --> H[Collision Detection]
-    D --> I[Draw Background]
-    D --> J[Draw Entities]
-    D --> K[Draw UI/HUD]
+flowchart TD
+    A["贪食蛇 LaunchGame：JFrame"] --> B["GamePanel：键盘方向 / 100 ms Swing Timer"]
+    B --> C["蛇身后移、蛇头步进、越界回绕、进食与自撞"]
+    C --> D["paintComponent 使用 Images 的图标"]
+
+    E["两份鱼类 GameWin：launch 请求 repaint"] --> F["paint 的运行态：logic + 离屏 Graphics"]
+    F --> G["MyFish.getRec 与 Enamy.getRec：重叠后判等级"]
+    G --> H["积分、失败状态与鱼群绘制"]
+
+    I["玛丽 MyFrame：键盘与 repaint"] --> J["Mario.run / Enemy.run：坐标、速度和碰撞"]
+    J --> K["BackGround：固定坐标构造障碍与敌人"]
+    J --> L["MyFrame.run：切图、死亡和通关"]
+
 `}
-	caption="Game Loop Architecture"
+caption="不同的更新入口，不是一套所有游戏共用的 GamePanel、Timer 和实体层。"
 />
 
-## 项目结构
+- **两份鱼项目**：`com.sxt` 的第 01 阶段只有建窗，第 06 阶段已把背景与画面画到离屏图；第 10 阶段增加 `getRec()`，第 16 阶段有级别、积分和暂停重开。另一个包的 `com.rt.GameWin` 是独立入口。它以 `Thread.sleep(40)` 的循环周期发起 `repaint()`，`paint()` 在运行状态调用 `logic()`；这不是 Swing Timer，也不保证每个请求都产生一次绘制。
+- **贪食蛇**：两个数组 `snakeX`、`snakeY` 分别存横纵坐标；下标 0 是蛇头。方向键只改方向，真正的移动来自 `Timer(100, ...)`。图标由 `Images.class.getResource("/images/...")` 查类路径，不是从工作目录按磁盘绝对路径加载。
+- **超级玛丽**：`BackGround` 按场景号在固定坐标生成 `Obstacle` 和 `Enemy`；`MyFrame` 构造四个场景，角色到右端后切换画面，不做连续摄像机滚动。顶砖和踩怪是位置阈值判断：前者可加 1 分，踩中指定敌人可加 2 分并反弹；源码不是逐像素碰撞，也没有独立金币收集系统。
 
-<FileTree
-	tree={`
-java-course-design/
-├── 大鱼吃小鱼源码.zip     # Big Fish Eat Small Fish（8.2MB）
-├── 项目2贪食蛇.zip        # Snake Game（1.9MB）
-├── 项目3吞食鱼.zip        # Feeding Fish（1.0MB）
-├── 项目4超级玛丽.zip      # Super Mario（21.4MB）
-└── README.md
-`}
-	caption="Project Directory Structure"
-/>
+## 三、关键实现与源码拆解
 
-## 技术要点
+### 一条蛇如何增长，而不是逐段独立移动？
 
-### Java Swing 游戏开发
-
-- `JPanel` + `Graphics2D` 自定义绘图
-- `KeyListener` 键盘事件处理
-- `javax.swing.Timer` 控制游戏帧率
-
-### 双缓冲消除闪烁
+在 `项目2贪食蛇.zip` 内的 `源码/src/com/linstack/testsnake/GamePanel.java`，计时器每步先从尾到头复制前一格的坐标，不能正向复制覆盖下一段需要的旧值。蛇头根据方向加减 25，再处理边界。下面是原代码的蛇身更新片段。
 
 ```java
-Image offScreen = createImage(width, height);
-Graphics gOff = offScreen.getGraphics();
-// 在 gOff 上绘制所有内容
-g.drawImage(offScreen, 0, 0, null);
+for (int i = snakeLength-1; i > 0; i--) {
+    //蛇身的移动
+    snakeX[i] = snakeX[i-1];
+    snakeY[i] = snakeY[i-1];
+}
 ```
 
-### 碰撞检测
+当蛇头和食物是同一格，代码增加长度与 10 分，再随机生成食物。食物生成只约束网格范围，没有排除蛇身位置；方向输入也没有阻止直接掉头。
 
-- 矩形碰撞（AABB）：`Rectangle.intersects()`
-- 精确碰撞：像素级检测（超级玛丽）
+### 吞食鱼碰撞判定用的是级别，不是比较图像大小
 
-### 游戏状态机
+在 `项目3吞食鱼.zip` 内的 `完整源码/EatFish/src/com/rt/GameWin.java`，`logic()` 先移动敌鱼，再比较玩家与敌鱼矩形。下段是原文件的碰撞分支。敌鱼被移到屏幕外，不是立即从 `EnamyList` 移除。
 
+```java
+if (myFish.getRec().intersects(enamy.getRec())) {
+    if (myFish.level >= enamy.type) {
+
+        enamy.x = -200;
+        enamy.y = -200;
+        GameUtils.count = GameUtils.count + enamy.count;
+    } else {
+        state = 2;
+
+    }
+}
 ```
-MENU → PLAYING → PAUSED → GAME_OVER → MENU
-```
 
-每个状态对应不同的输入处理和渲染逻辑。
+敌鱼生成用 `switch (GameUtils.level)`；部分分支没有 `break`，较高级别也会继续执行下一级别的生成检查。其中 `Enamy_3_L.getRec()` 把命中矩形向内收，右侧同类继承它；Boss 使用基类矩形。
 
-## 效果展示
+## 四、调试踩坑与验证结果
 
-<ScreenshotGallery dir="java-course-design" />
+| 范围           | 本轮实际核验                                                                                                                                                                                      | 边界                                                                                          |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| 四个 ZIP       | 对照 Git LFS 指针校验 SHA-256 和字节数，并读取各 ZIP 条目完成 CRC 检查。                                                                                                                          | 不执行原包内的 JAR 或预编译程序。                                                             |
+| 大鱼分阶段源码 | 01 和 06 阶段在 OpenJDK 21 编译成功；10 和 16 阶段直接编译都报 `java.xml` 未导出内部 BCEL 包，定位到 `GameWin.java` 的 `IF_ACMPEQ` 导入。                                                         | 未改归档，也没用 `--add-exports` 放宽模块边界。不能把所有阶段称为当前 JDK 下开箱可运行。      |
+| 贪食蛇         | 未改原代码，独立编译后用 headless 程序在 Swing 事件线程停止真实定时器、手动触发其原有回调：右端 `750 → 25`，进食后长度 `3 → 4`、分数 `0 → 10`，立即反向触发自撞。                                 | 没有人工操作窗口；未验证焦点、画面和真人游戏流程。                                            |
+| 吞食鱼         | `com.rt` 五份 Java 源码独立编译成功，对照了积分阈值、分支贯穿及胜负条件。                                                                                                                         | 不把编译当成 GUI、帧率或 Boss 交互已验证。                                                    |
+| 超级玛丽       | 默认编译缺 `javazoom.jl`；`SuperMario.iml` 指向外置 `jl-1.0.1.jar`，包内预构建 `SuperMario.jar` 实际有 JavaLayer 类。仅提取其中 `javazoom/` 类到临时 classpath 后，七份原 Java 源码重新编译成功。 | 没有执行归档 JAR，也没有播放 `src/Music/music.wav`；不能以编译证明 JavaLayer 可解码这个文件。 |
+
+复查贪食蛇时，在解包后的 `源码/src` 编译 `com/linstack/testsnake/*.java`；运行 `com.linstack.testsnake.LaunchGame` 时须把该目录（或将编译输出和 `images/` 一起复制到的目录）放在类路径根。鱼类项目的图片路径则按项目内 `images/` 读取，不宜照搬贪食蛇的工作目录。另一个需留意的代码边界是玛丽的切图：`MyFrame.run()` 在 `x >= 775` 时直接用当前场景号取下一项；最后场景的索引不再有效，正常通关依赖旗杆流程先结束，不能把这个分支当作有显式边界防护。本轮未实跑这条 GUI 路径。
+
+## 五、核心源码索引
+
+以下链接打开 Git 中实际存在的归档；右侧是 ZIP 内部路径，解包后可查阅。
+
+| 仓库文件                                                                                                                                                                                                      | 包内关键文件与职责                                                                                                                                                                                                                                                  |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`README.md`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/2f06ac5b226e1b7e6eed53aa8bff618dbae3b9a0/java-course-design/README.md)                                                                    | 四个项目的入口索引。构建时仍需分别核对快照、工作目录和依赖。                                                                                                                                                                                                        |
+| [`大鱼吃小鱼源码.zip`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/2f06ac5b226e1b7e6eed53aa8bff618dbae3b9a0/java-course-design/%E5%A4%A7%E9%B1%BC%E5%90%83%E5%B0%8F%E9%B1%BC%E6%BA%90%E7%A0%81.zip) | 第 01／06／10／16 阶段各自的 `EatFish/src/com/sxt/GameWin.java`：从建窗、离屏绘制到碰撞和暂停；后期同包 `Bg.java`、`GameUtils.java`、`MyFish.java`、`Enamy.java` 定义背景、资源、玩家和敌鱼。                                                                       |
+| [`项目2贪食蛇.zip`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/2f06ac5b226e1b7e6eed53aa8bff618dbae3b9a0/java-course-design/%E9%A1%B9%E7%9B%AE2%E8%B4%AA%E9%A3%9F%E8%9B%87.zip)                     | `源码/src/com/linstack/testsnake/` 下 `LaunchGame.java` 建窗，`GamePanel.java` 更新与绘制，`Images.java` 取图；`项目需求/需求文档.docx` 记录规则与原展示。                                                                                                          |
+| [`项目3吞食鱼.zip`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/2f06ac5b226e1b7e6eed53aa8bff618dbae3b9a0/java-course-design/%E9%A1%B9%E7%9B%AE3%E5%90%9E%E9%A3%9F%E9%B1%BC.zip)                     | `完整源码/EatFish/src/com/rt/` 下 `GameWin.java` 调度，`Bg.java` 绘界面，`MyFish.java`、`Enamy.java` 定义碰撞矩形，`GameUtils.java` 保存资源和敌鱼列表。                                                                                                            |
+| [`项目4超级玛丽.zip`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/2f06ac5b226e1b7e6eed53aa8bff618dbae3b9a0/java-course-design/%E9%A1%B9%E7%9B%AE4%E8%B6%85%E7%BA%A7%E7%8E%9B%E4%B8%BD.zip)          | `源码/SuperMario(1)/src/` 下 `MyFrame.java` 处理窗口，`Mario.java` 维护角色，`BackGround.java` 生成场景，`Enemy.java`、`Obstacle.java` 处理敌人和障碍，`StaticValue.java` 加载图像，`Music.java` 调 JavaLayer。另有 `SuperMario.iml` 配置和根部的 `需求文档.docx`。 |
