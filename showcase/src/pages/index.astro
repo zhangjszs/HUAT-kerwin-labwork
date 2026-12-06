@@ -4,6 +4,7 @@ import '../styles/labos-boot.css';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import LabworkCourseIndex from '../components/LabworkCourseIndex.astro';
 import ProjectCard from '../components/ProjectCard.astro';
+import { desktopApps } from '../components/win7/desktop-target';
 import { BOOT_SESSION_KEY } from '../components/win7/boot-session';
 import { buildLabworkManifest } from '../lib/labwork-manifest';
 import { dictionary } from '../i18n/dictionary';
@@ -15,6 +16,7 @@ const highlights = [maze, ...allProjects.filter((project) => project.data.featur
 	.slice(0, 3);
 const zh = dictionary.zh;
 const manifest = await buildLabworkManifest();
+const launchSlugs = [...manifest.projects, ...manifest.articles].map((item) => item.slug);
 ---
 
 <BaseLayout labos title="HUAT Labwork · 计科课程档案" description={zh['archive.intro']}>
@@ -22,7 +24,15 @@ const manifest = await buildLabworkManifest();
 		<p>HUAT CS-LAB BIOS v2.4<br />Checking Labwork Archive (27 pages)... OK</p>
 		<button type="button" id="labos-skip">跳过 / Skip</button>
 	</div>
-	<script define:vars={{ bootSessionKey: BOOT_SESSION_KEY }}>
+	<script define:vars={{ bootSessionKey: BOOT_SESSION_KEY, desktopApps, launchSlugs }}>
+		const params = new URLSearchParams(location.search);
+		// For valid launch URLs, suppress the BIOS before first paint. mount checks the manifest again.
+		if (
+			document.documentElement.dataset.labos === 'boot' &&
+			params.get('mode') !== 'classic' &&
+			(desktopApps.includes(params.get('app')) || launchSlugs.includes(params.get('open')))
+		)
+			document.documentElement.dataset.labos = 'loading';
 		document.querySelector('#labos-skip')?.addEventListener('click', () => {
 			const root = document.documentElement;
 			if (root.dataset.labos !== 'boot') return;
@@ -409,11 +419,12 @@ const manifest = await buildLabworkManifest();
 <script>
 	const host = document.querySelector<HTMLElement>('#retro-home');
 	const classic = document.querySelector<HTMLElement>('#classic-home');
-	const classicMode = new URLSearchParams(location.search).get('mode') === 'classic';
+	const params = new URLSearchParams(location.search);
+	const classicMode = params.get('mode') === 'classic';
 	if (classicMode) document.querySelector('#retro-home-link')?.removeAttribute('hidden');
 	if (host && classic && !classicMode) {
 		void import('../components/win7/mount')
-			.then(({ mount }) => mount(host, classic))
+			.then(({ mount }) => mount(host, classic, params))
 			.catch(() => {
 				delete document.documentElement.dataset.labos;
 				// An unavailable client bundle must not hide the static archive.

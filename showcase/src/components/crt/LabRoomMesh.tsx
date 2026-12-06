@@ -1,7 +1,9 @@
 import { useThree } from '@react-three/fiber';
 import { useEffect } from 'react';
 import { Blocks, type Block } from './Blocks';
+import ContactShadows from './ContactShadows';
 import CrtMonitorMesh from './CrtMonitorMesh';
+import DeskDetails from './DeskDetails';
 import { useCrtMaterials, useTrafficMarquee } from './materials';
 import { stationXs, worktopY } from './station-layout';
 
@@ -161,7 +163,7 @@ export default function LabRoomMesh({
 			{stationXs
 				.filter((x) => x !== 0)
 				.map((x) => (
-					<CrtMonitorMesh key={x} x={x} dark={dark} powered={false} />
+					<CrtMonitorMesh key={x} x={x} dark={dark} powered={x < 0} />
 				))}
 			{stationXs.map((x, i) => {
 				const badge = [maps?.leftBadge, maps?.badge, maps?.rightBadge][i];
@@ -200,8 +202,10 @@ export default function LabRoomMesh({
 						toneMapped={false}
 					/>
 				</mesh>
-				{dark && <pointLight position={[0, -0.29, 0.42]} color="#eb3227" intensity={2.3} distance={4.4} decay={2} />}
+				{dark && <pointLight position={[0, -0.42, 0.61]} color="#ec3026" intensity={2.7} distance={3.5} decay={2} />}
 			</group>
+			<ContactShadows dark={dark} />
+			<DeskDetails />
 			<Blocks boxes={steel} color="#4c6059" />
 			<Blocks boxes={darkBits} color="#36362f" />
 			<Blocks boxes={keys} color={dark ? '#363d45' : '#464a50'} />

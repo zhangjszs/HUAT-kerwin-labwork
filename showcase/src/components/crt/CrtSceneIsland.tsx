@@ -35,8 +35,10 @@ class SceneBoundary extends Component<{ fail: () => void; children: ReactNode },
 	}
 }
 
-export default function CrtSceneIsland(props: SceneProps & { onDisable: () => void }) {
-	const { onDisable, fail, ready } = props;
+export default function CrtSceneIsland(
+	props: SceneProps & { onDisable: () => void; defer: boolean; onEligibility: (available: boolean) => void }
+) {
+	const { onDisable, onEligibility, defer, fail, ready, ...scene } = props;
 	const [didRender, setDidRender] = useState(false);
 	const [eligible, setEligible] = useState(false);
 	const sceneReady = useCallback(() => {
@@ -50,6 +52,7 @@ export default function CrtSceneIsland(props: SceneProps & { onDisable: () => vo
 		const reevaluate = () => {
 			const match = wide.matches && !motion.matches && (supported ??= hasWebGL()) === 2; // The current Three renderer requires WebGL2.
 			setEligible(match);
+			onEligibility(match);
 			if (!match) setDidRender(false);
 			if (!match) onDisable();
 		};
@@ -60,18 +63,18 @@ export default function CrtSceneIsland(props: SceneProps & { onDisable: () => vo
 			wide.removeEventListener('change', reevaluate);
 			motion.removeEventListener('change', reevaluate);
 		};
-	}, [onDisable]);
+	}, [onDisable, onEligibility]);
 	useEffect(() => {
-		if (!eligible || didRender) return;
+		if (defer || !eligible || didRender) return;
 		const timer = window.setTimeout(fail, 12000);
 		return () => clearTimeout(timer);
-	}, [eligible, didRender, fail]);
-	if (!eligible) return null;
+	}, [defer, eligible, didRender, fail]);
+	if (defer || !eligible) return null;
 	return (
 		<div className="crt-canvas" aria-hidden="true">
 			<SceneBoundary fail={props.fail}>
 				<Suspense fallback={null}>
-					<CrtScene {...props} ready={sceneReady} />
+					<CrtScene {...scene} fail={fail} ready={sceneReady} />
 				</Suspense>
 			</SceneBoundary>
 		</div>

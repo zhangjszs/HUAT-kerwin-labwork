@@ -19,6 +19,12 @@ const PREFIX = 'view:v1:';
 const SCAN_LIMIT = 32;
 const BODY_LIMIT = 256;
 const CACHE_CONTROL = 'public, max-age=30, s-maxage=30';
+const AUTOMATED_AGENT =
+	/(?:bot|crawler|spider|slurp|bingpreview|facebookexternalhit|lighthouse|headlesschrome|phantomjs|playwright|puppeteer|selenium)/i;
+
+function noContent() {
+	return new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
+}
 
 function json(body: unknown, status = 200, cache = 'no-store') {
 	return Response.json(body, {
@@ -92,12 +98,15 @@ export async function onRequestGet({ request, env, waitUntil }: StatsContext): P
 }
 
 export async function onRequestPost({ request, env }: StatsContext): Promise<Response> {
-	const kv = env.LABWORK_STATS;
-	if (!kv) return json({ mode: 'local' }, 503);
 	const origin = new URL(request.url).origin;
 	const suppliedOrigin = request.headers.get('origin');
 	if ((suppliedOrigin && suppliedOrigin !== origin) || request.headers.get('sec-fetch-site') === 'cross-site')
 		return json({ error: 'same-origin-required' }, 403);
+	// Obvious automation does not consume body parsing, asset lookup or storage.
+	// This is a counting heuristic, not an identity check; never persist the UA.
+	if (AUTOMATED_AGENT.test(request.headers.get('user-agent') ?? '')) return noContent();
+	const kv = env.LABWORK_STATS;
+	if (!kv) return json({ mode: 'local' }, 503);
 	if (request.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase() !== 'application/json')
 		return json({ error: 'application/json required' }, 415);
 	const body = await readBody(request);
@@ -111,7 +120,7 @@ export async function onRequestPost({ request, env }: StatsContext): Promise<Res
 		const today = recentDates().at(-1);
 		// The random suffix identifies an event, never a browser or person.
 		await kv.put(`${PREFIX}${today}:${path}:${crypto.randomUUID()}`, '');
-		return new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
+		return noContent();
 	} catch {
 		return json({ mode: 'local', reason: 'storage-unavailable' }, 503);
 	}

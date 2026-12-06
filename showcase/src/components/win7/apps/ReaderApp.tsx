@@ -52,15 +52,15 @@ export default function ReaderApp({
 	escape,
 }: {
 	manifest: LabworkManifest;
-	selection?: { slug: string } | null;
+	selection?: { slug?: string } | null;
 	lang: Locale;
 	t: Translate;
 	focus: () => void;
 	escape: () => void;
 }) {
-	const [slug, setSlug] = useState('');
+	const [slug, setSlug] = useState(selection?.slug ?? '');
 	useEffect(() => {
-		if (selection) setSlug(selection.slug);
+		if (selection?.slug) setSlug(selection.slug);
 	}, [selection]);
 	const article = manifest.articles.find((item) => item.slug === slug);
 	return (

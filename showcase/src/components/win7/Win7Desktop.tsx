@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState, type MouseEve
 import type { LabworkManifest } from '../../lib/labwork-manifest';
 import { apps, labels, workstationLabel, readPreferences, type App, type Translate } from './model';
 import Taskbar from './Taskbar';
+import type { DesktopTarget } from './desktop-target';
 import DesktopContextMenu, { type MenuPoint } from './DesktopContextMenu';
 import { workspacePoint } from './workspace-point';
 import Icon from './Icons';
@@ -23,7 +24,15 @@ const noop = () => {};
 const TrafficApp = lazy(() => import('./apps/TrafficApp'));
 const SandboxApp = lazy(() => import('./apps/SandboxApp'));
 
-export default function Win7Desktop({ manifest, ready }: { manifest: LabworkManifest; ready: () => void }) {
+export default function Win7Desktop({
+	manifest,
+	initialTarget,
+	ready,
+}: {
+	manifest: LabworkManifest;
+	initialTarget: DesktopTarget | null;
+	ready: () => void;
+}) {
 	const [preferences, setPreferences] = useState(readPreferences);
 	const [scan, setScan] = useState(true);
 	const [sounds] = useState(createSounds);
@@ -42,7 +51,7 @@ export default function Win7Desktop({ manifest, ready }: { manifest: LabworkMani
 			return true;
 		}
 	});
-	const [boot, setBoot] = useState(() => document.documentElement.dataset.labos === 'boot');
+	const [boot, setBoot] = useState(() => !initialTarget && document.documentElement.dataset.labos === 'boot');
 	const [sceneSettled, setSceneSettled] = useState(false);
 	const [sceneStarted, setSceneStarted] = useState(false);
 	const beginScene = useCallback(() => setSceneStarted(true), []);
@@ -86,8 +95,13 @@ export default function Win7Desktop({ manifest, ready }: { manifest: LabworkMani
 		refreshTimer.current = window.setTimeout(() => setRefreshing(false), 220);
 		sounds.play('notify');
 	}
-	const [roomPhase, setRoomPhase] = useState<'room' | 'entering' | 'desktop' | 'leaving' | 'returning'>('room');
-	const [selection, setSelection] = useState<{ id: 'explorer' | 'reader'; slug: string } | null>(null);
+	const [roomPhase, setRoomPhase] = useState<
+		'room' | 'entering' | 'desktop' | 'leaving' | 'returning' | 'linked' | 'revealing'
+	>(initialTarget ? 'linked' : 'room');
+	const [holdRoom, setHoldRoom] = useState(Boolean(initialTarget));
+	const [roomAvailable, setRoomAvailable] = useState(false);
+	const initialReveal = useRef(Boolean(initialTarget));
+	const [selection, setSelection] = useState<DesktopTarget | null>(initialTarget);
 	const enter = useCallback(() => setRoomPhase((phase) => (phase === 'room' ? 'entering' : phase)), []);
 	const cameraArrived = useCallback((atSeat: boolean) => {
 		setRoomPhase((phase) => {
@@ -97,15 +111,14 @@ export default function Win7Desktop({ manifest, ready }: { manifest: LabworkMani
 		});
 	}, []);
 	useEffect(() => {
-		if (roomPhase !== 'leaving') return;
-		const timer = window.setTimeout(() => setRoomPhase('returning'), 180);
+		if (roomPhase !== 'leaving' && roomPhase !== 'revealing') return;
+		const timer = window.setTimeout(() => setRoomPhase(roomPhase === 'leaving' ? 'returning' : 'room'), 180);
 		return () => clearTimeout(timer);
 	}, [roomPhase]);
-	const [windows, setWindows] = useState<WindowState[]>(() =>
-		matchMedia('(min-width: 641px)').matches
-			? [{ id: 'explorer', x: 29, y: 6, minimized: false, maximized: false }]
-			: []
-	);
+	const [windows, setWindows] = useState<WindowState[]>(() => {
+		const id = initialTarget?.id ?? (matchMedia('(min-width: 641px)').matches ? 'explorer' : undefined);
+		return id ? [{ id, x: initialTarget ? 20 : 29, y: 6, minimized: false, maximized: false }] : [];
+	});
 	const surface = useRef<HTMLDivElement>(null);
 	const [roomOn, setRoomOn] = useState(false);
 	const [rendererFailed, setRendererFailed] = useState(false);
@@ -127,24 +140,28 @@ export default function Win7Desktop({ manifest, ready }: { manifest: LabworkMani
 	const showRoom = useCallback(() => {
 		setRoomOn(true);
 		setSceneSettled(true);
+		if (initialReveal.current) {
+			initialReveal.current = false;
+			setRoomPhase('revealing');
+		}
 	}, []);
 	const hideRoom = useCallback(() => {
 		setSceneSettled(true);
 		setRoomOn(false);
-		setRoomPhase('room');
+		setRoomPhase((phase) => (phase === 'linked' ? 'linked' : 'room'));
 		clearTimeout(powerTimer.current);
 		setPower('on');
 	}, []);
 	const failRoom = useCallback(() => {
 		setSceneSettled(true);
 		setRoomOn(false);
-		setRoomPhase('room');
+		setRoomPhase((phase) => (phase === 'linked' ? 'linked' : 'room'));
 		setRendererFailed(true);
 		clearTimeout(powerTimer.current);
 		setPower('on');
 	}, []);
 	const origin = useRef<HTMLElement | null>(null);
-	const t: Translate = (zh, en) => (preferences.lang === 'en' ? en : zh);
+	const t: Translate = useCallback((zh, en) => (preferences.lang === 'en' ? en : zh), [preferences.lang]);
 	useEffect(() => {
 		ready();
 	}, [ready]);
@@ -187,24 +204,28 @@ export default function Win7Desktop({ manifest, ready }: { manifest: LabworkMani
 		setFocus(false);
 		requestAnimationFrame(() => origin.current?.focus());
 	}, []);
+	const canReturn = roomPhase === 'desktop' || (roomPhase === 'linked' && roomAvailable && holdRoom && !rendererFailed);
 	const returnToRoom = useCallback(() => {
+		if (!canReturn) return;
 		setMenu(null);
-		setRoomPhase((phase) => (phase === 'desktop' ? 'leaving' : phase));
-	}, []);
+		if (roomPhase === 'linked') setHoldRoom(false);
+		else setRoomPhase('leaving');
+	}, [canReturn, roomPhase]);
 	const onReaderEscape = useCallback(() => {
 		if (focus) escape();
-		else if (roomPhase === 'desktop') returnToRoom();
-	}, [focus, escape, roomPhase, returnToRoom]);
+		else returnToRoom();
+	}, [focus, escape, returnToRoom]);
 	useEffect(() => {
 		function exit(event: KeyboardEvent) {
 			if (
 				event.key !== 'Escape' ||
 				event.defaultPrevented ||
+				event.isComposing ||
 				menu ||
 				surface.current?.querySelector('[data-room-layer]:not([hidden])')
 			)
 				return;
-			if (!focus && roomPhase !== 'desktop' && roomPhase !== 'entering') return;
+			if (!focus && !canReturn && roomPhase !== 'entering') return;
 			event.preventDefault();
 			if (focus) escape();
 			else if (roomPhase === 'entering') setRoomPhase('returning');
@@ -212,13 +233,13 @@ export default function Win7Desktop({ manifest, ready }: { manifest: LabworkMani
 		}
 		window.addEventListener('keydown', exit);
 		return () => window.removeEventListener('keydown', exit);
-	}, [focus, menu, roomPhase, escape, returnToRoom]);
+	}, [focus, menu, roomPhase, canReturn, escape, returnToRoom]);
 	const previousRoomPhase = useRef(roomPhase);
 	useEffect(() => {
 		const previous = previousRoomPhase.current;
 		previousRoomPhase.current = roomPhase;
 		if (roomPhase === 'desktop') surface.current?.focus({ preventScroll: true });
-		if (roomPhase === 'room' && previous === 'returning')
+		if (roomPhase === 'room' && (previous === 'returning' || previous === 'revealing'))
 			document.querySelector<HTMLButtonElement>('.room-seat')?.focus({ preventScroll: true });
 	}, [roomPhase]);
 	useEffect(() => {
@@ -272,6 +293,7 @@ export default function Win7Desktop({ manifest, ready }: { manifest: LabworkMani
 	}
 	function close(id: App) {
 		sounds.play('windowClose');
+		setSelection((target) => (target?.id === id ? null : target));
 		setWindows((items) => items.filter((item) => item.id !== id));
 		requestAnimationFrame(() =>
 			surface.current
@@ -281,15 +303,17 @@ export default function Win7Desktop({ manifest, ready }: { manifest: LabworkMani
 				?.focus()
 		);
 	}
+	function openTarget(target: DesktopTarget) {
+		setSelection(target);
+		launch(target.id);
+	}
 	function openTrafficPage(path: string) {
 		const project = manifest.projects.find((item) => item.url === path);
 		const article = manifest.articles.find((item) => item.url === path);
 		if (project) {
-			setSelection({ id: 'explorer', slug: project.slug });
-			launch('explorer');
+			openTarget({ id: 'explorer', slug: project.slug });
 		} else if (article) {
-			setSelection({ id: 'reader', slug: article.slug });
-			launch('reader');
+			openTarget({ id: 'reader', slug: article.slug });
 		}
 	}
 	function theme() {
@@ -355,6 +379,8 @@ export default function Win7Desktop({ manifest, ready }: { manifest: LabworkMani
 							ready={showRoom}
 							fail={failRoom}
 							onDisable={hideRoom}
+							defer={holdRoom}
+							onEligibility={setRoomAvailable}
 						/>
 					)}
 					{roomOn && !focus && (
@@ -373,9 +399,9 @@ export default function Win7Desktop({ manifest, ready }: { manifest: LabworkMani
 					<div
 						ref={surface}
 						className="aero-surface"
-						hidden={roomOn && roomPhase !== 'desktop' && roomPhase !== 'leaving' && !focus}
-						inert={roomPhase === 'leaving'}
-						data-immersive={roomOn && (roomPhase === 'desktop' || roomPhase === 'leaving')}
+						hidden={roomOn && roomPhase !== 'desktop' && roomPhase !== 'leaving' && roomPhase !== 'revealing' && !focus}
+						inert={roomPhase === 'leaving' || roomPhase === 'revealing'}
+						data-immersive={roomOn && (roomPhase === 'desktop' || roomPhase === 'leaving' || roomPhase === 'revealing')}
 						tabIndex={-1}
 						data-wallpaper={wallpaper}
 						data-focused={focus}
@@ -456,7 +482,7 @@ export default function Win7Desktop({ manifest, ready }: { manifest: LabworkMani
 									>
 										{win.id === 'explorer' && (
 											<ExplorerApp
-												selection={selection?.id === 'explorer' ? selection : null}
+												selection={selection?.id === 'explorer' && selection.slug ? selection : null}
 												manifest={manifest}
 												lang={preferences.lang}
 												t={t}
@@ -466,7 +492,7 @@ export default function Win7Desktop({ manifest, ready }: { manifest: LabworkMani
 										)}
 										{win.id === 'reader' && (
 											<ReaderApp
-												selection={selection?.id === 'reader' ? selection : null}
+												selection={selection?.id === 'reader' && selection.slug ? selection : null}
 												manifest={manifest}
 												lang={preferences.lang}
 												t={t}
@@ -478,6 +504,7 @@ export default function Win7Desktop({ manifest, ready }: { manifest: LabworkMani
 										{win.id === 'labs' && (
 											<Suspense fallback={<p role="status">{t('正在加载课程实验…', 'Loading course experiments…')}</p>}>
 												<SandboxApp
+													selection={selection?.id === 'labs' ? selection : null}
 													t={t}
 													focus={requestFocus}
 													escape={onReaderEscape}
@@ -513,6 +540,8 @@ export default function Win7Desktop({ manifest, ready }: { manifest: LabworkMani
 								)}
 							</div>
 							<Taskbar
+								manifest={manifest}
+								openTarget={openTarget}
 								t={t}
 								windows={windows}
 								active={active}
@@ -529,7 +558,7 @@ export default function Win7Desktop({ manifest, ready }: { manifest: LabworkMani
 								toggleMute={toggleMute}
 								wallpaper={switchWallpaper}
 								homepage={manifest.homepage}
-								onReturnRoom={roomPhase === 'desktop' && !focus ? returnToRoom : undefined}
+								onReturnRoom={canReturn && !focus ? returnToRoom : undefined}
 							/>
 						</div>
 					</div>

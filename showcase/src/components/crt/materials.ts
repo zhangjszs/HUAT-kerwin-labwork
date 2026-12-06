@@ -139,3 +139,101 @@ export function useTrafficMarquee(statsLabel: string, popularLabel: string) {
 	}, [statsLabel, popularLabel]);
 	return map;
 }
+
+function useRoomTexture(
+	paint: (context: CanvasRenderingContext2D) => void,
+	width: number,
+	height: number,
+	enabled = true
+) {
+	const [map, setMap] = useState<CanvasTexture>();
+	useEffect(() => {
+		if (!enabled) return;
+		const canvas = document.createElement('canvas');
+		canvas.width = width;
+		canvas.height = height;
+		const context = canvas.getContext('2d');
+		if (!context) return;
+		paint(context);
+		const texture = new CanvasTexture(canvas);
+		texture.colorSpace = SRGBColorSpace;
+		setMap(texture);
+		return () => texture.dispose();
+	}, [paint, width, height, enabled]);
+	return enabled ? map : undefined;
+}
+
+function paintContactShadow(context: CanvasRenderingContext2D) {
+	const gradient = context.createRadialGradient(32, 32, 2, 32, 32, 31);
+	gradient.addColorStop(0, 'rgba(15,22,31,0.65)');
+	gradient.addColorStop(0.26, 'rgba(15,22,31,0.49)');
+	gradient.addColorStop(0.57, 'rgba(15,22,31,0.19)');
+	gradient.addColorStop(1, 'rgba(15,22,31,0)');
+	context.fillStyle = gradient;
+	context.fillRect(0, 0, 64, 64);
+}
+
+export function useContactShadow() {
+	return useRoomTexture(paintContactShadow, 64, 64);
+}
+
+function paintLabIde(context: CanvasRenderingContext2D) {
+	context.fillStyle = '#132548';
+	context.fillRect(0, 0, 384, 288);
+	context.fillStyle = '#285591';
+	context.fillRect(0, 0, 384, 31);
+	context.fillRect(0, 272, 384, 16);
+	context.fillStyle = '#9ebbe0';
+	context.fillRect(0, 30, 384, 3);
+	context.fillStyle = '#edf5ff';
+	context.font = 'bold 16px monospace';
+	context.fillText('HUAT Lab 041  -  maze.cpp', 11, 21);
+	context.fillStyle = '#172f57';
+	context.fillRect(0, 33, 33, 239);
+	context.font = '14px monospace';
+	const lines = [
+		'#include <queue>',
+		'// Maze lab: breadth-first',
+		'queue<Node> open;',
+		'open.push(start);',
+		'while (!open.empty()) {',
+		'  auto p = open.front();',
+		'  open.pop();',
+		'  if (p == goal) break;',
+		'  add_neighbors(p);',
+		'}',
+	];
+	lines.forEach((line, index) => {
+		const y = 50 + index * 19;
+		context.fillStyle = '#8099b9';
+		context.fillText(String(index + 1), 8, y);
+		context.fillStyle = index === 1 ? '#a5d5c7' : '#f3f7fd';
+		context.fillText(line, 44, y);
+	});
+	context.fillStyle = '#a7ccec';
+	context.fillText('C++   UTF-8', 253, 284);
+}
+
+export function useLabIde(enabled: boolean) {
+	return useRoomTexture(paintLabIde, 384, 288, enabled);
+}
+
+function paintLabReport(context: CanvasRenderingContext2D) {
+	context.fillStyle = '#fcfaed';
+	context.fillRect(0, 0, 106, 150);
+	context.strokeStyle = '#707d92';
+	context.strokeRect(7, 7, 92, 136);
+	context.fillStyle = '#23344f';
+	context.textAlign = 'center';
+	context.font = 'bold 12px "Noto Sans CJK SC", "Microsoft YaHei", "PingFang SC", sans-serif';
+	context.fillText('实验报告', 53, 25);
+	context.fillStyle = '#6c8097';
+	context.fillRect(19, 31, 68, 1);
+	for (let y = 47; y < 126; y += 10) {
+		context.fillRect(13, y, y === 117 ? 50 : 79, 1);
+	}
+}
+
+export function useLabReport() {
+	return useRoomTexture(paintLabReport, 106, 150);
+}

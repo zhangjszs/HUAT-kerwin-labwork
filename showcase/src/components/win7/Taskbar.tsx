@@ -1,10 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { apps, labels, workstationLabel, type App, type Translate } from './model';
 import Icon from './Icons';
+import type { LabworkManifest } from '../../lib/labwork-manifest';
+import { desktopSearchIndex, searchDesktop, type DesktopTarget } from './desktop-target';
 import type { WindowState } from './WindowManager';
 
 type Props = {
 	t: Translate;
+	manifest: LabworkManifest;
+	openTarget: (target: DesktopTarget) => void;
 	windows: WindowState[];
 	active?: App;
 	launch: (id: App) => void;
@@ -25,6 +29,8 @@ type Props = {
 
 export default function Taskbar({
 	t,
+	manifest,
+	openTarget,
 	windows,
 	active,
 	launch,
@@ -43,6 +49,18 @@ export default function Taskbar({
 	onReturnRoom,
 }: Props) {
 	const [start, setStart] = useState(false);
+	const [query, setQuery] = useState('');
+	const [choice, setChoice] = useState(0);
+	const searchBox = useRef<HTMLInputElement>(null);
+	const resultsId = useId();
+	// Cache the normalized index across keystrokes; language only changes with its label.
+	const directory = useMemo(() => desktopSearchIndex(manifest, t), [manifest, t]);
+	const results = start ? searchDesktop(directory, query) : [];
+	const searching = start && query.trim().length > 0;
+	function choose(target: DesktopTarget) {
+		setStart(false);
+		openTarget(target);
+	}
 	const [time, setTime] = useState(() => new Date());
 	useEffect(() => {
 		let timer = 0;
@@ -60,9 +78,9 @@ export default function Taskbar({
 	const startPanel = useRef<HTMLDivElement>(null);
 	useEffect(() => {
 		if (!start) return;
-		startPanel.current?.querySelector('button')?.focus();
+		searchBox.current?.focus();
 		function dismiss(event: KeyboardEvent) {
-			if (event.key === 'Escape' && !event.defaultPrevented) {
+			if (event.key === 'Escape' && !event.defaultPrevented && !event.isComposing) {
 				event.preventDefault();
 				setStart(false);
 				startButton.current?.focus();
@@ -102,7 +120,13 @@ export default function Taskbar({
 				aria-label={t('开始', 'Start')}
 				aria-expanded={start}
 				aria-controls="aero-start-menu"
-				onClick={() => setStart(!start)}
+				onClick={() => {
+					if (!start) {
+						setQuery('');
+						setChoice(0);
+					}
+					setStart(!start);
+				}}
 			>
 				<Icon name="start" />
 			</button>
@@ -110,33 +134,99 @@ export default function Taskbar({
 				<strong className="aero-user">
 					<Icon name="user" /> HUAT-PC042 · Kerwin
 				</strong>
-				{apps.map(launchEntry)}
-				<button type="button" onClick={wallpaper}>
-					<Icon name="wallpaper" /> {t('切换壁纸', 'Switch wallpaper')}
-				</button>
-				<a
-					href={homepage}
-					target="_blank"
-					rel="noopener noreferrer"
-					title={t(...workstationLabel)}
-					className="aero-start-workstation"
-				>
-					<Icon name="home" /> {t(...workstationLabel)}
-				</a>
-				<a href="/?mode=classic">{t('经典阅读', 'Classic reading')}</a>
-				{launchEntry('system')}
-				{launchEntry('traffic')}
-				{onReturnRoom && (
-					<button
-						type="button"
-						onClick={() => {
-							setStart(false);
-							onReturnRoom();
-						}}
-					>
-						<Icon name="explorer" /> {t('退回 3D 机房', 'Return to 3D lab')}
+				<div className="aero-start-links" hidden={searching}>
+					{apps.map(launchEntry)}
+					<button type="button" onClick={wallpaper}>
+						<Icon name="wallpaper" /> {t('切换壁纸', 'Switch wallpaper')}
 					</button>
+					<a
+						href={homepage}
+						target="_blank"
+						rel="noopener noreferrer"
+						title={t(...workstationLabel)}
+						className="aero-start-workstation"
+					>
+						<Icon name="home" /> {t(...workstationLabel)}
+					</a>
+					<a href="/?mode=classic">{t('经典阅读', 'Classic reading')}</a>
+					{launchEntry('system')}
+					{launchEntry('traffic')}
+					{onReturnRoom && (
+						<button
+							type="button"
+							onClick={() => {
+								setStart(false);
+								onReturnRoom();
+							}}
+						>
+							<Icon name="explorer" /> {t('退回 3D 机房', 'Return to 3D lab')}
+						</button>
+					)}
+				</div>
+				{searching && (
+					<>
+						<div
+							id={resultsId}
+							role="listbox"
+							className="aero-start-results"
+							aria-label={t('搜索结果', 'Search results')}
+						>
+							{results.map((result, index) => (
+								<div
+									id={`${resultsId}-${index}`}
+									key={index}
+									role="option"
+									aria-selected={choice === index}
+									onPointerMove={() => setChoice(index)}
+									onMouseDown={(event) => event.preventDefault()}
+									onClick={() => choose(result.target)}
+								>
+									<Icon name={result.target.id} />
+									<span>
+										<strong>{result.text}</strong>
+										<small>{result.category}</small>
+									</span>
+								</div>
+							))}
+						</div>
+						{!results.length && (
+							<p role="status" className="aero-search-empty">
+								{t('没有匹配的程序或文件。', 'No matching programs or files.')}
+							</p>
+						)}
+					</>
 				)}
+				<input
+					className="aero-start-search"
+					ref={searchBox}
+					type="text"
+					role="combobox"
+					aria-autocomplete="list"
+					aria-expanded={searching}
+					aria-controls={searching ? resultsId : undefined}
+					aria-activedescendant={searching && results[choice] ? `${resultsId}-${choice}` : undefined}
+					aria-label={t('搜索程序和文件', 'Search programs and files')}
+					placeholder={t('搜索程序和文件', 'Search programs and files')}
+					autoComplete="off"
+					maxLength={100}
+					value={query}
+					onChange={(event) => {
+						setQuery(event.target.value);
+						setChoice(0);
+					}}
+					onKeyDown={(event) => {
+						if (!results.length || event.nativeEvent.isComposing) return;
+						if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+							event.preventDefault();
+							const next = (choice + (event.key === 'ArrowDown' ? 1 : results.length - 1)) % results.length;
+							setChoice(next);
+							document.getElementById(`${resultsId}-${next}`)?.scrollIntoView({ block: 'nearest' });
+						} else if (event.key === 'Enter' && results[choice]) {
+							event.preventDefault();
+							choose(results[choice].target);
+						}
+					}}
+				/>
 			</div>
 			<div className="aero-tasks" aria-label={t('打开的窗口', 'Open windows')}>
 				{windows.map((win) => (

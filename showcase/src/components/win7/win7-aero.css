@@ -685,3 +685,54 @@ html:not(.theme-dark) .retro-home {
 .aero-icons :is(button, a) {
 	pointer-events: auto;
 }
+
+.aero-start-links {
+	display: grid;
+	gap: 0.2rem;
+	max-height: min(57dvh, 29rem);
+	min-height: 0;
+	overflow: auto;
+}
+.aero-start-results {
+	display: grid;
+	gap: 0.1rem;
+	max-height: min(45dvh, 19rem);
+	min-height: 0;
+	overflow: auto;
+}
+.aero-start-results [role='option'] {
+	display: grid;
+	grid-template-columns: 1.2rem minmax(0, 1fr);
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.25rem 0.4rem;
+	border: 1px solid transparent;
+	border-radius: 0.25rem;
+	cursor: pointer;
+	overflow-wrap: anywhere;
+}
+.aero-start-results [aria-selected='true'] {
+	background: linear-gradient(#f1fbff, #bddcf3);
+	border-color: #76a7d2;
+	color: #142c46;
+}
+.aero-start-results small {
+	display: block;
+	opacity: 0.85;
+}
+.aero-search-empty {
+	margin: 0.3rem 0.25rem;
+	font-size: 0.8rem;
+}
+.aero-start-menu .aero-start-search {
+	box-sizing: border-box;
+	width: 100%;
+	min-width: 0;
+	margin-top: 0.2rem;
+	padding: 0.4rem 0.55rem;
+	background: #fff;
+	color: #142c46;
+	border: 1px solid #6b9dc4;
+	border-radius: 0.2rem;
+	font: inherit;
+}

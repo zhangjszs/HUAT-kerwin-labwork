@@ -2,7 +2,7 @@ import { RoundedBox } from '@react-three/drei';
 import { useThree } from '@react-three/fiber';
 import { useEffect, useState } from 'react';
 import { Blocks } from './Blocks';
-import { useCrtMaterials } from './materials';
+import { useCrtMaterials, useLabIde } from './materials';
 
 import { makeScreenGeometry, monitorScale, monitorY, monitorZ } from './station-layout';
 
@@ -38,22 +38,24 @@ const trim: typeof speaker = [
 	[0, -1.61, 1.473, 5.27, 0.105, 0.035],
 ];
 
-function IdleGlass({ dark }: { dark: boolean }) {
+function IdleGlass({ powered }: { powered: boolean }) {
+	const code = useLabIde(powered);
+	const invalidate = useThree((state) => state.invalidate);
 	const [geometry, setGeometry] = useState<ReturnType<typeof makeScreenGeometry>>();
 	useEffect(() => {
 		const surface = makeScreenGeometry(5.12, 3.84, 0.23);
 		setGeometry(surface);
 		return () => surface.dispose();
 	}, []);
+	useEffect(() => invalidate(), [code, geometry, invalidate]);
 	if (!geometry) return null;
 	return (
 		<mesh position={[0, 0.36, 1.73]} geometry={geometry}>
-			<meshStandardMaterial
-				color={dark ? '#152f4b' : '#314b67'}
-				emissive="#3b7aab"
-				emissiveIntensity={dark ? 0.24 : 0.39}
-				roughness={0.42}
-			/>
+			{powered ? (
+				<meshBasicMaterial color={code ? '#d2def2' : '#203a62'} map={code} toneMapped={false} />
+			) : (
+				<meshStandardMaterial color="#283039" roughness={0.44} metalness={0.08} />
+			)}
 		</mesh>
 	);
 }
@@ -103,7 +105,7 @@ export default function CrtMonitorMesh({
 			<RoundedBox args={[5.96, 4.78, 0.055]} radius={0.025} smoothness={1} position={[0, 0.18, 0.297]}>
 				<meshStandardMaterial color={base} roughness={0.87} />
 			</RoundedBox>
-			{!togglePower && <IdleGlass dark={dark} />}
+			{!togglePower && <IdleGlass powered={powered} />}
 			<Blocks boxes={trim} color="#493f32" />
 			<Blocks boxes={speaker} color="#6b604c" />
 			<Blocks boxes={vents} color="#635949" />

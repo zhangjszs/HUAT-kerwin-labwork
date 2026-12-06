@@ -12,7 +12,7 @@ export default function ExplorerApp({
 	escape,
 }: {
 	manifest: LabworkManifest;
-	selection?: { slug: string } | null;
+	selection?: { slug?: string } | null;
 	lang: Locale;
 	t: Translate;
 	focus: () => void;
@@ -31,9 +31,9 @@ export default function ExplorerApp({
 				.includes(query.trim().toLowerCase())
 	);
 	const stacks = [...new Set(manifest.projects.flatMap((p) => p.tech))].sort();
-	const [selected, setSelected] = useState('');
+	const [selected, setSelected] = useState(selection?.slug ?? '');
 	useEffect(() => {
-		if (selection) setSelected(selection.slug);
+		if (selection?.slug) setSelected(selection.slug);
 	}, [selection]);
 	const back = useRef<HTMLButtonElement>(null);
 	const launchers = useRef(new Map<string, HTMLButtonElement>());

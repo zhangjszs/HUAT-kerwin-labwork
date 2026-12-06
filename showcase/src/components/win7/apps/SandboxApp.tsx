@@ -1,10 +1,12 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { Translate } from '../model';
+import { labTabs, type LabTab } from '../desktop-target';
 import type { ArchiveFrame as SharedArchiveFrame } from './ReaderApp';
 import { MazeLab, RedLab, SchedulerLab } from './sandbox/Labs';
 import './sandbox/labs.css';
 
 export default function SandboxApp({
+	selection,
 	t,
 	focus,
 	escape,
@@ -12,14 +14,15 @@ export default function SandboxApp({
 	ArchiveFrame,
 }: {
 	t: Translate;
+	selection?: { tab?: LabTab } | null;
 	focus: () => void;
 	escape: () => void;
 	visible: boolean;
 	ArchiveFrame: typeof SharedArchiveFrame;
 }) {
-	const [tab, setTab] = useState(0);
+	const [tab, setTab] = useState(() => (selection?.tab ? labTabs.indexOf(selection.tab) : 0));
 	const [reader, setReader] = useState(false);
-	const [visited, setVisited] = useState([0]);
+	const [visited, setVisited] = useState([tab]);
 	const id = useId();
 	const tabs = useRef<Array<HTMLButtonElement | null>>([]);
 	const courseButton = useRef<HTMLButtonElement>(null);
@@ -32,6 +35,9 @@ export default function SandboxApp({
 		{ name: t('RED 队列', 'RED queue'), url: '/deep-dives/red-congestion-control/' },
 		{ name: t('进程调度', 'OS scheduling'), url: '/projects/operating-system/' },
 	];
+	useEffect(() => {
+		if (selection?.tab) open(labTabs.indexOf(selection.tab));
+	}, [selection]);
 	function open(next: number) {
 		setTab(next);
 		setReader(false);

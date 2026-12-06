@@ -32,7 +32,7 @@
 .crt-stage[data-room-phase='desktop'] .aero-surface[data-immersive='true'] {
 	animation: room-enter-desktop 180ms ease-out both;
 }
-.crt-stage[data-room-phase='leaving'] .aero-surface[data-immersive='true'] {
+.crt-stage:is([data-room-phase='leaving'], [data-room-phase='revealing']) .aero-surface[data-immersive='true'] {
 	animation: room-enter-desktop 180ms ease-in reverse both;
 	pointer-events: none;
 }
@@ -91,4 +91,10 @@
 	flex-shrink: 0;
 	width: 1rem;
 	height: 1rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.crt-stage[data-room-phase='linked'] .aero-surface {
+		animation: room-enter-desktop 180ms ease-out both;
+	}
 }

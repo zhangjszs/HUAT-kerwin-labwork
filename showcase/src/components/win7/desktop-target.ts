@@ -1,0 +1,120 @@
+import type { LabworkManifest } from '../../lib/labwork-manifest';
+import { apps, labels, type App, type Translate } from './model';
+
+export const desktopApps = [...apps, 'traffic', 'system'] as const;
+export const labTabs = ['maze', 'red', 'schedule'] as const;
+export type LabTab = (typeof labTabs)[number];
+export type DesktopTarget =
+	| { id: 'explorer' | 'reader'; slug?: string }
+	| { id: 'labs'; tab?: LabTab }
+	| { id: 'about' | 'traffic' | 'system' };
+
+export function desktopTarget(params: URLSearchParams, manifest: LabworkManifest): DesktopTarget | null {
+	if (params.get('mode') === 'classic') return null;
+	const slug = params.get('open');
+	if (slug) {
+		if (manifest.projects.some((p) => p.slug === slug)) return { id: 'explorer', slug };
+		if (manifest.articles.some((a) => a.slug === slug)) return { id: 'reader', slug };
+	}
+	const id = desktopApps.find((app) => app === params.get('app'));
+	if (!id) return null;
+	if (id === 'labs') return { id, tab: labTabs.find((tab) => tab === params.get('tab')) };
+	return { id };
+}
+
+type SearchEntry = { target: DesktopTarget; text: string; category: string; keywords: string[] };
+const appAliases: Record<App, string[]> = {
+	explorer: ['项目', '浏览', '资源管理器', 'projects', 'files', 'explorer'],
+	reader: ['文章', '专题', '阅读', 'article', 'documents', 'reader'],
+	labs: ['实验', 'labs', 'simulation'],
+	about: ['个人简介', '关于', 'notepad', 'about'],
+	system: ['系统', '电脑属性', 'system info', 'control panel'],
+	traffic: ['流量', '统计', '访客', '联网', 'traffic', 'network', 'stats'],
+};
+
+const normalize = (text: string) =>
+	text
+		.normalize('NFKD')
+		.toLowerCase()
+		.replace(/\p{M}+/gu, '')
+		.trim();
+
+export function desktopSearchIndex(manifest: LabworkManifest, t: Translate) {
+	const program = t('程序', 'Program');
+	const experiment = t('互动实验', 'Experiment');
+	const labItems: { tab: LabTab; text: string; keywords: string[] }[] = [
+		{ tab: 'maze', text: t('迷宫寻路', 'Maze pathfinding'), keywords: ['迷宫', '寻路', 'A*', 'BFS', 'DFS', 'maze'] },
+		{
+			tab: 'red',
+			text: t('RED 队列', 'RED queue'),
+			keywords: ['RED', '随机早期检测', '拥塞控制', '网络队列', 'congestion'],
+		},
+		{
+			tab: 'schedule',
+			text: t('进程调度', 'OS scheduling'),
+			keywords: ['调度', 'FCFS', 'SJF', 'RR', 'Gantt', 'scheduling'],
+		},
+	];
+	const entries: SearchEntry[] = [
+		...desktopApps.map((id) => ({
+			target: { id },
+			text: t(...labels[id]),
+			category: program,
+			keywords: appAliases[id],
+		})),
+		...labItems.map(({ tab, text, keywords }) => ({
+			target: { id: 'labs' as const, tab },
+			text,
+			category: experiment,
+			keywords,
+		})),
+		...manifest.projects.map((p) => ({
+			target: { id: 'explorer' as const, slug: p.slug },
+			text: p.title,
+			category: t('课程项目', 'Course project'),
+			keywords: [p.slug, ...p.tags, ...p.tech, p.description.zh, p.description.en],
+		})),
+		...manifest.articles.map((a) => ({
+			target: { id: 'reader' as const, slug: a.slug },
+			text: a.title,
+			category: t('深入解析', 'Deep dive'),
+			keywords: [a.slug, ...a.tags, a.description.zh, a.description.en],
+		})),
+	];
+	return entries.map((entry) => ({
+		...entry,
+		fields: [entry.text, ...entry.keywords].map(normalize),
+	}));
+}
+
+function matchScore(word: string, field: string, title: boolean) {
+	if (field === word) return title ? 12 : 10;
+	// Match short ASCII acronyms as token prefixes, so RED does not match "prepared".
+	if (/^[a-z]{1,3}$/.test(word))
+		return field.split(/[^a-z0-9]+/).some((token) => token.startsWith(word)) ? (title ? 8 : 4) : 0;
+	if (field.startsWith(word)) return title ? 8 : 5;
+	if (field.includes(word)) return title ? 6 : 3;
+	// Permit abbreviated program/file names, but not single-character fuzzy hits.
+	if (title && word.length >= 3) {
+		let start = 0;
+		for (const char of word) {
+			start = field.indexOf(char, start) + 1;
+			if (!start) return 0;
+		}
+		return 1;
+	}
+	return 0;
+}
+
+export function searchDesktop(index: ReturnType<typeof desktopSearchIndex>, query: string) {
+	const words = normalize(query).split(/\s+/).filter(Boolean);
+	if (!words.length) return [];
+	return index
+		.flatMap((entry) => {
+			const scores = words.map((word) => Math.max(...entry.fields.map((f, i) => matchScore(word, f, i === 0))));
+			return scores.every(Boolean) ? [{ entry, score: scores.reduce((sum, value) => sum + value, 0) }] : [];
+		})
+		.sort((left, right) => right.score - left.score)
+		.slice(0, 8)
+		.map(({ entry }) => entry);
+}

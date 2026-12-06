@@ -104,3 +104,29 @@ test('reject external, oversized, invalid type, unknown and private paths before
 	assert.deepEqual(lookups, ['/projects/nonexistent/']);
 	assert.equal(entries.size, 0);
 });
+
+test('acknowledge known crawlers and headless browsers without reading bodies or touching KV or assets', async () => {
+	const { entries, get, post, lookups } = setup();
+	for (const userAgent of [
+		'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
+		'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 HeadlessChrome/140.0.0.0 Safari/537.36',
+		'Mozilla/5.0 Chrome/140.0.0.0 Chrome-Lighthouse',
+	]) {
+		const response = await post(page, { 'user-agent': userAgent }, 'body intentionally not JSON');
+		assert.equal(response.status, 204);
+		assert.equal(await response.text(), '');
+	}
+	assert.equal(entries.size, 0);
+	assert.deepEqual(lookups, []);
+	assert.equal((await (await get()).json()).totalViews, 0);
+});
+
+test('ordinary browser visits still count', async () => {
+	const { entries, get, post, lookups } = setup();
+	const userAgent = 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/140.0.0.0 Mobile Safari/537.36';
+	const response = await post(page, { 'user-agent': userAgent, origin, 'sec-fetch-site': 'same-origin' });
+	assert.equal(response.status, 204);
+	assert.equal(entries.size, 1);
+	assert.deepEqual(lookups, [page]);
+	assert.equal((await (await get()).json()).totalViews, 1);
+});
