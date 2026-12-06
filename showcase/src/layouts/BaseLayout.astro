@@ -21,6 +21,9 @@ const { title, description } = Astro.props;
 <html lang="zh-CN" class="theme-dark">
 	<head>
 		<MainHead title={title} description={description} />
+		<script is:inline>
+			if (new URLSearchParams(location.search).get('embed') === '1') document.documentElement.dataset.embed = 'true';
+		</script>
 	</head>
 	<body>
 		<ScrollProgress />
@@ -106,6 +109,43 @@ const { title, description } = Astro.props;
 			});
 			observer.observe(document.body, { childList: true, subtree: true });
 		</script>
+
+		<script>
+			if (document.documentElement.dataset.embed === 'true' && window.parent !== window) {
+				try {
+					const parentRoot = window.parent.document.documentElement;
+					const sync = () => {
+						const root = document.documentElement;
+						root.classList.toggle('theme-dark', parentRoot.classList.contains('theme-dark'));
+						root.lang = parentRoot.lang === 'en' ? 'en' : 'zh-CN';
+						document.dispatchEvent(new Event('labwork:embed-language'));
+					};
+					const observer = new MutationObserver(sync);
+					observer.observe(parentRoot, { attributes: true, attributeFilter: ['class', 'lang'] });
+					window.addEventListener('pagehide', () => observer.disconnect(), { once: true });
+					window.addEventListener('pageshow', () => {
+						observer.observe(parentRoot, { attributes: true, attributeFilter: ['class', 'lang'] });
+						sync();
+					});
+					sync();
+				} catch {
+					// Embedded pages from another origin cannot read the host's preferences.
+				}
+			}
+		</script>
+
+		<style is:global>
+			html[data-embed='true'] :is(.site-header, .site-footer, .skip-link) {
+				display: none;
+			}
+			html[data-embed='true'] :is(.project-hero, .article-hero, .hero-section) {
+				padding-block: 1.1rem;
+				margin-block-end: 0.9rem;
+			}
+			html[data-embed='true'] .site-shell {
+				min-height: 0;
+			}
+		</style>
 
 		<style>
 			.site-shell {

@@ -3,15 +3,23 @@ import type { SceneProps } from './CrtScene';
 
 const CrtScene = lazy(() => import('./CrtScene'));
 
-function hasWebGL() {
-	try {
-		const canvas = document.createElement('canvas');
-		const context = canvas.getContext('webgl2');
-		context?.getExtension('WEBGL_lose_context')?.loseContext();
-		return Boolean(context);
-	} catch {
-		return false;
+function hasWebGL(): 0 | 1 | 2 {
+	for (const [kind, version] of [
+		['webgl2', 2],
+		['webgl', 1],
+	] as const) {
+		try {
+			const probe = document.createElement('canvas');
+			const context = kind === 'webgl2' ? probe.getContext('webgl2') : probe.getContext('webgl');
+			if (context) {
+				context.getExtension('WEBGL_lose_context')?.loseContext();
+				return version;
+			}
+		} catch {
+			// A blocked or unavailable WebGL2 context must not skip the WebGL1 probe.
+		}
 	}
+	return 0;
 }
 
 class SceneBoundary extends Component<{ fail: () => void; children: ReactNode }, { failed: boolean }> {
@@ -34,9 +42,9 @@ export default function CrtSceneIsland(props: SceneProps & { onDisable: () => vo
 	useEffect(() => {
 		const wide = matchMedia('(min-width: 1024px)');
 		const motion = matchMedia('(prefers-reduced-motion: reduce)');
-		let supported: boolean | undefined;
+		let supported: ReturnType<typeof hasWebGL> | undefined;
 		const reevaluate = () => {
-			const match = wide.matches && !motion.matches && (supported ??= hasWebGL());
+			const match = wide.matches && !motion.matches && (supported ??= hasWebGL()) === 2; // The current Three renderer requires WebGL2.
 			setEligible(match);
 			if (!match) setDidRender(false);
 			if (!match) onDisable();

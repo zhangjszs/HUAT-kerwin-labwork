@@ -6,7 +6,7 @@ export default function NotepadApp({ url, t, escape }: { url: string; t: Transla
 		<div className="aero-reader">
 			<div className="aero-reader-tools">
 				<a href={url} target="_blank" rel="noopener">
-					{t('独立打开个人简介与学习路线', 'Open profile and learning route')}
+					{t('打开原文 ↗', 'Open original ↗')}
 				</a>
 			</div>
 			<ArchiveFrame url={url} title={t('个人简介与学习路线', 'Profile and learning route')} escape={escape} />

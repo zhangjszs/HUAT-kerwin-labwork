@@ -77,6 +77,10 @@ const currentPath = Astro.url.pathname;
 	const init = () => applyTranslations(getStoredLang());
 	init();
 	document.addEventListener('astro:page-load', init);
+	document.addEventListener('labwork:embed-language', () => {
+		if (document.documentElement.dataset.embed === 'true')
+			applyTranslations(document.documentElement.lang === 'en' ? 'en' : 'zh');
+	});
 </script>
 
 <style>

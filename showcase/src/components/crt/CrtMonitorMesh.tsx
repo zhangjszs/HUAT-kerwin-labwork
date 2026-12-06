@@ -1,4 +1,6 @@
 import { RoundedBox } from '@react-three/drei';
+import type { Texture } from 'three';
+import { useCrtMaterials } from './materials';
 
 export const screen = { width: 5.12, height: 3.84, centerY: 0.36, z: 1.48 };
 export const powerPosition = [2.43, -1.86, 1.52] as const;
@@ -8,27 +10,70 @@ function Box({
 	dimensions,
 	color,
 	roughness = 0.75,
+	map,
 }: {
 	at: [number, number, number];
 	dimensions: [number, number, number];
 	color: string;
 	roughness?: number;
+	map?: Texture | null;
 }) {
 	return (
 		<mesh position={at}>
 			<boxGeometry args={dimensions} />
-			<meshStandardMaterial color={color} roughness={roughness} />
+			<meshStandardMaterial color={color} roughness={roughness} map={map} />
 		</mesh>
 	);
 }
 
+function PropsOnDesk({ dark }: { dark: boolean }) {
+	return (
+		<>
+			<group position={[0.05, -2.71, 2.04]} rotation={[0, -0.075, 0]}>
+				<Box at={[0, 0.03, 0]} dimensions={[3.7, 0.15, 1.03]} color={dark ? '#777160' : '#c4b394'} />
+				<group position={[-0.45, 0.116, -0.31]}>
+					{Array.from({ length: 4 }, (_, row) =>
+						Array.from({ length: 11 }, (_, col) => (
+							<Box
+								key={row * 11 + col}
+								at={[(col - 5) * 0.228 + (row % 2) * 0.045, 0, row * 0.174]}
+								dimensions={[row === 3 && col === 5 ? 0.39 : 0.19, 0.052, 0.139]}
+								color={col === 0 || col === 10 || row === 0 ? '#8d887c' : '#d3cbbb'}
+							/>
+						))
+					)}
+				</group>
+				<Box at={[1.34, 0.116, -0.02]} dimensions={[0.52, 0.055, 0.62]} color="#928e82" />
+				<Box at={[1.54, 0.118, -0.39]} dimensions={[0.07, 0.05, 0.055]} color="#6eae83" />
+			</group>
+			<group position={[2.96, -2.727, 2.04]} rotation={[0, -0.28, 0]}>
+				<Box at={[0.11, -0.01, 0.09]} dimensions={[0.79, 0.052, 0.83]} color="#343548" />
+				<group position={[-0.07, 0.04, 0]} rotation={[0, 0.24, 0]}>
+					<Box at={[0, 0, 0]} dimensions={[0.79, 0.055, 0.83]} color="#2c4654" />
+					<Box at={[0, 0.033, -0.23]} dimensions={[0.39, 0.014, 0.27]} color="#a8abb0" roughness={0.34} />
+					<Box at={[0.05, 0.036, 0.18]} dimensions={[0.61, 0.007, 0.23]} color="#c6ad7d" />
+				</group>
+			</group>
+			<Box at={[-2.57, -1.86, 1.489]} dimensions={[0.33, 0.118, 0.02]} color="#827350" />
+			<Box at={[-2.57, -1.86, 1.501]} dimensions={[0.24, 0.021, 0.007]} color="#dbcfaa" />
+		</>
+	);
+}
+
 export default function CrtMonitorMesh({ dark, powered }: { dark: boolean; powered: boolean }) {
+	const maps = useCrtMaterials();
 	const shell = dark ? '#a99b7e' : '#e0ceb0';
 	const trim = dark ? '#82765d' : '#b3a183';
 	return (
 		<>
 			<RoundedBox args={[5.89, 4.71, 1.3]} radius={0.16} smoothness={2} position={[0, 0.17, 0.7]}>
-				<meshStandardMaterial color={shell} roughness={0.72} />
+				<meshStandardMaterial
+					map={maps?.plastic}
+					bumpMap={maps?.plastic}
+					bumpScale={0.014}
+					color={shell}
+					roughness={0.72}
+				/>
 			</RoundedBox>
 			<mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0.17, -0.64]} scale={[1, 1, 0.79]}>
 				<cylinderGeometry args={[2.42, 4.48, 2.3, 4, 1, false, Math.PI / 4]} />
@@ -70,7 +115,8 @@ export default function CrtMonitorMesh({ dark, powered }: { dark: boolean; power
 				<cylinderGeometry args={[1.24, 1.32, 0.2, 32]} />
 				<meshStandardMaterial color={shell} roughness={0.68} />
 			</mesh>
-			<Box at={[0, -2.88, -0.2]} dimensions={[18, 0.24, 11]} color={dark ? '#312922' : '#a06e46'} />
+			<Box at={[0, -2.88, -0.2]} dimensions={[18, 0.24, 11]} map={maps?.wood} color={dark ? '#3e3128' : '#a57149'} />
+			<PropsOnDesk dark={dark} />
 			{Array.from({ length: 16 }, (_, i) => (
 				<Box
 					key={i}

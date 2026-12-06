@@ -16,7 +16,11 @@ export default function Win7Desktop({ manifest, ready }: { manifest: LabworkMani
 	const [focus, setFocus] = useState(false);
 	const [closeUp, setCloseUp] = useState(false);
 	const entering = useRef(false);
-	const [windows, setWindows] = useState<WindowState[]>([]);
+	const [windows, setWindows] = useState<WindowState[]>(() =>
+		matchMedia('(min-width: 641px)').matches
+			? [{ id: 'explorer', x: 29, y: 6, minimized: false, maximized: false }]
+			: []
+	);
 	const stage = useRef<HTMLDivElement>(null);
 	const surface = useRef<HTMLDivElement>(null);
 	const powerButton = useRef<HTMLButtonElement>(null);
@@ -236,7 +240,15 @@ export default function Win7Desktop({ manifest, ready }: { manifest: LabworkMani
 										update={(changes) => update(win.id, changes)}
 										close={() => close(win.id)}
 									>
-										{win.id === 'explorer' && <ExplorerApp manifest={manifest} lang={preferences.lang} t={t} />}
+										{win.id === 'explorer' && (
+											<ExplorerApp
+												manifest={manifest}
+												lang={preferences.lang}
+												t={t}
+												focus={requestFocus}
+												escape={escape}
+											/>
+										)}
 										{win.id === 'reader' && (
 											<ReaderApp
 												manifest={manifest}
