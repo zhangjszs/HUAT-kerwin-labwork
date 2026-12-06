@@ -1,6 +1,6 @@
 ---
 title: 'Data Structures Labs'
-description: '数据结构课程实验合集，使用 C++ 实现链表、栈、队列、二叉树、图、排序和查找等核心数据结构与算法。'
+description: '八项数据结构课程实验，覆盖线性表、栈与队列、串、二维数组、二叉树、图、查找与排序。'
 repoPath: 'data-structures'
 tags: ['C++', 'Data Structures', 'Algorithm', 'Coursework']
 keywords: ['Linked List', 'Binary Tree', 'Graph', 'Sorting', 'Stack', 'Queue', 'C++']
@@ -9,109 +9,146 @@ screenshotsDir: 'data-structures'
 codeSnippets: ['data-structures/BassicEdition.cpp']
 domain: 'cs-fundamentals'
 courseType: 'lab-series'
+term: '2023 年（实验一报告完成于 2023-10-05）'
+assignmentBrief:
+  summary: '从常见存储结构的基本操作，逐步过渡到图遍历、查找和排序。每个实验独立，题目和分级以对应学生版讲义为准。'
+  requirements:
+    - '在线性表实验中实现插入或删除并提供遍历；在栈和队列实验中实现部分基本操作，可应用于进制转换等问题。'
+    - '实现串操作、数组存储、树与图的基本操作，从给出的选题或参考实现中选做。'
+    - '实现一种或多种查找、排序方法；讲义鼓励比较算法，排序实验建议展示中间过程。'
+  constraints:
+    - '实验一讲义指定使用 C，可选顺序或链式存储；仓库归档还含扩展的 C++ 和 Python 实现。'
+    - '二叉树与图的存储形式按各自讲义选取；二分查找要求搜索区间已经有序。'
+  sourceNote: '仓库各实验 report 目录中的八份《学生版》原始讲义；日期来自实验一报告。'
+subLabs:
+  - id: 'linear-list'
+    title: '实验一：线性表'
+    summary: '顺序表的学生记录初始化、插入、删除与遍历。'
+    codePath: 'data-structures/linked-list/Coding/BssicEdition.cpp'
+  - id: 'stack-queue'
+    title: '实验二：栈与队列'
+    summary: '基础版用顺序栈逆序输出余数，完成十进制数转换。'
+    codePath: 'data-structures/stack-and-queue/Coding/BashEdition.cpp'
+  - id: 'strings'
+    title: '实验三：串基本操作'
+    summary: '顺序存储的串长、拼接、替换和子串。'
+    codePath: 'data-structures/string_operations/coding/BashEdition.cpp'
+  - id: 'array'
+    title: '实验四：二维数组'
+    summary: '目录含逐位数组阶乘和稀疏矩阵示例；基础版阶乘有进位边界，见实测。'
+    codePath: 'data-structures/two-dimensional-array/coding/BashEdition.cpp'
+  - id: 'binary-tree'
+    title: '实验五：二叉树'
+    summary: '基础版尝试用队列建树，用显式栈或队列实现非递归遍历；原文件有编译限制。'
+    codePath: 'data-structures/binary-tree/coding/BassicEdition.cpp'
+  - id: 'graphs'
+    title: '实验六：图基本操作'
+    summary: '用邻接链表记录边，用访问标记进行递归 DFS。'
+    codePath: 'data-structures/graph-theory/coding/BssicEdition.cpp'
+  - id: 'search'
+    title: '实验七：查找技术'
+    summary: '生成数据，先排序，再用闭区间迭代做二分查找。'
+    codePath: 'data-structures/Search Algorithms/coding/BassisEdition.cpp'
+  - id: 'sort'
+    title: '实验八：排序技术'
+    summary: '提高版通过菜单运行冒泡、快速和堆排序；基础版文件仅为占位。'
+    codePath: 'data-structures/Sorting Technology/coding/RsiseEdition.cpp'
 featured: false
-date: '2023-06'
+date: '2023-10'
 difficulty: '入门'
 status: 'Completed'
-architecture: '分层递进实验体系：每个数据结构包含 Basic（基础实现）、Challenge（进阶应用）和 Raise（扩展提升）三个难度级别，逐步深入理解数据结构的本质。'
+architecture: '八个目录各有独立源码和入口；不同实验没有共享的运行时或统一菜单。'
 challenges:
-  [
-    '链表的指针操作与内存管理',
-    '二叉树的递归遍历与非递归实现',
-    '图的邻接表表示与遍历算法',
-    '排序算法的时间复杂度分析与对比',
-  ]
-lessons: ['建立了数据结构的完整知识体系', '掌握了 C++ 模板和面向对象的抽象能力', '学会了通过实验验证算法的时间复杂度']
+  - '用不同存储结构实现基本操作，并注明空表、满栈及下标范围。'
+  - '用访问标记避免图遍历在环上重复递归。'
+  - '区分排序或搜索主过程与准备数据的成本。'
+lessons:
+  - '选择数据结构时应同时考虑目标操作与输入先决条件。'
+  - '只验证一个正常输入，会漏掉边界进位和平台依赖。'
 ---
 
-## 项目背景
+## 一、实验背景与考核要求
 
-数据结构课程要求通过编程实验深入理解各种数据结构的特性和应用场景。本项目包含 8 个实验，每个实验设计了多个难度级别。
+这是数据结构的八项平时实验，不是另一个「迷宫与栈」课程设计。学生版讲义前六项侧重基本操作，后两项是查找和排序综合实验。讲义给出可选题目和不同难度的参考实现，不要求把目录中所有程序做成一套。实验一明确要求至少有遍历函数，便于检查插入或删除是否生效；实验四列出逐位数组计算阶乘和稀疏数组压缩。排序讲义建议展示中间过程，但未要求使用一个统一的 GUI。没有从文件日期推断学校的学期名称。
 
-## 核心功能
+## 二、核心设计与实现思路
 
-- **链表**：单链表、顺序表的增删查改操作
-- **栈与队列**：基本操作、应用场景（括号匹配、表达式求值）
-- **字符串**：字符串操作、模式匹配
-- **二维数组**：矩阵操作、稀疏矩阵
-- **二叉树**：前/中/后序遍历、层序遍历
-- **图**：邻接表、DFS/BFS 遍历
-- **查找**：顺序查找、二分查找
-- **排序**：冒泡、选择、插入排序
+八项实验各自编译运行。下面展示实际的两条独立执行流：实验六的菜单维护邻接表并调用 DFS；实验七的主函数先生成数据再排序，由二分查找函数搜索结果。二者没有共同入口。
 
-## 算法复杂度
-
-| 算法     | 最好   | 平均     | 最差     | 空间 |
-| -------- | ------ | -------- | -------- | ---- |
-| 冒泡排序 | O(n)   | O(n^2)   | O(n^2)   | O(1) |
-| 选择排序 | O(n^2) | O(n^2)   | O(n^2)   | O(1) |
-| 插入排序 | O(n)   | O(n^2)   | O(n^2)   | O(1) |
-| 顺序查找 | O(1)   | O(n)     | O(n)     | O(1) |
-| 二分查找 | O(1)   | O(log n) | O(log n) | O(1) |
-
-## 项目结构
-
-<FileTree
-	tree={`
-data-structures/
-├── linked-list/               # 链表实验
-│   ├── Basic/
-│   ├── Challenge 1.1/
-│   ├── Challenge 2.1/
-│   └── Raise/
-├── stack-and-queue/           # 栈与队列
-├── string_operations/         # 字符串操作
-├── two-dimensional-array/     # 二维数组
-├── binary-tree/               # 二叉树
-├── graph-theory/              # 图论
-├── Search Algorithms/         # 查找算法
-├── Sorting Technology/        # 排序算法
-└── README.md
+<MermaidDiagram
+	chart={`
+graph TD
+    GI["实验六：图菜单"] -->|录入边| CREATE["Create_l_Graph"]
+    CREATE --> HEAD["head：邻接链表"]
+    GI -->|输入起点| DFS["DFS"]
+    HEAD --> DFS
+    DFS <-->|检查和设置| VISIT["Visited 数组"]
+    DFS --> OUT["打印起点可达分量的访问顺序"]
+    SI["实验七：查找菜单"] --> DATA["produce_data"]
+    DATA --> SORT["print_data：冒泡排序并打印"]
+    SORT --> SEARCH["Binary_Search：闭区间折半"]
+    SEARCH --> RESULT["输出命中元素或返回未找到"]
 `}
-	caption="Experiment Directory Structure"
+	caption="图实验与查找实验的实际数据流。"
 />
 
-## 核心代码
+排序实验另有 Python 可视化：`sorting.py` 的 `Array` 在交换或赋值后记录序列变化，供可视化使用。提高版 C++ 代码与 Python 演示分别运行，不应将演示的帧记录成本算成 C++ 原地算法本身的额外空间。
 
-### 二叉树遍历实现
+## 三、关键实现与源码拆解
 
-<CodePreview
-	src="/code-snippets/data-structures/BassicEdition.cpp"
-	lang="cpp"
-	caption="BassicEdition.cpp - Binary Tree Traversal Implementation"
-/>
+**图遍历：** `graph-theory/coding/BssicEdition.cpp` 先记录当前顶点，再从邻接表逐个查找尚未访问的顶点。即使遇到指回起点的边，也不会重复递归；单次从一个起点出发只覆盖其可达部分。
 
-## 技术要点
-
-### 链表 vs 数组
-
-| 特性      | 数组 | 链表 |
-| --------- | ---- | ---- |
-| 访问      | O(1) | O(n) |
-| 插入/删除 | O(n) | O(1) |
-| 内存      | 连续 | 分散 |
-| 缓存友好  | 好   | 差   |
-
-### 二叉树遍历
-
-```
-        A
-       / \
-      B   C
-     / \   \
-    D   E   F
-
-前序: A B D E C F
-中序: D B E A C F
-后序: D E B F C A
-层序: A B C D E F
+```cpp
+    Visited[vertex] = 1; // 标记某个结点已遍历过
+    printf("[%d]==>", vertex);
+    SearchP = head[vertex].next;
+    while (SearchP != NULL)
+    {
+        if (Visited[SearchP->vertex] == 0) // 判断结点未被遍历过
+            DFS(SearchP->vertex);          // 递归调用深度优先遍历函数
+        SearchP = SearchP->next;           // 下一个邻接点
+    }
 ```
 
-### 图的遍历
+**闭区间二分：** `Search Algorithms/coding/BassisEdition.cpp` 的 `Binary_Search` 令右界为 `num - 1`。循环条件允许左右界相等，所以只剩一个候选时仍会比较一次。查找本身是对数级比较次数，但主程序的预处理是冒泡排序，不能把整个流程也称为对数时间。
 
-- **DFS**（深度优先）：使用栈，适合路径搜索、连通性判断
-- **BFS**（广度优先）：使用队列，适合最短路径、层序遍历
+```cpp
+    Left = 0;
+    Right = num - 1;
 
-## 效果展示
+    while (Left <= Right)
+    {
+        Middle = (Left + Right) / 2;
+        if (Key < data[Middle]) // 欲查找值较小
+        {
+            Right = Middle - 1; // 查找前半段
+        }
+        else if (Key > data[Middle]) // 欲查找值较大
+        {
+            Left = Middle + 1; // 查找后半段
+        }
+```
+
+## 四、调试踩坑与验证结果
+
+| 用例                                               | 复核结果                                                                                                                                                                                             |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 图有环且不连通：有向边 `1→2→3→1`、`4→5`，从 1 遍历 | 将源码单独用 `g++ -std=c++11` 编译并按菜单录入；输出 `[1]==>[2]==>[3]==>END`。环没有造成重访，不可达的 4、5 未输出。Linux 无 `pause`／`cls` 命令，提示不影响该遍历结果。                             |
+| 基础版数组阶乘，分别输入 10 和 19                  | GCC 实跑：`10! = 3628800` 正确，但 `19!` 输出 `1216451003108832000`，对照 Python 标准库为 `121645100408832000`。源码的逐位进位条件没有处理值刚好等于 10 的情况，不能用小输入通过来证明大数计算可靠。 |
+| 基础版二叉树直接用 Linux GCC 编译                  | 首个错误是缺少 Windows 专用头 `conio.h`。这次没有改源码或用替代头掩盖问题，未验证二叉树菜单或遍历结果。                                                                                              |
+
+精确复现请从仓库根目录分别编译对应单文件，不要把含多个 `main` 的实验目录一并链接。这三项是本次复核，不代表八个实验均已通过。
 
 <ScreenshotGallery dir="data-structures" />
+
+## 五、核心源码索引
+
+| 文件                                                                                                                                                                                                                                                                                                          | 用途                                                                                                                                                                                                                                                                 |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [数据结构实验 README](https://github.com/zhangjszs/HUAT-kerwin-labwork/tree/main/data-structures#readme)                                                                                                                                                                                                      | 八项实验总览；源码链接以仓库实际目录大小写和空格为准。                                                                                                                                                                                                               |
+| [八份学生版讲义所在目录](https://github.com/zhangjszs/HUAT-kerwin-labwork/tree/main/data-structures)                                                                                                                                                                                                          | 在各实验的 `report/` 中查对应讲义；示例见[实验一](https://github.com/zhangjszs/HUAT-kerwin-labwork/tree/main/data-structures/linked-list/report)和[实验八](https://github.com/zhangjszs/HUAT-kerwin-labwork/tree/main/data-structures/Sorting%20Technology/report)。 |
+| [图基础版 DFS](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/main/data-structures/graph-theory/coding/BssicEdition.cpp)                                                                                                                                                                               | 邻接链表、访问标记与按起点遍历。                                                                                                                                                                                                                                     |
+| [查找基础版](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/main/data-structures/Search%20Algorithms/coding/BassisEdition.cpp)                                                                                                                                                                         | 冒泡预处理和闭区间折半；文件名确为 `BassisEdition.cpp`。                                                                                                                                                                                                             |
+| [二叉树基础版](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/main/data-structures/binary-tree/coding/BassicEdition.cpp)                                                                                                                                                                               | 读建树、显式栈和队列遍历；仓库原文件包含平台相关头文件。                                                                                                                                                                                                             |
+| [阶乘基础版](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/main/data-structures/two-dimensional-array/coding/BashEdition.cpp)                                                                                                                                                                         | 对照十进制逐位存储和进位复核用例。                                                                                                                                                                                                                                   |
+| [排序提高版](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/main/data-structures/Sorting%20Technology/coding/RsiseEdition.cpp) · [Python 排序实现](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/main/data-structures/Sorting%20Technology/coding/Sort%20Algorithm%20Demonstration/sorting.py) | 前者是 C++ 菜单程序，后者记录排序变化以便可视化。                                                                                                                                                                                                                    |

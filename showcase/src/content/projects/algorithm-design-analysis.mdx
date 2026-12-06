@@ -1,113 +1,137 @@
 ---
 title: 'Algorithm Design & Analysis'
-description: '算法设计与分析课程实验，实现动态规划、图算法、贪心算法等经典算法，使用 C++ 完成多个编程实验和作业。'
+description: '五个可独立编译的 C++ 算法实验：循环赛、活动选择、矩阵链乘、三色着色与有向图最短路径。'
 repoPath: 'algorithm-design-analysis'
 tags: ['C++', 'Algorithm', 'Coursework']
-keywords: ['Dynamic Programming', 'Graph Algorithm', 'Greedy', 'Divide and Conquer', 'Backtracking', 'C++']
+keywords: ['Divide and Conquer', 'Activity Selection', 'Matrix Chain Multiplication', 'Graph Coloring', 'Dijkstra']
 techStack: ['C++', 'GCC', 'C++11']
 screenshotsDir: 'algorithm-design-analysis'
 codeSnippets: ['algorithm-design-analysis/labworkdp2.cpp']
 domain: 'cs-fundamentals'
 courseType: 'lab-series'
+term: '2024 年 4–6 月（源码与报告标注，正式学期未载）'
+date: '2024-06'
 featured: false
-date: '2023-09'
 difficulty: '进阶'
 status: 'Completed'
-architecture: '五大算法范式实验：分治法、动态规划、贪心算法、回溯法和图算法，每个实验包含理论分析和编程实现两个部分。'
+assignmentBrief:
+  summary: '按《算法设计与分析》实验指导书，用五个题目练习分治、贪心、动态规划、回溯和分支限界的设计思想，并记录程序调试及结果。'
+  requirements:
+    - '实验一：为 2 的幂个选手生成循环赛日程，每对选手恰赛一次、每人每天一场，共 n−1 天。'
+    - '实验二：在单资源上选择最多个互不冲突的活动，以半开区间表示开始和结束时间。'
+    - '实验三：计算指定矩阵链的最少标量乘次数与对应的括号化，并分析复杂度。'
+    - '实验四：枚举连通无向图的合法三色着色；若无方案，应给出否定结果。'
+    - '实验五：指导书要求用分支限界思想求 0 至 6 的最短路径及长度；归档实现实际用优先队列 Dijkstra。'
+  constraints:
+    - '每个源码有独立的 main；实验二从当前目录的 input.txt 读入，实验三至五使用源码内置数据。'
+    - '报告日期和源码注释只用于标记归档材料时间，不能据此推断正式开课学期。'
+  sourceNote: '核对仓库原件 algorithm-design-analysis/《算法设计与分析》实验指导书.doc、实验报告及源码；指导书 LFS SHA-256 已校验。'
+subLabs:
+  - id: 'round-robin'
+    title: '循环赛日程'
+    summary: '递归填充对阵表的四个象限；输出时略过自身对阵列。'
+    codePath: 'algorithm-design-analysis/experiment1/1.cpp'
+  - id: 'activity-selection'
+    title: '单资源活动选择'
+    summary: '按结束时间排序，依次接入与上一个入选活动不冲突的活动。'
+    codePath: 'algorithm-design-analysis/experiment2/labworkdp2.cpp'
+  - id: 'matrix-chain'
+    title: '矩阵链乘'
+    summary: '按区间长度填最少乘法次数和断点，再递归恢复括号化。'
+    codePath: 'algorithm-design-analysis/experiment3/labwork3.cpp'
+  - id: 'graph-coloring'
+    title: '图着色回溯'
+    summary: '逐顶点试颜色，跳过邻点冲突，回退时清除当前着色。'
+    codePath: 'algorithm-design-analysis/experiment4/labwork4.cpp'
+  - id: 'shortest-path'
+    title: '有向图最短路径'
+    summary: '用最小堆取当前最短候选，松弛权重并记录前驱，演示固定样图 0 到 6。'
+    codePath: 'algorithm-design-analysis/experiment5/labwork5.cpp'
+architecture: '五个独立 C++ 命令行程序；矩阵链乘用 m 保存代价、s 保存分割点，活动选择直接贪心。'
 challenges:
-  [
-    '动态规划状态转移方程的推导与优化',
-    '图算法中 Dijkstra 和 Floyd 的实现与复杂度分析',
-    '贪心算法的正确性证明与反例构造',
-  ]
-lessons: ['掌握了五大算法设计范式的核心思想', '学会了分析算法的时间和空间复杂度', '理解了算法选择与问题特征的匹配关系']
+  - '区分“最多活动数”和“最长占用时间”两个不同目标。'
+  - '区分动态规划记录的最优代价与用于恢复方案的断点。'
+lessons:
+  - '题目、文件名与实现不能互相替代；实验二是贪心，实验五归档实现是 Dijkstra。'
+  - '固定样例得到正确代价，不代表路径显示或通用输入处理也正确。'
 ---
 
-## 项目背景
+## 一、实验背景与考核要求
 
-算法设计与分析课程要求通过编程实践掌握经典算法设计范式。本项目包含 5 个实验和 4 个作业，覆盖了分治、动态规划、贪心、回溯和图算法。
+[《算法设计与分析》实验指导书原件](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/37c50e28863655413ad5af8494a725a9eaf09528/algorithm-design-analysis/%E3%80%8A%E7%AE%97%E6%B3%95%E8%AE%BE%E8%AE%A1%E4%B8%8E%E5%88%86%E6%9E%90%E3%80%8B%E5%AE%9E%E9%AA%8C%E6%8C%87%E5%AF%BC%E4%B9%A6.doc)给出五个独立题目。实验一核对任意两名选手是否仅相遇一次；实验二最大化相容活动的**数量**；实验三最小化标量乘次数，且要恢复方案；实验四枚举全部合法着色；实验五给定起终点，要求路径及长度。指导书要求用分支限界思想分析实验五，归档实现实际使用最小堆 Dijkstra，不将二者写作同一种实现。
 
-## 核心功能
+月份来自源码中的 2024 年 4 月注释，以及实验二至五报告中的 5–6 月完成日期。报告中的个人字段未在本页转录。课程 README 的实验二至五目录描述与源码不一致；以下路径及结果以指导书、报告及实际代码交叉核对。
 
-- **实验 1**：基础算法 — 排序、搜索、递归
-- **实验 2**：动态规划 — 背包问题、最长公共子序列、最优BST
-- **实验 3**：图算法 — Dijkstra、Floyd、Prim、Kruskal
-- **实验 4**：贪心算法 — 活动选择、哈夫曼编码、任务调度
-- **实验 5**：高级算法 — 回溯法、分支限界
+## 二、核心设计与实现思路
 
-## 算法范式对比
+每份源文件独立运行，没有将五种算法串接成一个框架。最能看出区别的是实验二和三：活动选择只维护上一次选中的活动；矩阵链乘则要保存所有会被更大区间复用的子问题。
 
-| 范式     | 核心思想                | 典型问题 | 时间复杂度          |
-| -------- | ----------------------- | -------- | ------------------- |
-| 分治     | 分解 → 求解 → 合并      | 归并排序 | O(n log n)          |
-| 动态规划 | 最优子结构 + 重叠子问题 | 背包问题 | O(n^2) ~ O(n)       |
-| 贪心     | 局部最优 → 全局最优     | 活动选择 | O(n log n)          |
-| 回溯     | 试错 + 剪枝             | N 皇后   | O(n!)               |
-| 图算法   | 遍历 + 松弛             | 最短路径 | O(V^2) ~ O(E log V) |
-
-## 项目结构
-
-<FileTree
-	tree={`
-algorithm-design-analysis/
-├── experiment1/           # 基础算法
-│   └── 1.cpp
-├── experiment2/           # 动态规划
-│   └── labworkdp2.cpp
-├── experiment3/           # 图算法
-│   └── labwork3.cpp
-├── experiment4/           # 贪心算法
-│   └── labwork4.cpp
-├── experiment5/           # 高级算法
-│   └── labwork5.cpp
-├── homework1/             # 作业 1
-├── homework3/             # 作业 3
-├── homework4/             # 作业 4
-├── homework5/             # 作业 5
-└── README.md
+<MermaidDiagram
+	chart={`
+flowchart TD
+    A["main 内置维数 p 和矩阵个数 n"] --> B["MatrixChain 将 m 对角线置零"]
+    B --> C["按区间长度从短到长枚举 i、j"]
+    C --> D["枚举断点 k，比较左代价、右代价及合并代价"]
+    D --> E["m 记录最少乘次数；s 记录分割点"]
+    E --> F["输出 m[1][n]"]
+    E --> G["Traceback 沿 s 恢复最优括号化"]
 `}
-	caption="Experiment Directory Structure"
+	caption="实验三：同一轮动态规划同时保存最优代价与解的结构。"
 />
 
-## 核心代码
+实验三枚举区间长度、起始位置和分割位置，时间复杂度为 `O(n³)`，两个状态表空间为 `O(n²)`。实验四则逐顶点试色，遇到邻点同色就跳过，递归返回后恢复颜色，搜索量随图和可用色数变化。
 
-### 动态规划实现
+## 三、关键实现与源码拆解
 
-<CodePreview
-	src="/code-snippets/algorithm-design-analysis/labworkdp2.cpp"
-	lang="cpp"
-	caption="labworkdp2.cpp - Dynamic Programming Implementation"
-/>
+### 活动选择：端点相等仍可衔接
 
-## 技术要点
-
-### 动态规划解题框架
-
-```
-1. 定义状态：dp[i][j] 表示什么？
-2. 状态转移：dp[i][j] 如何从子问题推导？
-3. 初始条件：边界值是什么？
-4. 计算顺序：如何保证子问题先被求解？
-5. 最终答案：dp[n][m] 还是 max(dp[i][j])？
-```
-
-### Dijkstra 算法
+[实验二读入后先按结束时间排序](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/37c50e28863655413ad5af8494a725a9eaf09528/algorithm-design-analysis/experiment2/labworkdp2.cpp#L20-L54)。`j` 记录最后一次入选的位置。由于题设使用半开区间，下一场可以在上一场结束的同一时刻开始。程序之后打印的 `profit` 只是所选活动长度，并非优化目标。
 
 ```cpp
-// 伪代码
-dist[source] = 0;
-for each vertex v:
-    u = extract_min(Q)        // 贪心选择
-    for each neighbor v of u:
-        if dist[u] + weight(u,v) < dist[v]:
-            dist[v] = dist[u] + weight(u,v)  // 松弛
+        if (act[i].s >= act[j].f)
+        {
+            A[i] = true;
+            j = i;
+        }
+        else
+        {
+            A[i] = false;
+        }
 ```
 
-### 贪心 vs 动态规划
+### 矩阵链乘：更新代价时同步记下断点
 
-- **贪心**：每步选择局部最优，不回退，适用于贪心选择性质成立的问题
-- **动态规划**：考虑所有子问题的最优组合，适用于最优子结构的问题
+[`MatrixChain()`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/37c50e28863655413ad5af8494a725a9eaf09528/algorithm-design-analysis/experiment3/labwork3.cpp#L26-L43) 比较的是左右子区间代价与合并代价之和。保存断点后，`Traceback()` 不必重新枚举，只需递归读取 `s`。
 
-## 效果展示
+```cpp
+                int t = m[i][k] + m[k + 1][j] + p[i - 1] * p[k] * p[j];
+                if (t < m[i][j]) { // 如果变换后的位置更优，则替换原来的分隔方法
+                    m[i][j] = t; // 记录最少计算次数
+                    s[i][j] = k; // 记录断开位置
+                }
+```
 
-<ScreenshotGallery dir="algorithm-design-analysis" />
+## 四、调试踩坑与验证结果
+
+用 Debian GCC 14.2 的 `-std=c++11` 分别编译五个源码，在临时目录运行。实验一输入 `k=2` 得到 4 人、3 天的对阵表；实验二使用仓库 11 项活动样例，选 `1、4、8、11`，占用合计 10 天；实验三用指导书给定的六个维数，得到 **7875** 次标量乘法和 `((A1(A2(A3A4)))(A5A6))`；实验四固定图枚举出 **12** 个三色方案；实验五输出距离 **11**。
+
+| 边界或差异                            | 实测结果                                  | 结论                                                                                                  |
+| ------------------------------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| 循环赛输入 `k=0`                      | 提示「k必须大于0」，退出码 1。            | 只验证了这一拒绝路径，未做大规模或移位上界测试。                                                      |
+| 三个活动为 `[0,2)`、`[2,4)`、`[0,10)` | 选择前两个，总占用 4；第三个单独占用 10。 | 端点相等可接续，程序优先选择更多活动，并不最大化占用时长。                                            |
+| 固定有向图 `0 → 6`                    | 原样输出 `6 <- 5 <- 2 <- 1 <- 0 <- 0`。   | 真实路径 `0 → 1 → 2 → 5 → 6` 权值和为 11；末尾多出的 0 是打印循环后又补打了一次，不是额外经过的节点。 |
+
+静态检查还发现实验五的图有 6 行、状态数组却有 7 项。固定用例在取出目标 6 后提前返回，因此本轮结果只说明该固定用例；没有任意起终点的验收。
+
+## 五、核心源码索引
+
+下列路径相对 `algorithm-design-analysis/`，固定到本次核对的仓库快照。
+
+| 相对路径                                                                                                                                                                                                                                                                                                                                                                | 角色                                                 |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| [`《算法设计与分析》实验指导书.doc`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/37c50e28863655413ad5af8494a725a9eaf09528/algorithm-design-analysis/%E3%80%8A%E7%AE%97%E6%B3%95%E8%AE%BE%E8%AE%A1%E4%B8%8E%E5%88%86%E6%9E%90%E3%80%8B%E5%AE%9E%E9%AA%8C%E6%8C%87%E5%AF%BC%E4%B9%A6.doc)                                                                       | 对照五个原始题目、考核要求及样例边界。               |
+| [`experiment1/1.cpp`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/37c50e28863655413ad5af8494a725a9eaf09528/algorithm-design-analysis/experiment1/1.cpp#L54-L99)                                                                                                                                                                                               | 看四象限递归、输入规模与打印逻辑。                   |
+| [`experiment2/labworkdp2.cpp`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/37c50e28863655413ad5af8494a725a9eaf09528/algorithm-design-analysis/experiment2/labworkdp2.cpp#L20-L99) / [`experiment2/input.txt`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/37c50e28863655413ad5af8494a725a9eaf09528/algorithm-design-analysis/experiment2/input.txt) | 查看按结束时间排序的贪心实现及 11 个活动的原样输入。 |
+| [`experiment3/labwork3.cpp`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/37c50e28863655413ad5af8494a725a9eaf09528/algorithm-design-analysis/experiment3/labwork3.cpp#L16-L71)                                                                                                                                                                                 | 对照维数、代价表和最优括号化的恢复。                 |
+| [`experiment4/labwork4.cpp`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/37c50e28863655413ad5af8494a725a9eaf09528/algorithm-design-analysis/experiment4/labwork4.cpp#L49-L104)                                                                                                                                                                                | 查看邻点合法性判断、递归试色与回退重置。             |
+| [`experiment5/labwork5.cpp`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/37c50e28863655413ad5af8494a725a9eaf09528/algorithm-design-analysis/experiment5/labwork5.cpp#L21-L96)                                                                                                                                                                                 | 查看最小堆、松弛条件、提前返回及路径打印边界。       |
