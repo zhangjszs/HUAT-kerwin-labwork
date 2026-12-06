@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
+
+const dist = new URL('../dist/', import.meta.url);
+const home = readFileSync(new URL('index.html', dist), 'utf8');
+assert.match(home, /id="classic-home"/);
+const escaped = home.match(/data-manifest="([^"]+)"/)?.[1];
+assert.ok(escaped, 'Homepage must have a build-time content manifest');
+const manifest = JSON.parse(
+	escaped.replace(
+		/&(?:quot|amp|lt|gt|#39);/g,
+		(entity) =>
+			({
+				'&quot;': '"',
+				'&amp;': '&',
+				'&lt;': '<',
+				'&gt;': '>',
+				'&#39;': "'",
+			})[entity]
+	)
+);
+assert.ok(manifest.projects.length > 0 && manifest.articles.length > 0);
+for (const url of [manifest.about, ...manifest.projects.map((p) => p.url), ...manifest.articles.map((a) => a.url)]) {
+	assert.match(url, /^\/(?:[\w-]+\/)+$/);
+	assert.ok(existsSync(new URL(`${url.slice(1)}index.html`, dist)), `Static route missing: ${url}`);
+}
+const assetRoot = new URL('_astro/', dist);
+const scene = readdirSync(assetRoot).filter((name) => /^CrtScene\..*\.js$/.test(name));
+assert.equal(scene.length, 1, 'CRT runtime must have its own generated chunk');
+assert.ok(!home.includes(scene[0]), 'Homepage HTML must not preload the CRT runtime');
+const bytes = gzipSync(readFileSync(new URL(scene[0], assetRoot))).byteLength;
+assert.ok(bytes < 350_000, `CRT runtime exceeded its 350 kB gzip budget: ${bytes} bytes`);
+console.log(
+	`核对 ${manifest.projects.length} 个课程项目和 ${manifest.articles.length} 篇专题；3D 独立包 ${bytes} B gzip。`
+);

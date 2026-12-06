@@ -23,3 +23,11 @@ npm run dev
 ```sh
 npx wrangler pages deploy dist --project-name huat-kerwin-labwork
 ```
+
+## 首页：CRT 机房与经典阅读
+
+- 默认首页先保留静态内容，React 桌面挂载成功后再切换；禁用 JavaScript 时仍可阅读原首页。`/?mode=classic` 始终保留原版。
+- 只有视口至少 1024px、未开启减少动态效果且 WebGL 2 可用时，才动态请求 3D 包；其他情况使用相同的 2D 桌面。3D 初始化失败或上下文丢失也退回 2D。
+- 课程与专题仍使用现有 Content Collections；阅读器仅打开本域静态专题和关于页，不接入第三方文件、网页或执行器。聚焦时保留同一个桌面和窗口状态，解除 3D 屏幕的 CSS 投影。Esc 或「退回机房」退出。
+- 桌面复用原站 `theme=dark/light` 和 `preferred-lang=zh/en`。英文模式翻译界面与清单摘要，原始课程正文保持原文。
+- `npm run ci` 额外核对构建后的静态路由与独立 3D 包，并要求 3D 主包不被首页 HTML 预加载。

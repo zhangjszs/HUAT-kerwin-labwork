@@ -125,6 +125,8 @@ export default function Win7Desktop({ manifest, ready }: { manifest: LabworkMani
 	}
 	function update(id: App, changes: Partial<WindowState>) {
 		setWindows((items) => items.map((item) => (item.id === id ? { ...item, ...changes } : item)));
+		if (changes.minimized)
+			requestAnimationFrame(() => surface.current?.querySelector<HTMLButtonElement>(`[data-task="${id}"]`)?.focus());
 	}
 	const active = windows.findLast((win) => !win.minimized)?.id;
 	function activate(id: App) {

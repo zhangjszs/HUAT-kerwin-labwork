@@ -1,4 +1,5 @@
 import type { PointerEvent, ReactNode } from 'react';
+import { screenPoint } from '../crt/projection';
 import { icons, labels, type App, type Translate } from './model';
 
 export type WindowState = { id: App; x: number; y: number; minimized: boolean; maximized: boolean };
@@ -15,7 +16,13 @@ type Props = {
 
 export default function WindowManager({ window: win, order, t, update, activate, close, children }: Props) {
 	function startDrag(event: PointerEvent<HTMLDivElement>) {
-		if (event.button !== 0 || win.maximized || (event.target as HTMLElement).closest('button')) return;
+		if (
+			event.button !== 0 ||
+			win.maximized ||
+			matchMedia('(max-width: 640px)').matches ||
+			(event.target as HTMLElement).closest('button')
+		)
+			return;
 		const handle = event.currentTarget;
 		const frame = handle.closest<HTMLElement>('.aero-window');
 		const area = frame?.parentElement;
@@ -24,13 +31,27 @@ export default function WindowManager({ window: win, order, t, update, activate,
 		const width = area.clientWidth;
 		const height = area.clientHeight;
 		if (!rect.width || !rect.height || !width || !height) return;
-		const start = { x: event.clientX, y: event.clientY, left: frame.offsetLeft, top: frame.offsetTop };
+		const surface = area.closest<HTMLElement>('.aero-surface');
+		const stage = surface?.closest<HTMLElement>('.crt-stage');
+		function point(x: number, y: number) {
+			const transform = surface && getComputedStyle(surface).transform;
+			if (stage && transform?.startsWith('matrix3d')) {
+				const bounds = stage.getBoundingClientRect();
+				return screenPoint(new DOMMatrixReadOnly(transform), x - bounds.left, y - bounds.top);
+			}
+			return { x: ((x - rect.left) * width) / rect.width, y: ((y - rect.top) * height) / rect.height };
+		}
+		const origin = point(event.clientX, event.clientY);
+		if (!origin) return;
+		const start = { ...origin, left: frame.offsetLeft, top: frame.offsetTop };
 		const id = event.pointerId;
 		handle.setPointerCapture(id);
 		function move(e: globalThis.PointerEvent) {
 			if (e.pointerId !== id) return;
-			const x = start.left + ((e.clientX - start.x) * width) / rect.width;
-			const y = start.top + ((e.clientY - start.y) * height) / rect.height;
+			const current = point(e.clientX, e.clientY);
+			if (!current) return;
+			const x = start.left + current.x - start.x;
+			const y = start.top + current.y - start.y;
 			update({
 				x: (Math.max(0, Math.min(x, width - frame!.offsetWidth)) / width) * 100,
 				y: (Math.max(0, Math.min(y, height - frame!.offsetHeight)) / height) * 100,

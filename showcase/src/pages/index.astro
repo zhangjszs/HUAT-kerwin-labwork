@@ -25,6 +25,7 @@ const manifest = await buildLabworkManifest();
 				<p class="hero-subtitle" data-i18n="archive.subtitle">{zh['archive.subtitle']}</p>
 				<p class="hero-description" data-i18n="archive.intro">{zh['archive.intro']}</p>
 				<div class="hero-actions">
+					<a id="retro-home-link" class="secondary-link" href="/" hidden>复古桌面 / Retro desktop</a>
 					<a href="#courses" class="primary-link" data-i18n="archive.browseCourses">{zh['archive.browseCourses']}</a>
 					<a href="/projects/" class="secondary-link" data-i18n="section.cta.viewAll">{zh['section.cta.viewAll']}</a>
 				</div>
@@ -384,7 +385,9 @@ const manifest = await buildLabworkManifest();
 <script>
 	const host = document.querySelector<HTMLElement>('#retro-home');
 	const classic = document.querySelector<HTMLElement>('#classic-home');
-	if (host && classic && new URLSearchParams(location.search).get('mode') !== 'classic') {
+	const classicMode = new URLSearchParams(location.search).get('mode') === 'classic';
+	if (classicMode) document.querySelector('#retro-home-link')?.removeAttribute('hidden');
+	if (host && classic && !classicMode) {
 		void import('../components/win7/mount')
 			.then(({ mount }) => mount(host, classic))
 			.catch(() => {

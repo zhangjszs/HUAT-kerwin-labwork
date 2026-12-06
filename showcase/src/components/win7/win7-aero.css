@@ -571,3 +571,7 @@ html:not(.theme-dark) .retro-home {
 		animation: none !important;
 	}
 }
+
+.retro-home[data-view='focus'] .crt-stage {
+	isolation: auto;
+}

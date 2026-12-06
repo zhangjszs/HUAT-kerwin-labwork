@@ -89,6 +89,8 @@ export default function Taskbar({
 						key={win.id}
 						type="button"
 						onClick={() => task(win.id)}
+						data-task={win.id}
+						aria-label={t(...labels[win.id])}
 						aria-pressed={active === win.id}
 						title={t(...labels[win.id])}
 					>
