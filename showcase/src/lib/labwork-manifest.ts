@@ -21,6 +21,9 @@ const summaries: Record<string, string> = {
 	'computer-organization':
 		'Four TEC-4 labs covering the ALU, dual-port SRAM, register-file datapath, and microprogram control.',
 	'data-analysis-course-design': 'Course design in data processing, analysis and presentation.',
+	'data-analysis-visualization': 'Notebook labs in housing-data analysis, customer segmentation, and visualization.',
+	'data-collection-preprocessing':
+		'Notebook exercises in data collection, parsing, preprocessing, and data-pipeline configuration.',
 	'data-structures-course-design': 'Data structures course design with a visual maze and pathfinding.',
 	'data-structures': 'Implementations and experiments for fundamental data structures.',
 	database: 'Database coursework with SQL and data modeling.',
@@ -39,6 +42,8 @@ const summaries: Record<string, string> = {
 	'ml-practice': 'Machine learning experiments and practice.',
 	'operating-system': 'Process management, memory allocation, synchronization, files and deadlock avoidance.',
 	'school-java-homework': 'Java programming assignments.',
+	'software-engineering':
+		'A C++ phone-format exercise and course design archives for campus resale and ticket booking.',
 	'maze-algorithms': 'Maze generation and an illustrated comparison of DFS, BFS and A* search.',
 	'red-congestion-control': 'A deep dive into Random Early Detection for congestion control.',
 	'ssm-architecture': 'A walk through the Spring, Spring MVC and MyBatis architecture.',

@@ -1,0 +1,143 @@
+---
+title: 'Data Analysis & Visualization Labs'
+description: '房源单价建模、RFM 客户聚类和半小时电力负荷实验，另含 NumPy、Pandas 与绘图练习。'
+repoPath: 'data-analysis-visualization'
+tags: ['Python', 'Pandas', 'Visualization', 'Machine Learning', 'Coursework']
+keywords: ['RFM', 'K-Means', 'Housing', 'Load Forecasting', 'Decision Tree', 'NumPy', 'Touge']
+techStack: ['Python', 'Jupyter Notebook', 'NumPy', 'Pandas', 'Matplotlib', 'Seaborn', 'SciPy', 'Scikit-learn']
+screenshotsDir: 'data-analysis-visualization'
+domain: 'data-ai'
+courseType: 'lab-series'
+term: '开课学期未核实'
+featured: false
+difficulty: '进阶'
+status: 'Archived'
+assignmentBrief:
+  summary: '归档报告列出三项实验：房源估价、RFM 客户价值分析和电力负荷预估；另有头歌基础作业。'
+  requirements:
+    - '房源：预处理 Excel 数据，画出房源分布，说明估价所用特征和模型。'
+    - '客户：提取 R、F、M，对特征标准化，用 K-Means 聚类并解释结果。'
+    - '电力：核对 30 分钟时间轴和缺失处理，画气象、电价和负荷时序图，选出与目标相关性绝对值最高的三列做决策树实验。'
+    - '基础作业：用 NumPy 练习数组操作，用 Pandas 处理表格，再将汇总结果转成图表。'
+  constraints:
+    - '报告的要求不等于代码已全部达到。不能将 K 值示例、归档 CSV 或留空输出的 Notebook 当成独立重跑证据。'
+    - '样本来源、时间覆盖及外部作业平台配给文件需另行核对；不公开客户标识或房源明细。'
+  sourceNote: '依据目录 README、Python 实验报告中的目的和任务、三组实验 Notebook、头歌作业及归档输入整理。未见另存的教师原任务书；本轮核验了抽查的七份 LFS 文件整件哈希和字节数。'
+subLabs:
+  - id: 'housing'
+    title: '实验一 · 房源清洗和单价建模'
+    summary: '从文本拆分价格、面积、楼层和朝向；分别建线性回归及随机森林版本。'
+    codePath: 'data-analysis-visualization/experiment/experiment1/experiment1.ipynb'
+  - id: 'rfm'
+    title: '实验二 · RFM 与客户聚类'
+    summary: '按客户聚合正金额订单行，标准化后比较 K 值；主本当前配置九簇。'
+    codePath: 'data-analysis-visualization/experiment/experiment2/experiment2.ipynb'
+  - id: 'power-load'
+    title: '实验三 · 电力负荷'
+    summary: '合成半小时时间戳，插补空值，按相关系数筛选特征并训练回归树。'
+    codePath: 'data-analysis-visualization/experiment/experiment3/experiment3.ipynb'
+  - id: 'numpy'
+    title: '头歌作业一 · NumPy'
+    summary: '数组、布尔索引、切片、形状操作与线性代数。'
+    codePath: 'data-analysis-visualization/Touge/practice/作业一 NumPy.ipynb'
+  - id: 'pandas'
+    title: '头歌作业二 · Pandas'
+    summary: 'Series、DataFrame、CSV 读取、排序、删除、运算与去重。'
+    codePath: 'data-analysis-visualization/Touge/practice/作业二 Pandas.ipynb'
+  - id: 'plots'
+    title: '头歌作业三 · 分组汇总和绘图'
+    summary: '用省份、银行种类、日期和商品类别组织统计与图形；部分输入来自平台目录。'
+    codePath: 'data-analysis-visualization/Touge/practice/作业三.ipynb'
+architecture: '三条独立离线流程：房源 Excel 经字段清洗做单价回归；交易表经 RFM 聚合做聚类；电力工作簿经时间处理及特征筛选做回归树。'
+challenges:
+  - '房屋描述中的价格、面积、年份和类别是不同字段，不能把顺手抽到的第一个数字当成通用解析。'
+  - '聚类前 CSV 没有标签，不能从中确认用的是四簇或九簇。'
+  - '全数据插补、筛特征后随机拆分的结果不能代表未来时段预测。'
+lessons:
+  - '数据、参数、输出和报告示例必须各有依据。'
+  - '保留可安全复验的清洗公式，并把需要运行数据或模型的结论明确留待验证。'
+---
+
+## 一、实验背景与考核要求
+
+这是三项课堂实验和三份头歌练习，不是另一篇《Data Analysis & Visualization》课程设计里的淘宝、招聘或舆情项目。报告原档确实列有房产、客户和电力三节，也给出数据处理与画图要求；其文件名不是独立任务书，表中的「代码正确、结果正确」是评价项，不是本轮结论。
+
+| 实验     | 报告中的目标                                                                 | 当前代码与数据                                                                            |
+| -------- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| 房产估价 | 预处理数据、保存结果并展示分布。                                             | 多区房源 Excel、合并脚本和两个本；主本既画房价分布，也用线性回归、随机森林试做单价估计。  |
+| RFM      | 提取客户价值特征，标准化、聚类并评价。                                       | 本地实验二 Excel、分格主本及单格版本、仅含 RFM 的已存 CSV。                               |
+| 电力     | 检查时间序列，用插值处理缺失；画气象、电价和负荷，按三项相关特征训练决策树。 | 主本实际读 `实验三.xlsx`，不是报告写的 `data3.xlsx`。有流程，没有训练输出。               |
+| 头歌     | 数组、表结构和绘图练习。                                                     | NumPy、Pandas、绘图三个本；部分格引用的 `test/`、`test3/` 或 `tbsc/` 配给数据不在该目录。 |
+
+## 二、核心设计与实现思路
+
+<MermaidDiagram
+	chart={`
+flowchart TD
+    A["分区房源 XLSX"] --> B["change.py：文件名写作城市；合并工作簿"]
+    B --> C["experiment1：价格、面积、年份、楼层和类别"]
+    C --> D["分布图 / 线性回归和随机森林"]
+
+    E["实验二.xlsx"] --> F["清洗客户标识、日期和正额支付行"]
+    F --> G["按客户聚合 RFM"]
+    G --> H["CSV：聚类前特征"]
+    G --> I["StandardScaler → K-Means → 簇描述"]
+
+    J["实验三.xlsx"] --> K["日期与半小时拼时间戳；查缺、插补"]
+    K --> L["气象、电价、负荷时序图"]
+    K --> M["相关性前三特征 → 回归树 → 误差指标"]
+
+`}
+caption="三项实验的分支与输入。RFM 的已存 CSV 在模型之前，不能用来证明聚类输出。"
+/>
+
+- **房源**：`data/change.py` 读目录的 Excel，每张表以文件名新增「城市」，用 `pd.concat(..., ignore_index=True)` 合并；名字实际上更接近区名或来源文件标签。主本先读双流样表画分布，再读归档合并表，清洗价格、面积和建成年份。后段将城市、区域、户型、装修等类别编码，用两种回归尝试预测**单价**，并非预测成交总价。
+- **RFM**：主本从本地订单表选客户、订单时间、实际支付额，剔除空标识和非法日期、金额，保留正额行。以最大订单时间加一天为快照。F 统计保留行数，没有按订单号去重；一张订单若有多行，行数可能大于订单数。
+- **电力**：将日期和小时列合成时间戳，检查是否缺 30 分钟网格点，但重建完整索引的那行代码被注释。对表内空值，尝试取前后最多各三点做拉格朗日插值，点不足以支持该分支时走线性插值，最后删仍有空值的行。日类型实际只分工作日、周末，不包含正式节假日表。
+
+## 三、关键实现与源码拆解
+
+### RFM 的快照日、频次和金额如何确定？
+
+[主 RFM 本](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/3d88388c6068d9d7a5377542a8d6c20c7a1b0816/data-analysis-visualization/experiment/experiment2/experiment2.ipynb)第 6 格先按客户生成表。R 是距最近一条保留记录的整天差；F 是时间列的计数；M 是正额支付和。CSV 在这一步写出，聚类在后面才开始。
+
+```python
+    rfm = df.groupby('CustomerID').agg(
+        Recency=('OrderDate', lambda x: (snapshot_date - x.max()).days),
+        Frequency=('OrderDate', 'count'),
+        Monetary=('Amount', 'sum')
+    )
+```
+
+标准化后代码遍历 K=2–10，画簇内平方和与轮廓分数。第 12 格实际写 `chosen_k = 9`，末尾四簇解读明确以「假设 K=4」开头；同目录 `1.ipynb` 则实际设置 K=4。三个说法不矛盾，但都不是当前实测的最优 K。
+
+### 先选特征，再随机拆分，与预测未来不是一回事
+
+[电力本](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/3d88388c6068d9d7a5377542a8d6c20c7a1b0816/data-analysis-visualization/experiment/experiment3/experiment3.ipynb)第 4 格在整个处理后的表上计算相关矩阵，再选绝对相关性最高的三列。第 5 格才按随机的 80/20 切分，模型是 `DecisionTreeRegressor`。
+
+```python
+abs_correlations = correlations.abs().drop('电力负荷') # 排除自身
+top_3_features = abs_correlations.nlargest(3).index.tolist()
+```
+
+原本的误差代码包含 MSE、RMSE、MAE 和 R²，但没有已保存的实测值。因为前面的特征选择和插补看过全样本，且切分不按日期，这套验证即使得到数值，也不能等同于未来时段性能。
+
+## 四、调试踩坑与验证结果
+
+| 核验项            | 本轮结果                                                                                                                                                                                                                                   |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 文件与数据包      | 七个抽查的 LFS 文件通过哈希和长度核验：房源分区样表与合并表、实验二原表与处理表、同名实验三工作簿两份、Word 实验报告。两份实验三工作簿整件哈希相同；RFM CSV 共 1,668 条数据行，表头仅客户标识、R、F、M，没有簇标签。未读取或展示个人记录。 |
+| Notebook 静态检查 | 九份 Notebook 共 101 个代码格，100 格通过 Python AST，房源 `01.ipynb` 第 11 格有多余前导空格，报 `unexpected indent`；所有 Notebook 均无已保存输出。本轮未改原本或训练模型。                                                               |
+| 房源清洗抽测      | 用原本函数和虚构输入得到：`总价123.5万 → 123.5`、`单价12500元/平米 → 12500`、`89.5平米 → 89.5`、`2011年建 → 2011`；无关注文字返回 0，未知单价返回空。此结果只说明这些字符串能被处理，不验证市场样本或回归结果。                            |
+
+另有三个会影响复现的细节。**房源合并**依赖固定 Windows 路径，而且 `*.xlsx` 可能在重跑时把已合并输出也读进去；应从不含输出的输入目录重建，核对来源和行数。房源随机森林段在拆分前调用 `fit_transform`，要报告泛化指标需重新隔离拟合步骤。**RFM** 的结果 CSV 只能核对表结构和行数，不能断言它一定由当前 K=9 的版本生成，或从中读出最优 K。**电力** 若要测试未来预测，先按时间划分，再用训练段确定特征和处理策略；不能用报告里的流程图补出实际波形、气象来源或模型精度。
+
+## 五、核心源码索引
+
+| 仓库文件                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | 阅读用途                                                                           |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| [`README.md`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/3d88388c6068d9d7a5377542a8d6c20c7a1b0816/data-analysis-visualization/README.md) · [原实验报告](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/3d88388c6068d9d7a5377542a8d6c20c7a1b0816/data-analysis-visualization/experiment/python%E5%AE%9E%E9%AA%8C%E6%8A%A5%E5%91%8A/Python%E5%AE%9E%E9%AA%8C%E6%8A%A5%E5%91%8A.docx)                                                                                                                                                    | 课程入口与三项实验任务；当前树没有 README 所提 `environment.yml`。                 |
+| [`01.ipynb`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/3d88388c6068d9d7a5377542a8d6c20c7a1b0816/data-analysis-visualization/experiment/experiment1/01.ipynb) · [`experiment1.ipynb`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/3d88388c6068d9d7a5377542a8d6c20c7a1b0816/data-analysis-visualization/experiment/experiment1/experiment1.ipynb) · [`change.py`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/3d88388c6068d9d7a5377542a8d6c20c7a1b0816/data-analysis-visualization/experiment/experiment1/data/change.py) | 对比两份房源 Notebook 的字段工程、模型与实际合并脚本。                             |
+| [`experiment2.ipynb`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/3d88388c6068d9d7a5377542a8d6c20c7a1b0816/data-analysis-visualization/experiment/experiment2/experiment2.ipynb) · [`1.ipynb`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/3d88388c6068d9d7a5377542a8d6c20c7a1b0816/data-analysis-visualization/experiment/experiment2/1.ipynb)                                                                                                                                                                                     | 对照 RFM 两版聚类参数和评估。另有 `2.ipynb` 的分词及情感分析试验，不在聚类路径内。 |
+| [`experiment3.ipynb`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/3d88388c6068d9d7a5377542a8d6c20c7a1b0816/data-analysis-visualization/experiment/experiment3/experiment3.ipynb)                                                                                                                                                                                                                                                                                                                                                              | 从时间戳、空值和可视化到相关性、回归树和指标代码。                                 |
+| [头歌基础作业目录](https://github.com/zhangjszs/HUAT-kerwin-labwork/tree/3d88388c6068d9d7a5377542a8d6c20c7a1b0816/data-analysis-visualization/Touge/practice)                                                                                                                                                                                                                                                                                                                                                                                           | NumPy、Pandas、绘图三本及历史平台页面；无需访问平台即可读现存代码。                |

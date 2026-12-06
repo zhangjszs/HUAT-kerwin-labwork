@@ -1,0 +1,141 @@
+---
+title: 'Data Collection & Preprocessing Labs'
+description: '以 Jupyter 归档数据采集与预处理练习：用小表、文本和静态 HTML 验证变换，再辨认 Flume、Kafka 与 Kettle 的课堂配置及运行边界。'
+repoPath: 'data-collection-preprocessing'
+tags: ['Python', 'Jupyter', 'Data Engineering', 'Preprocessing', 'Coursework']
+keywords: ['Pandas', 'NumPy', 'BeautifulSoup', 'Flume', 'Kafka', 'Kettle', 'Missing Data', 'Data Cleaning']
+techStack: ['Python', 'NumPy', 'pandas', 'BeautifulSoup', 'Flume', 'Kafka', 'Kettle']
+screenshotsDir: 'data-collection-preprocessing'
+domain: 'data-ai'
+courseType: 'lab-series'
+term: '开课学期未核实'
+featured: false
+difficulty: '进阶'
+status: 'Archived'
+assignmentBrief:
+  summary: '以课内题注与实际 Notebook 为准：从字符计数、表格检查和标签提取入手，再了解事件收集、消息传递与 ETL 的职责。'
+  requirements:
+    - '按要求构造数组和表格，区分空值处理、重建索引、单位转换和按列最大值缩放。'
+    - '检查文本清洗与分类计数的输入假设，使用给定静态 HTML 观察标签遍历、查找和选择器。'
+    - '识别 Flume 的 Source、Channel 和 Sink；区分 Kafka 消息序列化和消费者进度；对照 Kettle 的课堂操作记录。'
+  constraints:
+    - '没有独立的原始题册或可一键部署工程。部分 Notebook 依赖平台目录、输入 CSV 或服务，归档不带这些环境。'
+    - '仅验证离线示例、语法和配置结构；不访问站点，不连接数据库或消息服务，不把截图或配置当作端到端交付。'
+  sourceNote: '基于仓库 Chaoxing／Touge 的 Notebook 内题注、README 与章节复习资料梳理，未发现独立原始任务书或正式实验报告。示范代码、配置、Markdown 记录与新增验证分别说明。'
+subLabs:
+  - id: 'python-basics'
+    title: '超星：字典计数与矩阵阈值'
+    summary: '先对字符计数再按次数归组；另一个单元将固定种子的 4×5 表中大于 50 的值截到 50。'
+    codePath: 'data-collection-preprocessing/Chaoxing/2.ipynb'
+  - id: 'text-cleaning'
+    title: '头歌：文本清洗与分类统计'
+    summary: '按位置脱敏、读取平台问卷 CSV 计数、把列举的标点替换成空格再查词。'
+    codePath: 'data-collection-preprocessing/Touge/experiment/Experiment_1.ipynb'
+  - id: 'missing-values'
+    title: '头歌：缺失值与聚合'
+    summary: '同一小表的按列求和排除 NaN；按行求均值显式关闭 skipna。'
+    codePath: 'data-collection-preprocessing/Touge/practice/作业 -- pandas -- 3.ipynb'
+  - id: 'reindex-scale'
+    title: '头歌：重建索引与列变换'
+    summary: '独立练习分别执行 reindex、毫克转克与按列最大值缩放。'
+    codePath: 'data-collection-preprocessing/Touge/practice/作业 -- pandas -- 5.ipynb'
+  - id: 'html-fixture'
+    title: '头歌：静态 HTML 标签选择'
+    summary: '在 Notebook 内嵌的 HTML 字符串中查找标题、链接和子节点，不请求网页。'
+    codePath: 'data-collection-preprocessing/Touge/practice/作业-网络爬虫-3.ipynb'
+  - id: 'flume-routing'
+    title: '头歌：Flume 事件流配置'
+    summary: '配置按 Source、Memory Channel、Sink 分工，并对照文件、日志和 HDFS 目的端。'
+    codePath: 'data-collection-preprocessing/Touge/practice/作业 -- flume -- 3.ipynb'
+  - id: 'kafka-ops'
+    title: '头歌：Kafka 生产消费操作记录'
+    summary: '入口是 Markdown 形式的本地服务和主题练习说明，不是可执行的 Python 单元。'
+    codePath: 'data-collection-preprocessing/Touge/practice/作业 -- kafka -- 1.ipynb'
+  - id: 'kettle-notes'
+    title: '头歌：Kettle 工具与转换记录'
+    summary: '包括 Spoon 环境及 MySQL 操作记录和截图引用，无转换或作业定义文件。'
+    codePath: 'data-collection-preprocessing/Touge/practice/作业 -- kettle -- 2.ipynb'
+architecture: '离线多入口：Python 字典和 pandas 小表变换、静态 HTML 结构解析。另一组 Notebook 独立记录 Flume 组件连线、Kafka 消息编码与 Kettle 操作，不把它们合并为一条已运行管线。'
+challenges:
+  - '区分 CSV 缺失标记、原有空值与重建索引新增的行，避免把所有空缺都当成 0。'
+  - '按最大值缩放前要确认分母非零；文本切分与掩码只处理练习假设。'
+  - '代码单元可能只是配置文本，成功解析语法不等于服务、数据来源与输出都能复现。'
+lessons:
+  - '指向外部平台的数据地址不是仓库里的数据文件。'
+  - '生产消费示例、配置和截图是练习证据，不证明投递语义、故障恢复或可部署性。'
+---
+
+## 一、实验背景与考核要求
+
+这组实验的共同目标是把不同来源的内容转成可检查的记录，而不是交付一个总入口。[README](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/3d88388c6068d9d7a5377542a8d6c20c7a1b0816/data-collection-preprocessing/README.md) 的 `process_data.py` 是示例占位，`1.txt` 至 `5.txt`／`all.txt` 也不是当前快照的输入文件名。实际有两份超星 Notebook、头歌的实验及作业 Notebook、几份章节复习文本和截图；没有独立题册。下表是从题注和实现归纳的练习目标，不是补写出的教师原话。
+
+| 练习         | 核对重点                                                         | 现有凭据                                                          |
+| ------------ | ---------------------------------------------------------------- | ----------------------------------------------------------------- |
+| 数据和文本   | 字符计数、固定位置掩码、按类别统计、空值策略、重建索引和按列缩放 | 独立 Python 单元；部分为内嵌小数据，部分读课程平台路径            |
+| HTML 结构    | 对字符串里的标签、属性和子节点做选择                             | 五个本地解析单元，无需获取网页                                    |
+| 消息及文件流 | 区分 source、channel、sink，观察编码、生产消费与消费进度         | Flume 属性片段、Kafka 代码和操作记录；不是完整部署工程            |
+| 可视化 ETL   | 了解 Spoon 及数据库相关界面的课堂操作                            | Kettle Markdown 和截图；后两份仅有题目标题，未见 `.ktr` 或 `.kjb` |
+
+## 二、核心设计与实现思路
+
+<MermaidDiagram
+	chart={`
+flowchart TD
+    A["Pandas 作业 3：内嵌表格与 NaN"] --> B["按列 sum；按行 mean 且 skipna=False"]
+    C["Pandas 作业 5：food_info.csv"] --> D["选单位后缀；毫克转克；按列最大值缩放"]
+    E["HTML 作业 3：html_doc 字符串"] --> F["BeautifulSoup：find / children / find_all / select"]
+    G["Flume 作业 3：spooldir 或 exec"] --> H["memory channel"]
+    H --> I["HDFS sink"]
+    J["Kafka 实验：数据库查询行"] --> K["JSON 序列化 → Producer：mysql_topic"]
+    K --> L["mysql_topic Consumer：反序列化"]
+    M["Kafka 实验：本地 JSON 文件"] --> N["JSON 序列化 → Producer：json_topic"]
+`}
+	caption="并列的是各 Notebook 或配置片段真实描述的任务；没有从 pandas 示例一路串到 HDFS 的仓库总程序。"
+/>
+
+- **本地数据变换**：`Chaoxing/1.ipynb` 的 `counts()` 先做「字符 → 次数」，再以次数归并到元组键；空格和标点不被跳过。`Chaoxing/2.ipynb` 对大于 50 的值做截断，不是剔除整行。实验 `Experiment_1.ipynb` 三个单元分别按位置掩码、用 `split(',', maxsplit=1)` 解析两列文本、用替换标点与空白切分实现片段查找；不是完整 CSV 方言解析器或分词器。
+- **静态页面结构**：[HTML 作业 3](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/3d88388c6068d9d7a5377542a8d6c20c7a1b0816/data-collection-preprocessing/Touge/practice/%E4%BD%9C%E4%B8%9A-%E7%BD%91%E7%BB%9C%E7%88%AC%E8%99%AB-3.ipynb) 用 `html_doc` 自带样板，先用 `html.parser`，部分单元改用 `lxml`，观察树的直接子节点和标签、ID 选择。它属于本地字符串处理，不依赖另几份实训里的网络请求。
+- **事件流与消息**：Flume 作业 3 保存两种独立入口：目录输入与命令输入，分别连接 memory channel，再接 HDFS sink。Kafka 实验也不是同一个循环：一个片段将数据库查询行映射为对象再序列化，一个从 JSON 文件读取后发出消息，另有反序列化及显式提交消费进度的示例。源码未给出可验证的故障恢复或端到端去重保证。`Kettle` 记录的是界面步骤，不是 Python 处理器。
+
+## 三、关键实现与源码拆解
+
+### 列聚合与行聚合采用不同的空值策略
+
+[Pandas 作业 3 的源单元](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/3d88388c6068d9d7a5377542a8d6c20c7a1b0816/data-collection-preprocessing/Touge/practice/%E4%BD%9C%E4%B8%9A%20--%20pandas%20--%203.ipynb)并不是先把空值统一赋 0。`df.sum()` 在列方向沿用默认的跳过 NaN 行为；`skipna=False` 则让含空值的行均值保留 NaN。代码摘录如下：
+
+```python
+df=DataFrame([[1.3,np.nan],[6.2,-3.4],[np.nan,np.nan],[0.65,-1.4]],columns=['one','two'])
+print(df.sum())
+print(df.mean(axis=1,skipna=False))
+```
+
+另一份 [Pandas 作业 4](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/3d88388c6068d9d7a5377542a8d6c20c7a1b0816/data-collection-preprocessing/Touge/practice/%E4%BD%9C%E4%B8%9A%20--%20pandas%20--%204.ipynb) 使用 `reindex(['a', 'b', 'c'], fill_value=0)`，只填新生成的行，不能用它替代给原表已有的空值做填充。
+
+### 单位换算和最大值缩放不是同一种变换
+
+[Pandas 作业 5 的源单元](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/3d88388c6068d9d7a5377542a8d6c20c7a1b0816/data-collection-preprocessing/Touge/practice/%E4%BD%9C%E4%B8%9A%20--%20pandas%20--%205.ipynb)先按列名尾缀筛选克单位的字段以预览，再新增铁含量的克单位列；脂质列是就地除以该列最大值。这里不是减最小值再除以极差的 min-max 缩放，也不标准化到均值 0、方差 1。
+
+```python
+data['Iron_(g)'] = data['Iron_(mg)'] / 1000
+data['Lipid_Tot_(g)'] = data['Lipid_Tot_(g)'] / data['Lipid_Tot_(g)'].max()
+```
+
+## 四、调试踩坑与验证结果
+
+| 检查              | 本轮结果与边界                                                                                                                                                                                                                                                                                       |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Notebook 静态检查 | 27 份 Notebook 的 JSON 均可解析。48 个代码标记单元中，38 个非空 Python 单元通过 `ast.parse()`，有两条普通字符串内 `\d` 的无效转义警告；另有 9 个 Flume 配置单元和 1 个空单元，不按 Python 计。没有已保存的单元输出。另核对了 Kettle 截图的 3 个 Git LFS 对象，哈希和大小一致，但截图不代表本次复跑。 |
+| 小表与计数        | 运行原 `counts()` 函数处理合成输入 `aba!`，得到 a 两次、b 和感叹号各一次；原超星表格单元输出 4×5、截断后最大为 50。Pandas 2.2.3／NumPy 2.3.5 下，作业 3 的两列和分别为 8.15、-4.8，含空值的两行均值仍为空；作业 4 的新增 b 行是三个 0，原 e 行不再保留。                                             |
+| 单位换算与边界    | 给作业 5 的读取口换成两行合成内存 CSV：2000/500 mg 得到 2.0/0.5 g，脂质 4/8 g 得到 0.5/1.0。再把脂质都置 0，原公式得到两项 NaN，说明没有处理最大值为零的情况。真实 `food_info.csv` 未归档。                                                                                                          |
+| 静态 HTML         | 用 Python 标准库独立解析 Notebook 内嵌字符串，核对到 `link1`、`link2`、`link3` 三个链接 ID；本机未装 BeautifulSoup，没有冒称原解析器的单元已运行。未访问任何网页。                                                                                                                                   |
+| 平台与服务        | 未执行真实网站采集、邮件、Flume、Kafka、HDFS、数据库或 Kettle。像 `step7/survey.csv`、`drinks.csv`、`DOGE-USD.csv` 这些题目输入未随仓库归档；相应示例只做静态核对。                                                                                                                                  |
+
+此外，实验一的掩码按固定位置替换字符、直接取三列，不能承诺对缺列、短字段或意外格式都按预期处理。在复现线上实训之前，优先用合成记录补足输入格式、缺列、全空列和全零列测试。
+
+## 五、核心源码索引
+
+- **超星入口**：[1.ipynb](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/3d88388c6068d9d7a5377542a8d6c20c7a1b0816/data-collection-preprocessing/Chaoxing/1.ipynb) 是字符计数和按次数归组；[2.ipynb](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/3d88388c6068d9d7a5377542a8d6c20c7a1b0816/data-collection-preprocessing/Chaoxing/2.ipynb) 是固定随机种子与表格截断。
+- **文本及数据变换**：[Experiment_1.ipynb](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/3d88388c6068d9d7a5377542a8d6c20c7a1b0816/data-collection-preprocessing/Touge/experiment/Experiment_1.ipynb) 放置三道文本练习；[Pandas 实验](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/3d88388c6068d9d7a5377542a8d6c20c7a1b0816/data-collection-preprocessing/Touge/experiment/%E5%AE%9E%E9%AA%8C%20--%20pandas.ipynb) 含过滤排序、分组和日期绘图代码；[作业 3](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/3d88388c6068d9d7a5377542a8d6c20c7a1b0816/data-collection-preprocessing/Touge/practice/%E4%BD%9C%E4%B8%9A%20--%20pandas%20--%203.ipynb)、[作业 4](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/3d88388c6068d9d7a5377542a8d6c20c7a1b0816/data-collection-preprocessing/Touge/practice/%E4%BD%9C%E4%B8%9A%20--%20pandas%20--%204.ipynb)、[作业 5](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/3d88388c6068d9d7a5377542a8d6c20c7a1b0816/data-collection-preprocessing/Touge/practice/%E4%BD%9C%E4%B8%9A%20--%20pandas%20--%205.ipynb) 分别对应空值聚合、行标签对齐及单位和数值尺度变换。
+- **本地页面结构**：[HTML 作业 3](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/3d88388c6068d9d7a5377542a8d6c20c7a1b0816/data-collection-preprocessing/Touge/practice/%E4%BD%9C%E4%B8%9A-%E7%BD%91%E7%BB%9C%E7%88%AC%E8%99%AB-3.ipynb) 自带字符串，适合看选择器行为，无需执行任何站点访问。
+- **服务与图形工具**：[Flume 作业 3](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/3d88388c6068d9d7a5377542a8d6c20c7a1b0816/data-collection-preprocessing/Touge/practice/%E4%BD%9C%E4%B8%9A%20--%20flume%20--%203.ipynb) 说明两种输入端如何接 HDFS；[Kafka 作业 1](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/3d88388c6068d9d7a5377542a8d6c20c7a1b0816/data-collection-preprocessing/Touge/practice/%E4%BD%9C%E4%B8%9A%20--%20kafka%20--%201.ipynb) 是操作笔记；[Kettle 作业 2](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/3d88388c6068d9d7a5377542a8d6c20c7a1b0816/data-collection-preprocessing/Touge/practice/%E4%BD%9C%E4%B8%9A%20--%20kettle%20--%202.ipynb) 是图形工具记录而非可导入的流程文件。
+- **章节复习**：[数据预处理](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/3d88388c6068d9d7a5377542a8d6c20c7a1b0816/data-collection-preprocessing/review-ch3-data-preprocessing.txt)和[数据质量](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/3d88388c6068d9d7a5377542a8d6c20c7a1b0816/data-collection-preprocessing/review-ch4-data-quality.txt)是复习资料，不作为已完成的程序或实验输出。

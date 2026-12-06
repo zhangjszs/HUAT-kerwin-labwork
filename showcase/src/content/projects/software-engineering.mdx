@@ -1,0 +1,125 @@
+---
+title: 'Software Engineering Coursework'
+description: '从一道可运行的 C++ 电话格式建模练习，到校园二手交易和机票预订设计说明书；另列独立的完整文档参考案例。'
+repoPath: 'software-engineering'
+tags: ['Software Engineering', 'C++', 'Requirements', 'Design', 'Coursework']
+keywords: ['Agile', 'Professional Ethics', 'C++', 'Regular Expressions', 'UML', 'IPO', 'Detailed Design']
+techStack: ['C++11', 'std::regex', 'UML', 'ER', 'IPO']
+screenshotsDir: 'software-engineering'
+domain: 'software-web'
+courseType: 'lab-series'
+term: '开课学期未核实（参考文档日期不作学期证据）'
+difficulty: '进阶'
+status: 'Archived'
+assignmentBrief:
+  summary: '四次课后作业涉及敏捷与职业伦理、面向对象的电话号码建模、校园交易总体设计和机票预订详细设计。'
+  requirements:
+    - '作业一：梳理敏捷开发适用条件与软件工程职业道德。'
+    - '作业二：以统一接口表达三类电话的格式验证及号码组装。'
+    - '作业三：阅读总体设计中的系统结构、构件关系、功能与数据设计。'
+    - '作业四：对照机票预订说明书中的角色权限、输入—处理—输出、订票与退订流程。'
+  constraints:
+    - '电话程序验证字符格式，不拨号，也不校验区号归属、号段分配或可达性。'
+    - '校园交易和机票预订只有设计资料，未见同目录应用源码、数据库构建或运行证据；参考 PDF 是另一个项目。'
+  sourceNote: '依据仓库 README、四次作业归档及配套设计/参考文档梳理，未见独立教师任务书或评分表。核验了四份作业 DOCX、一份机票设计 PDF 及五份书籍共享平台参考 PDF 的 Git LFS 文件大小和 SHA-256。'
+subLabs:
+  - id: 'agile-and-ethics'
+    title: '作业一 · 敏捷与职业伦理'
+    summary: '两篇书面作业分别讨论短周期反馈、适用条件及从业者责任。'
+    codePath: 'software-engineering/Chaoxing/homework1/敏捷开发.docx'
+  - id: 'telephone-model'
+    title: '作业二 · 电话号码建模'
+    summary: 'PhoneNumber 抽象类定义验证与取号接口，三个子类分别实现长度、首位和区号规则。'
+    codePath: 'software-engineering/Chaoxing/homework2/Telephone_definition.cpp'
+  - id: 'campus-resale'
+    title: '作业三 · 校园二手交易总体设计'
+    summary: '文档展示用户、物品、管理员等构件关系及功能到模块的对应，不将设计案例认作本仓实现。'
+  - id: 'flight-booking'
+    title: '作业四 · 机票预订详细设计'
+    summary: '以角色划分权限，按 IPO 描述预订、通知、查询、打印与后台管理。'
+architecture: '三个独立证据层：C++ 源码可验证格式规则，交易与机票文档可审阅流程，ppt 中的五份书籍共享文档仅用于对照交付结构。'
+challenges:
+  - '区分电话号码的字符串格式校验和真实号段验证。'
+  - '从总体设计的需求—模块对应追到详细设计的输入、处理、输出，不将文档当作 API。'
+lessons:
+  - '可运行程序、设计说明书和参考报告，需要分别标注验证口径和归属。'
+  - '角色权限、库存和支付写在设计中，并不等于实现已通过集成或并发测试。'
+---
+
+## 一、实验背景与考核要求
+
+[课程目录 README](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/3d88388c6068d9d7a5377542a8d6c20c7a1b0816/software-engineering/README.md)把四项作业与 `ppt/` 文档放在不同目录。这个档案以作业实际内容为主，不把文档各章节当作一个已经开发完成的平台，也不把参考项目的测试指标当成课程作业成果。
+
+| 归档        | 能确认什么                                                                                                                         | 不作什么推断                                           |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| 作业一      | 《敏捷开发》讨论迭代反馈与适用场景；职业伦理作业讨论利益相关者责任与专业标准。                                                     | 不代表仓库按某个 Scrum 流程开发。                      |
+| 作业二      | `Telephone_definition.cpp` 是有 `main` 的独立 C++ 程序，分别建模校内、本市及外地号码。                                             | 不连接电话网络，不是通用号码库。                       |
+| 作业三      | 《校园二手交易平台系统》说明书有构件关系、功能需求与模块映射，以及数据设计。封面与正文的项目署名不能据作业文件归属推断为本人实现。 | 未归档同名可部署应用；正文提及环境或技术栈不构成实现。 |
+| 作业四      | DOCX 和配套 PDF 均描述机票预订详细设计，按角色划分权限、需求和流程。                                                               | 没有可运行机票服务，不声称曾集成付款、打印或出票。     |
+| `ppt/` 参考 | “墨韵”书籍共享平台是一套开发计划、需求、设计、测试分析和手册样例。                                                                 | 是独立案例，不与二手交易或机票作业混为一套交付。       |
+
+## 二、核心设计与实现思路
+
+<MermaidDiagram
+	chart={`
+flowchart TD
+    A["作业二：main 构造三个派生类型"] --> B["PhoneNumber 接口：validate / getNumber"]
+    B --> C["InternalPhone：校内四位"]
+    B --> D["LocalPhone：外线前缀 + 本市号码"]
+    B --> E["LongDistancePhone：区号和号码分别验证"]
+    C --> F["以 regex_match 作整串验证后显示"]
+    D --> F
+    E --> F
+    G["作业四（设计）：旅行社或机场管理员查询航班"] --> H{"有空座、乘客信息校验通过？"}
+    H -->|"否"| I["返回失败原因"]
+    H -->|"是"| J["生成预订记录与取票通知"]
+    J --> K{"管理员确认已付款？"}
+    K -->|"是"| L["查询票据并打印"]
+`}
+	caption="上半是代码行为；下半按机票详细设计的权限和 IPO 重画，并非运行链路。"
+/>
+
+- **电话格式封装在派生类型里。** 三类对象各自持有字段，构造时不保证它们合法；调用 `validate()` 才进行整串正则匹配。`getNumber()` 只是返回或拼装字符串，不重复验证，也不把一种类型自动转换成另一种。
+- **总体设计的动词要能追到模块。** 校园交易说明书将用户、权限、物品等作为映射中的模块，分别描述商品浏览、购买、评价、举报和管理员交互构件。设计表能做责任分配，不代表已经确定实际类名、数据库事务边界或路由。
+- **详细设计将权限、业务条件和输出串进一个可审查的用例。** 机票作业将预订与查询航班、取票通知和打印拆开，按角色限制动作。打印不是订票后立即发生，设计还要求管理员先确认付款。DOCX 另有退订流程，描述管理员核实身份与票据后执行取消、更新票据状态。
+
+## 三、关键实现与源码拆解
+
+### 号码的结构验证与拼接是两件事
+
+[`Telephone_definition.cpp` · `LongDistancePhone`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/3d88388c6068d9d7a5377542a8d6c20c7a1b0816/software-engineering/Chaoxing/homework2/Telephone_definition.cpp#L51-L71)：
+
+```cpp
+bool validate() const override {
+    std::regex areaPattern("[0-9]{3}");
+    std::regex numPattern("[1-9][0-9]{7}");
+    return std::regex_match(areaCode, areaPattern) &&
+           std::regex_match(number, numPattern);
+}
+
+std::string getNumber() const override {
+    return "0" + areaCode + number;
+}
+```
+
+本类把三个数字的区号与八位号码分开存储，只有本地号码首位受非零约束。校内类匹配 `[1-9][0-9]{3}`，本市类匹配 `0[1-9][0-9]{7}`。所有调用都是 `regex_match`，并非从任意文本中搜索可能的号码，也不自动清理空格或短横线。外地类的区号表达式允许 `000`，这正好反映格式检查与号段真实性检查的区别。
+
+### 预订成功提示之前，设计要求完成什么
+
+[机票详细设计 PDF](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/3d88388c6068d9d7a5377542a8d6c20c7a1b0816/software-engineering/Chaoxing/homework4/%E6%9C%BA%E7%A5%A8%E9%A2%84%E8%AE%A2%E7%B3%BB%E7%BB%9F%26%2340%3B%E8%AF%A6%E7%BB%86%E8%AE%BE%E8%AE%A1%E8%AF%B4%E6%98%8E%E4%B9%A6.pdf)与[作业四目录](https://github.com/zhangjszs/HUAT-kerwin-labwork/tree/3d88388c6068d9d7a5377542a8d6c20c7a1b0816/software-engineering/Chaoxing/homework4)把预订写成 IPO：输入航班与座位等级等必要信息，检查是否有空余座位、核对旅客信息、生成预订记录，最后返回确认或失败原因。取票通知读取成功后的订单，打印动作再核对付款。用例可以据此设计失败分支；仓库没有对应程序、SQL 迁移、支付回调或成功页面，本文也不补写这些代码。
+
+## 四、调试踩坑与验证结果
+
+1. **默认示例与边界用例分开。** 在隔离临时目录用 `g++ -std=c++11 -Wall -Wextra -pedantic -fsyntax-only` 检查原文件，通过后单独编译运行；原 `main` 的三条校内、本市、外地路径均显示有效。另用不改原文件的临时测试程序包含这份源码，执行 10 条断言，验证首位为零、长度错误、末尾空白与外地组装等边界。证实区号 `000` 会被格式规则接受。全程没有拨号；补充断言只使用合成字符串。
+2. **设计层验收不等于端到端测试。** 对照机票设计文字可检查“无空座不给出成功记录”“付款未确认不打印”“非管理员不能退订”等审阅条件；没跑库存并发、重复通知或付款异常。二手交易同理，构件图清楚也不能代替授权和数据一致性验证。
+3. **引用时保留来源边界。** 五份书籍共享 PDF 的首页与章节标题确认同属“墨韵”参考案例，里面的测试分析不验证本页两份作业。原 README 所列 `1.txt` 在当前目录并不存在，仓库实际文件是 `exam-review-qa.txt`，不把复习笔记当新增功能。
+
+## 五、核心源码索引
+
+| 归档入口                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | 建议读法                                                 |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| [《敏捷开发》](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/3d88388c6068d9d7a5377542a8d6c20c7a1b0816/software-engineering/Chaoxing/homework1/%E6%95%8F%E6%8D%B7%E5%BC%80%E5%8F%91.docx)、[《软件工程职业道德规范》](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/3d88388c6068d9d7a5377542a8d6c20c7a1b0816/software-engineering/Chaoxing/homework1/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E8%81%8C%E4%B8%9A%E9%81%93%E5%BE%B7%E8%A7%84%E8%8C%83.docx)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | 对照过程方法与专业责任，不混同为程序设计。               |
+| [`Telephone_definition.cpp`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/3d88388c6068d9d7a5377542a8d6c20c7a1b0816/software-engineering/Chaoxing/homework2/Telephone_definition.cpp)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 先读抽象接口和三个派生实现，再核对 `main` 的三个例子。   |
+| [作业三设计目录](https://github.com/zhangjszs/HUAT-kerwin-labwork/tree/3d88388c6068d9d7a5377542a8d6c20c7a1b0816/software-engineering/Chaoxing/homework3)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | 看系统结构、构件关系、需求与模块矩阵及数据关系。         |
+| [作业四目录](https://github.com/zhangjszs/HUAT-kerwin-labwork/tree/3d88388c6068d9d7a5377542a8d6c20c7a1b0816/software-engineering/Chaoxing/homework4)、[机票详细设计 PDF](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/3d88388c6068d9d7a5377542a8d6c20c7a1b0816/software-engineering/Chaoxing/homework4/%E6%9C%BA%E7%A5%A8%E9%A2%84%E8%AE%A2%E7%B3%BB%E7%BB%9F%26%2340%3B%E8%AF%A6%E7%BB%86%E8%AE%BE%E8%AE%A1%E8%AF%B4%E6%98%8E%E4%B9%A6.pdf)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | 从角色授权追到订票、取票和打印等 IPO 条目。              |
+| [“墨韵”开发计划](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/3d88388c6068d9d7a5377542a8d6c20c7a1b0816/software-engineering/ppt/1%E8%BD%AF%E4%BB%B6%E5%BC%80%E5%8F%91%E8%AE%A1%E5%88%92%E4%B9%A6.pdf)、[需求](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/3d88388c6068d9d7a5377542a8d6c20c7a1b0816/software-engineering/ppt/2%E9%9C%80%E6%B1%82%E8%A7%84%E6%A0%BC%E8%AF%B4%E6%98%8E%E4%B9%A6%281%29.pdf)、[设计](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/3d88388c6068d9d7a5377542a8d6c20c7a1b0816/software-engineering/ppt/3%E8%BD%AF%E4%BB%B6%E8%AE%BE%E8%AE%A1%E8%AF%B4%E6%98%8E%E4%B9%A6%281%29.pdf)、[测试分析](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/3d88388c6068d9d7a5377542a8d6c20c7a1b0816/software-engineering/ppt/4%E6%B5%8B%E8%AF%95%E5%88%86%E6%9E%90%E6%8A%A5%E5%91%8A%281%29.pdf)、[用户手册](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/3d88388c6068d9d7a5377542a8d6c20c7a1b0816/software-engineering/ppt/5%E7%94%A8%E6%88%B7%E6%89%8B%E5%86%8C.pdf) | 用另一案例学习文档间如何互相追踪，不当成本作业运行证据。 |
