@@ -1,0 +1,207 @@
+.aero-marquee {
+	position: absolute;
+	z-index: 20;
+	box-sizing: border-box;
+	border: 1px solid #8cddff;
+	background: #2083ed45;
+	pointer-events: none;
+}
+
+.aero-icons [data-selected='true'],
+.aero-doc-icons [data-selected='true'] {
+	border-color: #c4e9ff;
+	background: #459ef780;
+}
+
+.aero-doc-icons {
+	position: absolute;
+	inset: 0.45rem auto auto 12rem;
+	max-block-size: calc(100% - 1rem);
+	max-inline-size: calc(100% - 12.5rem);
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 5.1rem));
+	gap: 0.18rem;
+	overflow: auto;
+	scrollbar-width: thin;
+	padding: 0.15rem;
+}
+
+.aero-doc-icons button {
+	display: grid;
+	gap: 0.2rem;
+	align-content: center;
+	justify-items: center;
+	min-height: 3.7rem;
+	min-width: 0;
+	padding: 0.2rem;
+	border: 1px solid transparent;
+	border-radius: 0.25rem;
+	background: transparent;
+	color: white;
+	text-shadow: 0 1px 3px #000;
+	font-size: 0.72rem;
+	line-height: 1.2;
+}
+
+.aero-doc-icons button:is(:hover, :focus-visible) {
+	background: #94d4ff35;
+	border-color: #d4f0ff9c;
+}
+
+.aero-doc-icons .labos-icon {
+	width: 1.75rem;
+	height: 1.75rem;
+}
+
+.aero-doc-icons button > small {
+	display: block;
+	max-width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font: inherit;
+}
+
+.aero-taskbar .aero-show-desktop {
+	flex: 0 0 13px;
+	width: 13px;
+	min-width: 0;
+	padding: 0;
+	align-self: stretch;
+	border: 1px solid #abcdf088;
+	border-radius: 2px;
+	background: linear-gradient(90deg, #83beeb35, #cde8fb25 50%, #224c7c68);
+}
+
+.aero-taskbar .aero-show-desktop:is(:hover, :focus-visible) {
+	background: #a6d9fa7d;
+}
+
+.aero-taskbar button.aero-clock {
+	padding-inline: 0.22rem;
+	border-color: transparent;
+	background: transparent;
+}
+
+.aero-clock time span {
+	display: block;
+}
+
+.aero-clock-panel {
+	position: absolute;
+	right: 0.45rem;
+	bottom: calc(100% + 0.3rem);
+	z-index: 13;
+	width: min(27rem, calc(100% - 0.9rem));
+	max-height: calc(100dvh - 5rem);
+	overflow: auto;
+}
+
+.aero-network-anchor {
+	position: relative;
+	display: flex;
+}
+
+.aero-balloon {
+	position: absolute;
+	z-index: 11;
+	bottom: calc(100% + 0.65rem);
+	left: 0;
+	width: min(14.5rem, calc(100vw - 1rem));
+	padding: 0.55rem 1.6rem 0.55rem 0.65rem;
+	border: 1px solid #b5a768;
+	border-radius: 0.5rem;
+	background: linear-gradient(#fffef7, #fff2b7);
+	color: #252411;
+	box-shadow: 0 3px 10px #0006;
+	font: 0.72rem/1.4 sans-serif;
+	animation: aero-balloon-fade 4.5s both;
+}
+
+.aero-balloon::after {
+	content: '';
+	position: absolute;
+	bottom: -0.36rem;
+	left: 0.6rem;
+	width: 0.65rem;
+	height: 0.65rem;
+	rotate: 45deg;
+	background: #fff2b7;
+	border-right: 1px solid #b5a768;
+	border-bottom: 1px solid #b5a768;
+}
+
+.aero-balloon :is(strong, span) {
+	display: block;
+}
+
+.aero-balloon > button {
+	position: absolute;
+	right: 0.15rem;
+	top: 0.12rem;
+	min-height: 1.3rem;
+	padding: 0 0.25rem;
+	color: #383213;
+	border-color: transparent;
+	background: transparent;
+}
+
+@keyframes aero-balloon-fade {
+	0%,
+	100% {
+		opacity: 0;
+	}
+	5%,
+	92% {
+		opacity: 1;
+	}
+}
+
+@media (max-width: 640px) {
+	.aero-doc-icons {
+		inset: 13.4rem 0.35rem auto 0.35rem;
+		max-inline-size: none;
+		max-block-size: calc(100% - 14rem);
+		grid-template-columns: repeat(auto-fill, minmax(4rem, 1fr));
+	}
+	.aero-balloon {
+		left: 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.aero-balloon {
+		animation: none;
+	}
+}
+
+.aero-screensaver-loading {
+	position: fixed;
+	z-index: 1400;
+	inset: 0;
+	width: 100%;
+	border: 0;
+	background: #02050c;
+	color: #eaf4ff;
+}
+
+/* Seven built-in shortcuts still occupy two columns on a desktop and three at 320 px. */
+.aero-icons {
+	grid-template-rows: repeat(4, minmax(3.7rem, auto));
+}
+
+@media (max-width: 640px) {
+	.aero-icons {
+		grid-template-rows: repeat(3, minmax(3.7rem, auto));
+	}
+	.aero-sticky {
+		top: 12rem;
+	}
+	.aero-doc-icons {
+		inset-block-start: 12rem;
+		max-block-size: calc(100% - 12.5rem);
+	}
+	.aero-workspace:has(.aero-sticky) .aero-doc-icons {
+		inset-inline-end: min(12.6rem, 58%);
+	}
+}

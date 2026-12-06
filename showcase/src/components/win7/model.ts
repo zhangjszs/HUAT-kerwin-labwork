@@ -1,5 +1,24 @@
 export const apps = ['explorer', 'reader', 'labs', 'about'] as const;
-export type App = (typeof apps)[number] | 'system' | 'traffic' | 'games' | 'cmd' | 'paint';
+export type App =
+	| (typeof apps)[number]
+	| 'system'
+	| 'traffic'
+	| 'games'
+	| 'cmd'
+	| 'paint'
+	| 'editor'
+	| 'calc'
+	| 'recycle';
+export type WindowState = {
+	id: App;
+	x: number;
+	y: number;
+	/** Optional workspace percentages retained when maximizing and restoring. */
+	width?: number;
+	height?: number;
+	minimized: boolean;
+	maximized: boolean;
+};
 export const workstationLabel = [
 	'切换到现代 Ubuntu 工作站（Kerwin Lab OS）',
 	'Switch to Modern Ubuntu Workstation (Kerwin Lab OS)',
@@ -14,6 +33,9 @@ export const gameLabels: Record<GameId, [string, string]> = {
 export type Locale = 'zh' | 'en';
 export type Translate = (zh: string, en: string) => string;
 export const labels: Record<App, [string, string]> = {
+	editor: ['新建记事本', 'New Notepad'],
+	calc: ['计算器', 'Calculator'],
+	recycle: ['回收站', 'Recycle Bin'],
 	games: ['游戏', 'Games'],
 	cmd: ['命令提示符', 'Command Prompt'],
 	paint: ['画图', 'Paint'],

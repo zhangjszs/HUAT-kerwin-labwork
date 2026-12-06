@@ -1,14 +1,24 @@
 import type { LabworkManifest } from '../../lib/labwork-manifest';
 import { apps, gameIds, gameLabels, labels, type App, type GameId, type Translate } from './model';
 
-export const desktopApps = [...apps, 'traffic', 'system', 'games', 'cmd', 'paint'] as const;
+export const desktopApps = [
+	...apps,
+	'traffic',
+	'system',
+	'games',
+	'cmd',
+	'paint',
+	'editor',
+	'calc',
+	'recycle',
+] as const;
 export const labTabs = ['maze', 'red', 'schedule'] as const;
 export type LabTab = (typeof labTabs)[number];
 export type DesktopTarget =
 	| { id: 'explorer' | 'reader'; slug?: string }
 	| { id: 'labs'; tab?: LabTab }
 	| { id: 'games'; game?: GameId }
-	| { id: 'about' | 'traffic' | 'system' | 'cmd' | 'paint' };
+	| { id: 'about' | 'traffic' | 'system' | 'cmd' | 'paint' | 'editor' | 'calc' | 'recycle' };
 
 export function desktopTarget(params: URLSearchParams, manifest: LabworkManifest): DesktopTarget | null {
 	if (params.get('mode') === 'classic') return null;
@@ -29,10 +39,13 @@ const appAliases: Record<App, string[]> = {
 	explorer: ['项目', '浏览', '资源管理器', 'projects', 'files', 'explorer'],
 	reader: ['文章', '专题', '阅读', 'article', 'documents', 'reader'],
 	labs: ['实验', 'labs', 'simulation'],
-	about: ['个人简介', '关于', 'notepad', 'about'],
+	about: ['个人简介', '关于', 'about'],
 	system: ['系统', '电脑属性', 'system info', 'control panel'],
 	games: ['游戏中心', 'games', 'game center'],
 	cmd: ['cmd', 'cmd.exe', '终端', '命令', 'terminal'],
+	editor: ['记事本', '文本', 'notepad', 'editor', 'text'],
+	calc: ['计算器', 'calc', 'programmer', '程序员'],
+	recycle: ['回收站', '垃圾桶', 'trash', 'recycle'],
 	paint: ['画图', 'paint', '画板'],
 	traffic: ['流量', '统计', '访客', '联网', 'traffic', 'network', 'stats'],
 };

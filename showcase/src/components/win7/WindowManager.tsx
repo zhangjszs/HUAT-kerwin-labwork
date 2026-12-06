@@ -1,9 +1,13 @@
-import { useEffect, useRef, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useRef, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
 import Icon from './Icons';
 import { workspacePoint } from './workspace-point';
-import { labels, type App, type Translate } from './model';
+import { labels, type Translate, type WindowState } from './model';
+import './window-sizing.css';
 
-export type WindowState = { id: App; x: number; y: number; minimized: boolean; maximized: boolean };
+export type { WindowState } from './model';
+
+const resizeDirections = ['n', 'ne', 'e', 'se', 's', 'sw', 'w', 'nw'] as const;
+type ResizeDirection = (typeof resizeDirections)[number];
 
 type Props = {
 	window: WindowState;
@@ -17,6 +21,91 @@ type Props = {
 	children: ReactNode;
 };
 
+function clamp(value: number, min: number, max: number) {
+	return Math.max(min, Math.min(value, max));
+}
+
+function resizeAxis(start: number, size: number, delta: number, limit: number, minimum: number, edge: number) {
+	const min = Math.min(limit, minimum);
+	const near = clamp(start, 0, limit - min);
+	const far = clamp(start + size, near + min, limit);
+	if (edge < 0) return [clamp(near + delta, 0, far - min), far] as const;
+	if (edge > 0) return [near, clamp(far + delta, near + min, limit)] as const;
+	return [near, far] as const;
+}
+
+function gestureOrigin(event: PointerEvent<HTMLElement>) {
+	if (event.button !== 0 || !event.isPrimary || matchMedia('(max-width: 640px)').matches) return null;
+	const frame = event.currentTarget.closest<HTMLElement>('.aero-window');
+	const area = frame?.parentElement;
+	if (!frame || !area || getComputedStyle(frame).position !== 'absolute') return null;
+	const width = area.clientWidth;
+	const height = area.clientHeight;
+	const point = workspacePoint(area, event.clientX, event.clientY);
+	if (!point || !width || !height) return null;
+	return {
+		area,
+		width,
+		height,
+		point,
+		left: frame.offsetLeft,
+		top: frame.offsetTop,
+		frameWidth: frame.offsetWidth,
+		frameHeight: frame.offsetHeight,
+	};
+}
+
+function trackPointer(
+	area: HTMLElement,
+	id: number,
+	handlers: {
+		move: (event: globalThis.PointerEvent, capture: () => void) => void;
+		end: (event: globalThis.PointerEvent | null) => void;
+	},
+	eagerCapture: boolean
+) {
+	function capture() {
+		if (!area.hasPointerCapture(id)) area.setPointerCapture(id);
+	}
+	function cleanup() {
+		window.removeEventListener('pointermove', move, true);
+		window.removeEventListener('pointerup', stop, true);
+		window.removeEventListener('pointercancel', stop, true);
+		window.removeEventListener('keydown', key, true);
+		window.removeEventListener('blur', cancel);
+		window.removeEventListener('resize', cancel);
+		area.removeEventListener('lostpointercapture', stop);
+		if (area.hasPointerCapture(id)) area.releasePointerCapture(id);
+	}
+	function move(event: globalThis.PointerEvent) {
+		if (event.pointerId === id) handlers.move(event, capture);
+	}
+	function stop(event: globalThis.PointerEvent) {
+		if (event.pointerId !== id) return;
+		cleanup();
+		handlers.end(event.type === 'pointerup' ? event : null);
+	}
+	function cancel() {
+		cleanup();
+		handlers.end(null);
+	}
+	function key(event: KeyboardEvent) {
+		if (event.key !== 'Escape') return;
+		event.preventDefault();
+		event.stopImmediatePropagation();
+		cancel();
+	}
+	window.addEventListener('pointermove', move, true);
+	window.addEventListener('pointerup', stop, true);
+	window.addEventListener('pointercancel', stop, true);
+	window.addEventListener('keydown', key, true);
+	window.addEventListener('blur', cancel);
+	window.addEventListener('resize', cancel);
+	area.addEventListener('lostpointercapture', stop);
+	if (eagerCapture) capture();
+	return cleanup;
+}
+
 export default function WindowManager({
 	window: win,
 	order,
@@ -28,100 +117,142 @@ export default function WindowManager({
 	onSnapPreview,
 	children,
 }: Props) {
-	const dragCleanup = useRef<(() => void) | null>(null);
-	useEffect(() => () => dragCleanup.current?.(), []);
+	const gestureCleanup = useRef<(() => void) | null>(null);
+	const previewCallback = useRef(onSnapPreview);
+	previewCallback.current = onSnapPreview;
+	useEffect(
+		() => () => {
+			if (!gestureCleanup.current) return;
+			gestureCleanup.current();
+			previewCallback.current(false);
+		},
+		[]
+	);
 
 	function startDrag(event: PointerEvent<HTMLDivElement>) {
-		if (
-			event.button !== 0 ||
-			!event.isPrimary ||
-			dragCleanup.current ||
-			win.maximized ||
-			matchMedia('(max-width: 640px)').matches ||
-			(event.target as Element).closest('button')
-		)
-			return;
-		const frame = event.currentTarget.closest<HTMLElement>('.aero-window');
-		const area = frame?.parentElement;
-		if (!frame || !area || getComputedStyle(frame).position !== 'absolute') return;
-		const width = area.clientWidth;
-		const height = area.clientHeight;
-		if (!width || !height) return;
-		const origin = workspacePoint(area, event.clientX, event.clientY);
+		if (gestureCleanup.current || win.maximized || (event.target as Element).closest('button')) return;
+		const origin = gestureOrigin(event);
 		if (!origin) return;
-		const start = { ...origin, left: frame.offsetLeft, top: frame.offsetTop };
-		const right = Math.max(0, width - frame.offsetWidth);
-		const bottom = Math.max(0, height - frame.offsetHeight);
-		const id = event.pointerId;
+		const { area, width, height, point, left, top, frameWidth, frameHeight } = origin;
+		const right = Math.max(0, width - frameWidth);
+		const bottom = Math.max(0, height - frameHeight);
+		const atTop = (p: { x: number; y: number }) => p.x >= 0 && p.x <= width && Math.abs(p.y) <= 14;
 		let moved = false;
-		const workspace = area;
-		const atTop = ({ x, y }: { x: number; y: number }) => x >= 0 && x <= width && Math.abs(y) <= 14;
-		// Keep capture on the workspace even if activation moves the window in the DOM.
-		workspace.setPointerCapture(id);
-		function move(e: globalThis.PointerEvent) {
-			if (e.pointerId !== id) return;
-			const current = workspacePoint(workspace, e.clientX, e.clientY);
-			if (!current) {
-				onSnapPreview(false);
-				return;
-			}
-			const dx = current.x - start.x;
-			const dy = current.y - start.y;
-			moved ||= Math.hypot(dx, dy) >= 4;
-			if (!moved) return;
-			const snap = atTop(current);
-			onSnapPreview(snap);
-			if (snap) return;
+
+		function apply(p: { x: number; y: number }) {
 			update({
-				x: (Math.max(0, Math.min(start.left + dx, right)) / width) * 100,
-				y: (Math.max(0, Math.min(start.top + dy, bottom)) / height) * 100,
+				x: (clamp(left + p.x - point.x, 0, right) / width) * 100,
+				y: (clamp(top + p.y - point.y, 0, bottom) / height) * 100,
 			});
 		}
-		function cleanup() {
-			workspace.removeEventListener('pointermove', move);
-			workspace.removeEventListener('pointerup', stop);
-			workspace.removeEventListener('pointercancel', stop);
-			workspace.removeEventListener('lostpointercapture', stop);
-			window.removeEventListener('keydown', cancel, true);
-			onSnapPreview(false);
-			if (workspace.hasPointerCapture(id)) workspace.releasePointerCapture(id);
-			dragCleanup.current = null;
-		}
-		function stop(e: globalThis.PointerEvent) {
-			if (e.pointerId !== id) return;
-			const current = e.type === 'pointerup' && workspacePoint(workspace, e.clientX, e.clientY);
-			cleanup();
-			if (moved && current && atTop(current)) {
-				update({ x: win.x, y: win.y, maximized: true });
-				onSnap();
-			}
-		}
-		function cancel(e: KeyboardEvent) {
-			if (e.key !== 'Escape') return;
-			e.preventDefault();
-			e.stopImmediatePropagation();
-			cleanup();
-		}
-		dragCleanup.current = cleanup;
-		window.addEventListener('keydown', cancel, true);
-		workspace.addEventListener('pointermove', move);
-		workspace.addEventListener('pointerup', stop);
-		workspace.addEventListener('pointercancel', stop);
-		workspace.addEventListener('lostpointercapture', stop);
+
+		gestureCleanup.current = trackPointer(
+			area,
+			event.pointerId,
+			{
+				move(e, capture) {
+					const current = workspacePoint(area, e.clientX, e.clientY);
+					if (!current) return onSnapPreview(false);
+					if (!moved) {
+						if (Math.hypot(current.x - point.x, current.y - point.y) < 4) return;
+						moved = true;
+						// Capture only once dragging: short clicks must still reach the caption for dblclick.
+						capture();
+					}
+					const snap = atTop(current);
+					onSnapPreview(snap);
+					if (!snap) apply(current);
+				},
+				end(e) {
+					gestureCleanup.current = null;
+					onSnapPreview(false);
+					if (!moved) return;
+					const current = e && workspacePoint(area, e.clientX, e.clientY);
+					if (!current) {
+						update({ x: win.x, y: win.y });
+					} else if (atTop(current)) {
+						update({ x: win.x, y: win.y, maximized: true });
+						onSnap();
+					} else {
+						apply(current);
+					}
+				},
+			},
+			false
+		);
 	}
 
+	function startResize(event: PointerEvent<HTMLSpanElement>, direction: ResizeDirection) {
+		if (gestureCleanup.current || win.maximized) return;
+		const origin = gestureOrigin(event);
+		if (!origin) return;
+		event.preventDefault();
+		const { area, width, height, point, left, top, frameWidth, frameHeight } = origin;
+		const previous = { x: win.x, y: win.y, width: win.width, height: win.height };
+		let changed = false;
+
+		function apply(e: globalThis.PointerEvent) {
+			const current = workspacePoint(area, e.clientX, e.clientY);
+			if (!current) return false;
+			const dx = current.x - point.x;
+			const dy = current.y - point.y;
+			if (!changed && Math.hypot(dx, dy) < 1) return true;
+			const xEdge = direction.includes('w') ? -1 : direction.includes('e') ? 1 : 0;
+			const yEdge = direction.includes('n') ? -1 : direction.includes('s') ? 1 : 0;
+			const [x1, x2] = resizeAxis(left, frameWidth, dx, width, 320, xEdge);
+			const [y1, y2] = resizeAxis(top, frameHeight, dy, height, 220, yEdge);
+			changed = true;
+			update({
+				x: (x1 / width) * 100,
+				y: (y1 / height) * 100,
+				width: ((x2 - x1) / width) * 100,
+				height: ((y2 - y1) / height) * 100,
+			});
+			return true;
+		}
+
+		gestureCleanup.current = trackPointer(
+			area,
+			event.pointerId,
+			{
+				move: apply,
+				end(e) {
+					gestureCleanup.current = null;
+					if ((!e || !apply(e)) && changed) update(previous);
+				},
+			},
+			true
+		);
+	}
+
+	const sized = win.width !== undefined && win.height !== undefined;
+	const style = {
+		left: `${win.x}%`,
+		top: `${win.y}%`,
+		zIndex: order,
+		'--aero-sized-width': sized ? `${win.width}%` : undefined,
+		'--aero-sized-height': sized ? `${win.height}%` : undefined,
+	} as CSSProperties;
 	return (
 		<section
 			className="aero-window"
 			hidden={win.minimized}
 			data-app={win.id}
 			data-maximized={win.maximized}
+			data-window-sized={sized || undefined}
 			aria-labelledby={`caption-${win.id}`}
 			onPointerDownCapture={activate}
 			onFocusCapture={activate}
-			style={{ left: `${win.x}%`, top: `${win.y}%`, zIndex: order }}
+			style={style}
 		>
-			<div className="aero-caption" onPointerDown={startDrag}>
+			<div
+				className="aero-caption"
+				onPointerDown={startDrag}
+				onDoubleClick={(event) => {
+					if ((event.target as Element).closest('button') || matchMedia('(max-width: 640px)').matches) return;
+					update({ maximized: !win.maximized });
+				}}
+			>
 				<span id={`caption-${win.id}`}>
 					<Icon name={win.id} />
 					{t(...labels[win.id])}
@@ -143,6 +274,16 @@ export default function WindowManager({
 				</div>
 			</div>
 			<div className="aero-body">{children}</div>
+			{!win.maximized &&
+				resizeDirections.map((direction) => (
+					<span
+						key={direction}
+						className="aero-resize"
+						data-resize={direction}
+						aria-hidden="true"
+						onPointerDown={(event) => startResize(event, direction)}
+					/>
+				))}
 		</section>
 	);
 }

@@ -1,0 +1,140 @@
+.aero-clock-flyout {
+	width: 100%;
+	box-sizing: border-box;
+	border: 1px solid #6586a2;
+	border-radius: 0.45rem;
+	box-shadow:
+		0 0 0 1px #e1f6ff,
+		0 13px 23px #06274270;
+	background: linear-gradient(#f7fbff, #dceaf6);
+	color: #14354f;
+	font-size: 0.8rem;
+	line-height: 1.2;
+}
+.aero-clock-flyout :is(.aero-clock-header, .aero-clock-pager, .aero-clock-today) button {
+	min-width: 1.75rem;
+	min-height: 1.55rem;
+	padding: 0.1rem 0.4rem;
+	border: 1px solid #abc1d3;
+	border-radius: 0.25rem;
+	background: linear-gradient(#fff, #e4f0f8);
+	color: #133b58;
+}
+.aero-clock-flyout button:focus-visible {
+	outline: 2px solid #214f76;
+	outline-offset: 1px;
+}
+.aero-clock-flyout :is(.aero-clock-header, .aero-clock-pager, .aero-clock-today) button:hover {
+	background: #cce6fd;
+}
+.aero-clock-header,
+.aero-clock-pager {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 0.25rem;
+}
+.aero-clock-header {
+	padding: 0.3rem 0.55rem;
+	border-bottom: 1px solid #9eb9cf;
+	background: linear-gradient(#fbfdff, #c5ddf3);
+	border-radius: 0.4rem 0.4rem 0 0;
+}
+.aero-clock-body {
+	display: grid;
+	grid-template-columns: minmax(0, 1.5fr) minmax(3.8rem, 0.85fr);
+	align-items: center;
+	gap: 0.55rem;
+	padding: 0.55rem;
+}
+.aero-clock-face {
+	display: grid;
+	justify-items: center;
+	gap: 0.2rem;
+}
+.aero-clock-face svg {
+	display: block;
+	width: 100%;
+	max-width: 7.5rem;
+}
+.aero-clock-rim {
+	fill: #abc7dd;
+	stroke: #47637f;
+}
+.aero-clock-dial {
+	fill: #fdfefe;
+	stroke: #638399;
+}
+.aero-clock-mark {
+	stroke: #7d9bb0;
+}
+.aero-clock-mark-hour {
+	stroke: #315572;
+	stroke-width: 2;
+}
+.aero-clock-hour,
+.aero-clock-minute {
+	stroke: #153851;
+	stroke-linecap: round;
+}
+.aero-clock-hour {
+	stroke-width: 4;
+}
+.aero-clock-minute {
+	stroke-width: 3;
+}
+.aero-clock-second {
+	stroke: #a42d2e;
+	stroke-width: 1.25;
+}
+.aero-clock-pin {
+	fill: #284f6a;
+}
+.aero-clock-live {
+	font-variant-numeric: tabular-nums;
+	font-weight: 700;
+}
+.aero-clock-pager {
+	margin-bottom: 0.25rem;
+}
+.aero-clock-pager strong {
+	text-align: center;
+}
+.aero-clock-calendar table {
+	width: 100%;
+	table-layout: fixed;
+	border-collapse: separate;
+	border-spacing: 2px;
+	text-align: center;
+	font-variant-numeric: tabular-nums;
+}
+.aero-clock-calendar :is(td, th) {
+	padding: 0.16rem 0;
+	font-size: 0.75rem;
+}
+.aero-clock-calendar th {
+	color: #2a516f;
+}
+.aero-clock-calendar td[data-outside='true'] {
+	color: #5b7386;
+}
+.aero-clock-calendar td[aria-current='date'] {
+	border-radius: 0.2rem;
+	box-shadow: inset 0 0 0 1px #6197ba;
+	background: #c2e5fc;
+	font-weight: 700;
+}
+.aero-clock-today {
+	display: grid;
+	justify-items: center;
+	padding: 0.2rem 0.55rem 0.55rem;
+}
+@media (max-width: 360px) {
+	.aero-clock-body {
+		gap: 0.28rem;
+		padding: 0.45rem;
+	}
+	.aero-clock-calendar :is(td, th) {
+		font-size: 0.68rem;
+	}
+}

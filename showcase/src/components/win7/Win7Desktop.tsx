@@ -5,6 +5,16 @@ import Taskbar from './Taskbar';
 import type { DesktopTarget } from './desktop-target';
 import DesktopContextMenu, { type MenuPoint } from './DesktopContextMenu';
 import { workspacePoint } from './workspace-point';
+import { useMarquee } from './use-marquee';
+import {
+	deleteUserFile,
+	emptyRecycleBin,
+	loadUserFiles,
+	persistUserFiles,
+	restoreUserFile,
+	saveUserFile,
+	type UserFile,
+} from './user-files';
 import Icon from './Icons';
 import BootSplash from './BootSplash';
 import { rememberBoot } from './boot-session';
@@ -17,8 +27,13 @@ import RoomHud from './RoomHud';
 import './room.css';
 import './win7-aero.css';
 import './snap.css';
+import './desktop-extras.css';
 
 const noop = () => {};
+const EditorApp = lazy(() => import('./apps/EditorApp'));
+const CalculatorApp = lazy(() => import('./apps/CalculatorApp'));
+const RecycleBinApp = lazy(() => import('./apps/RecycleBinApp'));
+const Screensaver = lazy(() => import('./Screensaver'));
 const CmdApp = lazy(() => import('./apps/CmdApp'));
 const PaintApp = lazy(() => import('./apps/PaintApp'));
 const GamesApp = lazy(() => import('./apps/games/GamesApp'));
@@ -70,7 +85,16 @@ export default function Win7Desktop({
 	}, []);
 	const [focus, setFocus] = useState(false);
 	const [snapPreview, setSnapPreview] = useState(false);
-	const [menu, setMenu] = useState<MenuPoint | null>(null);
+	const [menu, setMenu] = useState<(MenuPoint & { fileId?: string }) | null>(null);
+	const marquee = useMarquee();
+	const [userFiles, setUserFiles] = useState(() => loadUserFiles());
+	const fileStore = useRef(userFiles);
+	const [editor, setEditor] = useState<{ id: string | null; revision: number }>({ id: null, revision: 0 });
+	const [screensaver, setScreensaver] = useState(false);
+	const [balloon, setBalloon] = useState(false);
+	const balloonSeen = useRef(false);
+	const balloonTimer = useRef(0);
+	const desktopBatch = useRef<App[]>([]);
 	const [refreshing, setRefreshing] = useState(false);
 	const refreshTimer = useRef(0);
 	const workspace = useRef<HTMLDivElement>(null);
@@ -81,7 +105,9 @@ export default function Win7Desktop({
 		if (restore) (menuFocus.current ?? workspace.current)?.focus({ preventScroll: true });
 	}, []);
 	function openMenu(event: MouseEvent<HTMLDivElement>) {
-		if (event.target !== event.currentTarget) return;
+		const fileIcon = (event.target as Element).closest<HTMLElement>('[data-user-file]');
+		const fileId = fileIcon?.dataset.userFile;
+		if (!fileId && event.target !== event.currentTarget) return;
 		const anchor =
 			event.clientX || event.clientY
 				? workspacePoint(event.currentTarget, event.clientX, event.clientY)
@@ -89,7 +115,7 @@ export default function Win7Desktop({
 		if (!anchor) return;
 		event.preventDefault();
 		menuFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-		setMenu(anchor);
+		setMenu({ ...anchor, fileId });
 	}
 	function refreshIcons() {
 		dismissMenu(true);
@@ -125,6 +151,21 @@ export default function Win7Desktop({
 	});
 	const surface = useRef<HTMLDivElement>(null);
 	const [roomOn, setRoomOn] = useState(false);
+	const desktopVisible =
+		!boot && sceneSettled && (roomOn ? roomPhase === 'desktop' : roomPhase === 'room' || roomPhase === 'linked');
+	useEffect(() => {
+		if (!desktopVisible || balloonSeen.current) return;
+		balloonSeen.current = true;
+		try {
+			if (sessionStorage.getItem('labos-network-balloon') === '1') return;
+			sessionStorage.setItem('labos-network-balloon', '1');
+		} catch {
+			/* Optional session storage. */
+		}
+		setBalloon(true);
+		balloonTimer.current = window.setTimeout(() => setBalloon(false), 4500);
+	}, [desktopVisible]);
+	useEffect(() => () => window.clearTimeout(balloonTimer.current), []);
 	const [rendererFailed, setRendererFailed] = useState(false);
 	const [power, setPower] = useState<'on' | 'closing' | 'off' | 'booting'>('on');
 	const powerTimer = useRef<number | undefined>(undefined);
@@ -213,6 +254,7 @@ export default function Win7Desktop({
 	const returnToRoom = useCallback(() => {
 		if (!canReturn) return;
 		setMenu(null);
+		setBalloon(false);
 		if (roomPhase === 'linked') setHoldRoom(false);
 		else setRoomPhase('leaving');
 	}, [canReturn, roomPhase]);
@@ -227,6 +269,7 @@ export default function Win7Desktop({
 				event.defaultPrevented ||
 				event.isComposing ||
 				menu ||
+				screensaver ||
 				surface.current?.querySelector('[data-room-layer]:not([hidden])')
 			)
 				return;
@@ -238,7 +281,7 @@ export default function Win7Desktop({
 		}
 		window.addEventListener('keydown', exit);
 		return () => window.removeEventListener('keydown', exit);
-	}, [focus, menu, roomPhase, canReturn, escape, returnToRoom]);
+	}, [focus, menu, screensaver, roomPhase, canReturn, escape, returnToRoom]);
 	const previousRoomPhase = useRef(roomPhase);
 	useEffect(() => {
 		const previous = previousRoomPhase.current;
@@ -276,7 +319,7 @@ export default function Win7Desktop({
 				...items.filter((item) => item.id !== id),
 				existing
 					? { ...existing, minimized: false }
-					: { id, x: 17 + items.length * 3, y: 6 + items.length * 4, minimized: false, maximized: false },
+					: { id, x: 14 + (items.length % 5) * 3, y: 5 + (items.length % 5) * 2, minimized: false, maximized: false },
 			];
 		});
 		requestAnimationFrame(() =>
@@ -290,6 +333,48 @@ export default function Win7Desktop({
 			requestAnimationFrame(() => surface.current?.querySelector<HTMLButtonElement>(`[data-task="${id}"]`)?.focus());
 	}
 	const active = windows.findLast((win) => !win.minimized)?.id;
+	const desktopShown = active === undefined && windows.some((win) => desktopBatch.current.includes(win.id));
+	function showDesktop() {
+		const visible = windows.filter((item) => !item.minimized);
+		if (visible.length) {
+			desktopBatch.current = visible.map((item) => item.id);
+			setWindows((items) => items.map((item) => (item.minimized ? item : { ...item, minimized: true })));
+			sounds.play('windowClose');
+		} else if (desktopShown) {
+			const restore = desktopBatch.current;
+			desktopBatch.current = [];
+			setWindows((items) => items.map((item) => (restore.includes(item.id) ? { ...item, minimized: false } : item)));
+			sounds.play('windowOpen');
+		}
+	}
+	function persistFiles(next: UserFile[]) {
+		fileStore.current = next;
+		setUserFiles(next);
+		persistUserFiles(next);
+	}
+	function saveFile(id: string | null, title: string, body: string) {
+		const saved = saveUserFile(fileStore.current, id, title, body);
+		if (!saved) return null;
+		persistFiles(saved.files);
+		setEditor((current) => ({ ...current, id: saved.file.id }));
+		sounds.play('notify');
+		return saved.file;
+	}
+	function removeFile(id: string) {
+		persistFiles(deleteUserFile(fileStore.current, id));
+		if (id === editor.id) close('editor');
+		else sounds.play('notify');
+	}
+	function openEditor(id: string | null) {
+		setEditor((current) =>
+			id === current.id && windows.some((win) => win.id === 'editor') ? current : { id, revision: current.revision + 1 }
+		);
+		launch('editor');
+	}
+	function wakeScreensaver() {
+		setScreensaver(false);
+		requestAnimationFrame(() => surface.current?.querySelector<HTMLButtonElement>('.aero-start')?.focus());
+	}
 	function activate(id: App) {
 		setWindows((items) => {
 			const item = items.find((win) => win.id === id);
@@ -297,16 +382,21 @@ export default function Win7Desktop({
 		});
 	}
 	function close(id: App) {
+		desktopBatch.current = desktopBatch.current.filter((item) => item !== id);
+		if (id === 'editor') setEditor((current) => ({ id: null, revision: current.revision + 1 }));
 		sounds.play('windowClose');
 		setSelection((target) => (target?.id === id ? null : target));
 		setWindows((items) => items.filter((item) => item.id !== id));
 		requestAnimationFrame(() =>
 			surface.current
-				?.querySelector<HTMLButtonElement>(!apps.some((app) => app === id) ? '.aero-start' : `[data-launch="${id}"]`)
+				?.querySelector<HTMLButtonElement>(
+					apps.some((app) => app === id) || id === 'recycle' ? `[data-launch="${id}"]` : '.aero-start'
+				)
 				?.focus()
 		);
 	}
 	function openTarget(target: DesktopTarget) {
+		if (target.id === 'editor') return openEditor(null);
 		setSelection(target);
 		launch(target.id);
 	}
@@ -352,10 +442,24 @@ export default function Win7Desktop({
 		sounds.play('notify');
 		requestAnimationFrame(() => surface.current?.querySelector<HTMLButtonElement>('[data-launch=explorer]')?.focus());
 	}
+	const deleted = userFiles.filter((file) => file.deletedAt !== null);
+	const activeFiles = userFiles.filter((file) => file.deletedAt === null);
+	const editorFile = activeFiles.find((file) => file.id === editor.id) ?? null;
 	return (
 		<main className="retro-home" data-view={focus ? 'focus' : 'desk'}>
 			{boot && <BootSplash t={t} ready={sceneSettled} begin={beginScene} finish={finishBoot} />}
-			<div className="retro-shell" inert={boot}>
+			{screensaver && (
+				<Suspense
+					fallback={
+						<button type="button" className="aero-screensaver-loading" onClick={wakeScreensaver}>
+							{t('正在启动屏保。点击取消。', 'Starting screensaver. Click to cancel.')}
+						</button>
+					}
+				>
+					<Screensaver lang={preferences.lang} onWake={wakeScreensaver} />
+				</Suspense>
+			)}
+			<div className="retro-shell" inert={boot || screensaver}>
 				<header className="retro-heading">
 					<div>
 						<small>HUAT / COMPUTER SCIENCE / ARCHIVE</small>
@@ -428,15 +532,20 @@ export default function Win7Desktop({
 								tabIndex={0}
 								aria-label={t('桌面工作区', 'Desktop workspace')}
 								onContextMenu={openMenu}
+								{...marquee.handlers}
 								onKeyDown={(event) => {
+									const target = event.target as HTMLElement;
+									const fileId = target.dataset.userFile;
 									if (
-										event.target !== event.currentTarget ||
+										(!fileId && target !== event.currentTarget) ||
 										!(event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10'))
 									)
 										return;
 									event.preventDefault();
-									menuFocus.current = event.currentTarget;
-									setMenu({ x: 8, y: 8 });
+									menuFocus.current = target;
+									const rect = target.getBoundingClientRect();
+									const anchor = fileId ? workspacePoint(event.currentTarget, rect.left, rect.bottom) : { x: 8, y: 8 };
+									if (anchor) setMenu({ ...anchor, fileId });
 								}}
 								onClickCapture={(event) => {
 									const target = event.target as Element;
@@ -459,13 +568,22 @@ export default function Win7Desktop({
 								)}
 								<div className="aero-icons" data-refreshing={refreshing}>
 									{apps.map((id) => (
-										<button type="button" key={id} data-launch={id} onClick={() => launch(id)}>
+										<button
+											type="button"
+											key={id}
+											data-launch={id}
+											data-desktop-icon={id}
+											data-selected={marquee.selected.has(id)}
+											onClick={() => launch(id)}
+										>
 											<Icon name={id} />
 											{t(...labels[id])}
 										</button>
 									))}
 									<a
 										href={manifest.homepage}
+										data-desktop-icon="home"
+										data-selected={marquee.selected.has('home')}
 										target="_blank"
 										rel="noopener noreferrer"
 										title={t('个人主页', 'Personal homepage')}
@@ -473,11 +591,57 @@ export default function Win7Desktop({
 										<Icon name="home" />
 										{t('个人主页', 'Homepage')}
 									</a>
-									<a href={manifest.source} target="_blank" rel="noopener noreferrer">
+									<a
+										href={manifest.source}
+										target="_blank"
+										rel="noopener noreferrer"
+										data-desktop-icon="source"
+										data-selected={marquee.selected.has('source')}
+									>
 										<Icon name="github" />
 										GitHub
 									</a>
+									<button
+										type="button"
+										data-launch="recycle"
+										data-desktop-icon="recycle"
+										data-full={deleted.length > 0}
+										data-selected={marquee.selected.has('recycle')}
+										onClick={() => launch('recycle')}
+									>
+										<Icon name={deleted.length ? 'recycle-full' : 'recycle'} />
+										{t(...labels.recycle)}
+									</button>
 								</div>
+								{activeFiles.length > 0 && (
+									<div className="aero-doc-icons" aria-label={t('我的文本文档', 'My text documents')}>
+										{activeFiles.map((file) => (
+											<button
+												type="button"
+												key={file.id}
+												data-desktop-icon={`file:${file.id}`}
+												data-user-file={file.id}
+												data-selected={marquee.selected.has(`file:${file.id}`)}
+												title={file.title}
+												onClick={() => openEditor(file.id)}
+											>
+												<Icon name="document" /> <small>{file.title}</small>
+											</button>
+										))}
+									</div>
+								)}
+								{marquee.box && (
+									<div
+										className="aero-marquee"
+										style={{
+											left: marquee.box.x,
+											top: marquee.box.y,
+											width: marquee.box.width,
+											height: marquee.box.height,
+										}}
+										aria-hidden="true"
+									/>
+								)}
 								{windows.map((win, index) => (
 									<WindowManager
 										key={win.id}
@@ -553,6 +717,38 @@ export default function Win7Desktop({
 												<PaintApp t={t} play={sounds.play} />
 											</Suspense>
 										)}
+										{win.id === 'editor' && (
+											<Suspense fallback={loadingWindow}>
+												<EditorApp
+													key={editor.revision}
+													lang={preferences.lang}
+													file={editorFile}
+													onSave={saveFile}
+													onDelete={removeFile}
+												/>
+											</Suspense>
+										)}
+										{win.id === 'calc' && (
+											<Suspense fallback={loadingWindow}>
+												<CalculatorApp lang={preferences.lang} play={sounds.play} />
+											</Suspense>
+										)}
+										{win.id === 'recycle' && (
+											<Suspense fallback={loadingWindow}>
+												<RecycleBinApp
+													lang={preferences.lang}
+													files={deleted}
+													onRestore={(id) => {
+														persistFiles(restoreUserFile(fileStore.current, id));
+														sounds.play('notify');
+													}}
+													onEmpty={() => {
+														persistFiles(emptyRecycleBin(fileStore.current));
+														sounds.play('notify');
+													}}
+												/>
+											</Suspense>
+										)}
 										{win.id === 'traffic' && (
 											<Suspense fallback={loadingWindow}>
 												<TrafficApp manifest={manifest} t={t} openPage={openTrafficPage} />
@@ -567,6 +763,19 @@ export default function Win7Desktop({
 										anchor={menu}
 										dismiss={dismissMenu}
 										refresh={refreshIcons}
+										newFile={() => {
+											dismissMenu(false);
+											openEditor(null);
+										}}
+										removeFile={
+											menu.fileId
+												? () => {
+														dismissMenu(false);
+														removeFile(menu.fileId!);
+														workspace.current?.focus();
+													}
+												: undefined
+										}
 										wallpaper={() => {
 											dismissMenu(true);
 											switchWallpaper();
@@ -582,6 +791,15 @@ export default function Win7Desktop({
 								manifest={manifest}
 								openTarget={openTarget}
 								t={t}
+								lang={preferences.lang}
+								showDesktop={showDesktop}
+								desktopShown={desktopShown}
+								balloon={balloon}
+								closeBalloon={() => setBalloon(false)}
+								startScreensaver={() => {
+									setBalloon(false);
+									setScreensaver(true);
+								}}
 								windows={windows}
 								active={active}
 								launch={launch}

@@ -10,6 +10,8 @@ export default function DesktopContextMenu({
 	refresh,
 	wallpaper,
 	properties,
+	newFile,
+	removeFile,
 }: {
 	t: Translate;
 	anchor: MenuPoint;
@@ -17,6 +19,8 @@ export default function DesktopContextMenu({
 	refresh: () => void;
 	wallpaper: () => void;
 	properties: () => void;
+	newFile: () => void;
+	removeFile?: () => void;
 }) {
 	const menu = useRef<HTMLDivElement>(null);
 	useLayoutEffect(() => {
@@ -79,15 +83,26 @@ export default function DesktopContextMenu({
 				items[next]?.focus();
 			}}
 		>
-			<button type="button" role="menuitem" onClick={refresh}>
-				{t('刷新', 'Refresh')}
-			</button>
-			<button type="button" role="menuitem" onClick={wallpaper}>
-				{t('切换壁纸', 'Switch wallpaper')}
-			</button>
-			<button type="button" role="menuitem" onClick={properties}>
-				{t('系统属性', 'System Properties')}
-			</button>
+			{removeFile ? (
+				<button type="button" role="menuitem" onClick={removeFile}>
+					{t('移入回收站', 'Move to Recycle Bin')}
+				</button>
+			) : (
+				<>
+					<button type="button" role="menuitem" onClick={refresh}>
+						{t('刷新', 'Refresh')}
+					</button>
+					<button type="button" role="menuitem" onClick={wallpaper}>
+						{t('切换壁纸', 'Switch wallpaper')}
+					</button>
+					<button type="button" role="menuitem" onClick={newFile}>
+						{t('新建文本文档', 'New text document')}
+					</button>
+					<button type="button" role="menuitem" onClick={properties}>
+						{t('系统属性', 'System Properties')}
+					</button>
+				</>
+			)}
 		</div>
 	);
 }

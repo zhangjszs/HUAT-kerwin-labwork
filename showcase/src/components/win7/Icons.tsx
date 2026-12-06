@@ -14,7 +14,10 @@ export type IconName =
 	| 'scan'
 	| 'focus'
 	| 'power'
-	| 'network';
+	| 'network'
+	| 'recycle-full'
+	| 'document'
+	| 'screensaver';
 
 export default function Icon({ name }: { name: IconName }) {
 	const id = useId();
@@ -34,8 +37,47 @@ export default function Icon({ name }: { name: IconName }) {
 			<circle cx="26" cy="25" r="1" fill="#76d692" />
 		</>
 	);
+	const bin = (full: boolean) => (
+		<>
+			{full && <path d="m7 11-1-6 9 2 2-4 10 4-2 9Z" fill="#fffce1" stroke="#6f95ad" />}
+			<path d="m7 11 2 16q7 4 14 0l2-16" fill={fill} stroke={line} />
+			<ellipse cx="16" cy="11" rx="9" ry="3" fill="#d6effc" stroke={line} />
+			{full && <path d="m10 10 3-3 9 2v2l-9 1Z" fill="#f8fdff" stroke="#92aec0" />}
+			<path d="m14 17 3-2 3 4-2 1-2-3m3 5-2 3-4-1 1-2 3 1m-5-2 1-4" fill="none" stroke="#26865d" strokeWidth="1.4" />
+		</>
+	);
+	const documentArt = (
+		<>
+			<path d="M7 3h12l6 6v20H7Z" fill={fill} stroke={line} />
+			<path d="M19 3v6h6M11 14h10m-10 4h10m-10 4h8" fill="none" stroke="#36628a" />
+		</>
+	);
 	const art = {
 		network,
+		document: documentArt,
+		editor: documentArt,
+		recycle: bin(false),
+		'recycle-full': bin(true),
+		calc: (
+			<>
+				<rect x="6" y="2.5" width="20" height="27" rx="3" fill={fill} stroke={line} />
+				<rect x="9" y="6" width="14" height="6" rx="1" fill="#d2f2d5" stroke="#376a61" />
+				<path
+					d="M10 16h2m3 0h2m3 0h2m-12 4h2m3 0h2m3 0h2m-12 4h2m3 0h2m3 0h2"
+					stroke={line}
+					strokeWidth="2.3"
+					strokeLinecap="round"
+				/>
+			</>
+		),
+		screensaver: (
+			<>
+				<rect x="2.5" y="4" width="27" height="20" rx="2.5" fill={fill} stroke={line} />
+				<rect x="5" y="7" width="22" height="14" rx="1" fill="#10213c" />
+				<path d="M16 10v8m-4-4h8m3-4h2m-16 8h2" stroke="#effaff" />
+				<path d="M16 24v4m-6 0h12" stroke={line} strokeWidth="2" />
+			</>
+		),
 		traffic: network,
 		cmd: (
 			<>

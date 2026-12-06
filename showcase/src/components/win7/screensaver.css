@@ -1,0 +1,57 @@
+.aero-screensaver {
+	position: fixed;
+	z-index: 2147483000;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	overflow: hidden;
+	outline: 0;
+	background: #02050c;
+	color: #e3efff;
+	cursor: none;
+}
+.aero-screensaver canvas {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+}
+.aero-screensaver > div {
+	position: relative;
+	max-width: calc(100% - 2rem);
+	padding: 1.4rem;
+	border-radius: 0.5rem;
+	background: #02050ccc;
+	text-align: center;
+	pointer-events: none;
+}
+.aero-screensaver p {
+	margin: 0 0 0.5rem;
+	font:
+		600 clamp(1.3rem, 5vw, 2.4rem) / 1.2 system-ui,
+		sans-serif;
+	letter-spacing: 0.14em;
+}
+.aero-screensaver span {
+	font:
+		400 0.95rem / 1.45 system-ui,
+		sans-serif;
+}
+
+.aero-screensaver .aero-lock-label {
+	display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.aero-screensaver {
+		background: radial-gradient(ellipse at 50% 15%, #274b79, #071021 75%);
+	}
+	.aero-screensaver canvas {
+		display: none;
+	}
+	.aero-screensaver .aero-lock-label {
+		display: block;
+		margin-block-end: 0.55rem;
+	}
+}

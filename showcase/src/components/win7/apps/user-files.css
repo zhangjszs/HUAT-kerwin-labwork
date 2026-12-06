@@ -1,0 +1,109 @@
+.aero-user-files {
+	box-sizing: border-box;
+	min-inline-size: 0;
+	padding: clamp(0.45rem, 2vw, 0.8rem);
+}
+
+.aero-editor {
+	display: flex;
+	flex-direction: column;
+	gap: 0.55rem;
+	block-size: 100%;
+	min-block-size: min(18rem, 65dvh);
+}
+
+.aero-editor .aero-editor-title {
+	display: flex;
+	gap: 0.45rem;
+	align-items: center;
+}
+
+.aero-editor-title input {
+	flex: 1;
+	box-sizing: border-box;
+	min-inline-size: 0;
+}
+
+.aero-editor textarea {
+	flex: 1;
+	box-sizing: border-box;
+	inline-size: 100%;
+	min-inline-size: 0;
+	min-block-size: 6rem;
+	padding: 0.45rem;
+	border: 1px solid #8aaac3;
+	border-radius: 0.2rem;
+	background: #fff;
+	color: #162e40;
+	font:
+		0.9rem/1.55 Consolas,
+		'Courier New',
+		monospace;
+	resize: none;
+}
+
+.aero-user-file-tools,
+.aero-editor-count {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem 0.7rem;
+	align-items: center;
+}
+
+.aero-user-file-tools > button {
+	min-block-size: 2rem;
+}
+
+.aero-editor-count {
+	font-size: 0.82rem;
+}
+
+.aero-editor-count[data-over-limit='true'] {
+	color: #ad1921;
+	font-weight: 700;
+}
+
+.aero-user-files :is(input, textarea, button):focus-visible {
+	outline: 2px solid #206499;
+	outline-offset: 1px;
+}
+
+.aero-recycle-confirm {
+	margin: 0.5rem 0;
+	padding: 0.5rem;
+	border: 1px solid #a4661b;
+	border-radius: 0.2rem;
+	background: #fff5dc;
+	color: #553713;
+}
+
+.aero-user-files .aero-recycle-list {
+	display: grid;
+	gap: 0.4rem;
+	padding: 0;
+	list-style: none;
+}
+
+.aero-recycle-list > li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.4rem;
+	padding: 0.45rem;
+	border: 1px solid #92b0c7;
+	border-radius: 0.2rem;
+	background: #edf6ff;
+	color: #142d43;
+}
+
+.aero-recycle-name {
+	flex: 1 1 5rem;
+	min-inline-size: 0;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+.aero-recycle-list time {
+	font-size: 0.8rem;
+	overflow-wrap: anywhere;
+}

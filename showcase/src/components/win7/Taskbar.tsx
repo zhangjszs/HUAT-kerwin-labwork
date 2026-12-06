@@ -1,12 +1,19 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { apps, labels, workstationLabel, type App, type Translate } from './model';
+import { apps, labels, workstationLabel, type App, type Locale, type Translate } from './model';
 import Icon from './Icons';
+import ClockFlyout from './ClockFlyout';
 import type { LabworkManifest } from '../../lib/labwork-manifest';
 import { desktopSearchIndex, searchDesktop, type DesktopTarget } from './desktop-target';
 import type { WindowState } from './WindowManager';
 
 type Props = {
 	t: Translate;
+	lang: Locale;
+	showDesktop: () => void;
+	desktopShown: boolean;
+	startScreensaver: () => void;
+	balloon: boolean;
+	closeBalloon: () => void;
 	manifest: LabworkManifest;
 	openTarget: (target: DesktopTarget) => void;
 	windows: WindowState[];
@@ -28,6 +35,12 @@ type Props = {
 
 export default function Taskbar({
 	t,
+	lang,
+	showDesktop,
+	desktopShown,
+	startScreensaver,
+	balloon,
+	closeBalloon,
 	manifest,
 	openTarget,
 	windows,
@@ -49,6 +62,31 @@ export default function Taskbar({
 	const [start, setStart] = useState(false);
 	const [query, setQuery] = useState('');
 	const [choice, setChoice] = useState(0);
+	const [clockOpen, setClockOpen] = useState(false);
+	const clockButton = useRef<HTMLButtonElement>(null);
+	const clockPanel = useRef<HTMLDivElement>(null);
+	function dismissClock(restore = false) {
+		setClockOpen(false);
+		if (restore) clockButton.current?.focus();
+	}
+	useEffect(() => {
+		if (!clockOpen) return;
+		function outside(event: PointerEvent) {
+			if (!(event.target instanceof Node)) return;
+			if (!clockPanel.current?.contains(event.target) && !clockButton.current?.contains(event.target)) dismissClock();
+		}
+		function escape(event: KeyboardEvent) {
+			if (event.key !== 'Escape' || event.defaultPrevented) return;
+			event.preventDefault();
+			dismissClock(true);
+		}
+		window.addEventListener('pointerdown', outside);
+		window.addEventListener('keydown', escape, true);
+		return () => {
+			window.removeEventListener('pointerdown', outside);
+			window.removeEventListener('keydown', escape, true);
+		};
+	}, [clockOpen]);
 	const searchBox = useRef<HTMLInputElement>(null);
 	const resultsId = useId();
 	// Cache the normalized index across keystrokes; language only changes with its label.
@@ -102,7 +140,7 @@ export default function Taskbar({
 				type="button"
 				onClick={() => {
 					setStart(false);
-					launch(id);
+					openTarget({ id });
 				}}
 			>
 				<Icon name={id} /> {t(...labels[id])}
@@ -120,6 +158,7 @@ export default function Taskbar({
 				aria-controls="aero-start-menu"
 				onClick={() => {
 					if (!start) {
+						dismissClock();
 						setQuery('');
 						setChoice(0);
 					}
@@ -161,6 +200,18 @@ export default function Taskbar({
 					</button>
 					{launchEntry('cmd')}
 					{launchEntry('paint')}
+					{launchEntry('editor')}
+					{launchEntry('calc')}
+					{launchEntry('recycle')}
+					<button
+						type="button"
+						onClick={() => {
+							setStart(false);
+							startScreensaver();
+						}}
+					>
+						<Icon name="screensaver" /> {t('启动屏保', 'Screensaver')}
+					</button>
 					{launchEntry('system')}
 					{launchEntry('traffic')}
 					{onReturnRoom && (
@@ -266,14 +317,34 @@ export default function Taskbar({
 						<Icon name="explorer" />
 					</button>
 				)}
-				<button
-					type="button"
-					onClick={() => launch('traffic')}
-					title={t(...labels.traffic)}
-					aria-label={t(...labels.traffic)}
-				>
-					<Icon name="network" />
-				</button>
+				<div className="aero-network-anchor">
+					<button
+						type="button"
+						onClick={() => {
+							closeBalloon();
+							launch('traffic');
+						}}
+						title={t(...labels.traffic)}
+						aria-label={t(...labels.traffic)}
+					>
+						<Icon name="network" />
+					</button>
+					{balloon && (
+						<div className="aero-balloon">
+							<button
+								type="button"
+								aria-label={t('关闭网络通知', 'Dismiss network notification')}
+								onClick={closeBalloon}
+							>
+								×
+							</button>
+							<div role="status">
+								<strong>{t('HUAT-CS-LAB 网络', 'HUAT-CS-LAB Network')}</strong>
+								<span>{t('已连接到机房局域网 (100 Mbps)', 'Connected to the lab network (100 Mbps)')}</span>
+							</div>
+						</div>
+					)}
+				</div>
 				<button type="button" onClick={language} title={t('切换语言', 'Switch language')}>
 					{t('EN', '中文')}
 				</button>
@@ -307,10 +378,38 @@ export default function Taskbar({
 				<a href="/?mode=classic" title={t('经典阅读', 'Classic reading')}>
 					{t('经典', 'Classic')}
 				</a>
-				<time className="aero-clock" dateTime={time.toISOString()} title={time.toLocaleString()}>
-					<span>{hhmm}</span>
-					<span>{date}</span>
-				</time>
+				<button
+					ref={clockButton}
+					type="button"
+					className="aero-clock"
+					aria-label={t('日期和时间', 'Date and time')}
+					aria-expanded={clockOpen}
+					aria-controls="aero-clock-panel"
+					title={time.toLocaleString()}
+					onClick={() => {
+						setStart(false);
+						closeBalloon();
+						setClockOpen(!clockOpen);
+					}}
+				>
+					<time dateTime={time.toISOString()}>
+						<span>{hhmm}</span>
+						<span>{date}</span>
+					</time>
+				</button>
+				{clockOpen && (
+					<div id="aero-clock-panel" className="aero-clock-panel" data-room-layer ref={clockPanel}>
+						<ClockFlyout lang={lang} onClose={() => dismissClock(true)} />
+					</div>
+				)}
+				<button
+					type="button"
+					className="aero-show-desktop"
+					aria-label={t('显示桌面', 'Show desktop')}
+					title={t('显示桌面', 'Show desktop')}
+					aria-pressed={desktopShown}
+					onClick={showDesktop}
+				/>
 			</div>
 		</footer>
 	);
