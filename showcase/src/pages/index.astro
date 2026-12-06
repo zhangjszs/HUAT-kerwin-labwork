@@ -380,3 +380,15 @@ const manifest = await buildLabworkManifest();
 		}
 	}
 </style>
+
+<script>
+	const host = document.querySelector<HTMLElement>('#retro-home');
+	const classic = document.querySelector<HTMLElement>('#classic-home');
+	if (host && classic && new URLSearchParams(location.search).get('mode') !== 'classic') {
+		void import('../components/win7/mount')
+			.then(({ mount }) => mount(host, classic))
+			.catch(() => {
+				// An unavailable client bundle must not hide the static archive.
+			});
+	}
+</script>

@@ -41,7 +41,8 @@ const cover = new URL('/assets/labwork-cover.jpeg', Astro.site);
 <script is:inline>
 	try {
 		const root = document.documentElement;
-		root.classList.toggle('theme-dark', localStorage.getItem('theme') !== 'light');
+		const theme = localStorage.getItem('theme');
+		root.classList.toggle('theme-dark', theme !== 'light' && theme !== 'theme-light');
 		root.lang = localStorage.getItem('preferred-lang') === 'en' ? 'en' : 'zh-CN';
 	} catch {
 		// Keep the default theme and language if storage is unavailable.
