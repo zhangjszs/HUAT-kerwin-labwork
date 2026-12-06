@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import type { RecentLab } from '../recent-labs';
 import type { LabworkManifest } from '../../../lib/labwork-manifest';
 import type { Locale, Translate } from '../model';
 
@@ -45,6 +46,7 @@ export function ArchiveFrame({ url, title, escape }: { url: string; title: strin
 
 export default function ReaderApp({
 	selection,
+	recordRecent,
 	manifest,
 	lang,
 	t,
@@ -52,6 +54,7 @@ export default function ReaderApp({
 	escape,
 }: {
 	manifest: LabworkManifest;
+	recordRecent: (target: RecentLab) => void;
 	selection?: { slug?: string } | null;
 	lang: Locale;
 	t: Translate;
@@ -63,6 +66,10 @@ export default function ReaderApp({
 		if (selection?.slug) setSlug(selection.slug);
 	}, [selection]);
 	const article = manifest.articles.find((item) => item.slug === slug);
+	const articleSlug = article?.slug;
+	useEffect(() => {
+		if (articleSlug) recordRecent({ id: 'reader', slug: articleSlug });
+	}, [articleSlug, recordRecent]);
 	return (
 		<div className="aero-reader">
 			<div className="aero-reader-tools">

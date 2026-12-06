@@ -3,6 +3,7 @@ import type { LabworkManifest } from '../../lib/labwork-manifest';
 import { apps, labels, readPreferences, type App, type Translate } from './model';
 import Taskbar from './Taskbar';
 import type { DesktopTarget } from './desktop-target';
+import { addRecentLab, readRecentLabs, writeRecentLabs, type RecentLab } from './recent-labs';
 import DesktopContextMenu, { type MenuPoint } from './DesktopContextMenu';
 import { workspacePoint } from './workspace-point';
 import { useMarquee } from './use-marquee';
@@ -53,6 +54,9 @@ export default function Win7Desktop({
 }) {
 	const [preferences, setPreferences] = useState(readPreferences);
 	const [scan, setScan] = useState(true);
+	const [recents, setRecents] = useState(() => readRecentLabs(manifest));
+	const recordRecent = useCallback((target: RecentLab) => setRecents((past) => addRecentLab(past, target)), []);
+	useEffect(() => writeRecentLabs(recents), [recents]);
 	const [sounds] = useState(createSounds);
 	const [muted, setMuted] = useState(storedMute);
 	const [wallpaper, setWallpaper] = useState<'harmony' | 'bliss'>(() => {
@@ -396,6 +400,9 @@ export default function Win7Desktop({
 		);
 	}
 	function openTarget(target: DesktopTarget) {
+		if ((target.id === 'explorer' || target.id === 'reader') && target.slug)
+			recordRecent({ id: target.id, slug: target.slug });
+		if (target.id === 'labs' && target.tab) recordRecent({ id: 'labs', tab: target.tab });
 		if (target.id === 'editor') return openEditor(null);
 		setSelection(target);
 		launch(target.id);
@@ -514,7 +521,7 @@ export default function Win7Desktop({
 						tabIndex={-1}
 						data-wallpaper={wallpaper}
 						data-focused={focus}
-						data-scan={scan && !focus && !roomOn}
+						data-scan={scan && !focus}
 						data-dark={preferences.dark}
 						role={focus ? 'dialog' : undefined}
 						aria-modal={focus || undefined}
@@ -656,6 +663,7 @@ export default function Win7Desktop({
 									>
 										{win.id === 'explorer' && (
 											<ExplorerApp
+												recordRecent={recordRecent}
 												selection={selection?.id === 'explorer' && selection.slug ? selection : null}
 												manifest={manifest}
 												lang={preferences.lang}
@@ -666,6 +674,7 @@ export default function Win7Desktop({
 										)}
 										{win.id === 'reader' && (
 											<ReaderApp
+												recordRecent={recordRecent}
 												selection={selection?.id === 'reader' && selection.slug ? selection : null}
 												manifest={manifest}
 												lang={preferences.lang}
@@ -682,6 +691,7 @@ export default function Win7Desktop({
 										{win.id === 'labs' && (
 											<Suspense fallback={loadingWindow}>
 												<SandboxApp
+													recordRecent={recordRecent}
 													selection={selection?.id === 'labs' ? selection : null}
 													t={t}
 													focus={requestFocus}
@@ -788,6 +798,7 @@ export default function Win7Desktop({
 								)}
 							</div>
 							<Taskbar
+								recents={recents}
 								manifest={manifest}
 								openTarget={openTarget}
 								t={t}

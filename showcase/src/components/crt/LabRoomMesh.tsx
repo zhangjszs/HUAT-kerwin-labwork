@@ -5,7 +5,7 @@ import ContactShadows from './ContactShadows';
 import CrtMonitorMesh from './CrtMonitorMesh';
 import DeskDetails from './DeskDetails';
 import RoomLighting from './RoomLighting';
-import { useCrtMaterials, useTrafficMarquee } from './materials';
+import { useCrtMaterials, useLabMarquee } from './materials';
 import { stationXs, worktopY } from './station-layout';
 
 const wood: Block[] = [];
@@ -120,17 +120,9 @@ for (const x of [-9, 0, 9]) {
 	}
 }
 
-export default function LabRoomMesh({
-	dark,
-	statsLabel,
-	popularLabel,
-}: {
-	dark: boolean;
-	statsLabel: string;
-	popularLabel: string;
-}) {
+export default function LabRoomMesh({ dark, lang }: { dark: boolean; lang: 'zh' | 'en' }) {
 	const maps = useCrtMaterials('room');
-	const marquee = useTrafficMarquee(statsLabel, popularLabel);
+	const marquee = useLabMarquee(lang);
 	const invalidate = useThree((state) => state.invalidate);
 	useEffect(() => {
 		invalidate();

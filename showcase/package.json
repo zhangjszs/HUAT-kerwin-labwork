@@ -21,7 +21,7 @@
 		"ci": "npm run format:check && npm run check && npm run build && npm run check-content && npm run check-retro && npm run check-stats && npm run check-games && npm run check-cmd && npm run check-desktop",
 		"check-games": "node --test scripts/check-minesweeper.test.mjs scripts/check-solitaire.test.mjs scripts/check-pairs.test.mjs",
 		"check-cmd": "node --test scripts/check-cmd.test.mjs",
-		"check-desktop": "node --test scripts/check-calculator.test.mjs scripts/check-user-files.test.mjs"
+		"check-desktop": "node --test scripts/check-calculator.test.mjs scripts/check-user-files.test.mjs scripts/check-recent-labs.test.mjs"
 	},
 	"dependencies": {
 		"@astrojs/markdown-remark": "^7.3.0",

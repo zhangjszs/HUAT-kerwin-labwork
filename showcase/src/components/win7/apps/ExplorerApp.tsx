@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import type { RecentLab } from '../recent-labs';
 import type { LabworkManifest } from '../../../lib/labwork-manifest';
 import Icon from '../Icons';
 import { ArchiveFrame } from './ReaderApp';
@@ -35,12 +36,14 @@ export default function ExplorerApp({
 	focus,
 	escape,
 	selection,
+	recordRecent,
 }: {
 	manifest: LabworkManifest;
 	lang: Locale;
 	t: Translate;
 	focus: () => void;
 	escape: () => void;
+	recordRecent: (target: RecentLab) => void;
 	selection?: { slug?: string } | null;
 }) {
 	const [mode, setMode] = useState<ExplorerMode>('domain');
@@ -63,6 +66,11 @@ export default function ExplorerApp({
 	const stacks = useMemo(() => [...new Set(manifest.projects.flatMap((p) => p.tech))].sort(), [manifest]);
 	const scope = groups.find((g) => g.id === folder);
 	const entry = open ? all.find((item) => item.key === open.key) : undefined;
+	const entryKind = entry?.kind;
+	const entrySlug = entry?.item.slug;
+	useEffect(() => {
+		if (entrySlug) recordRecent({ id: entryKind === 'article' ? 'reader' : 'explorer', slug: entrySlug });
+	}, [entryKind, entrySlug, recordRecent]);
 	const lab = entry && open?.lab ? labsFor(entry).find((item) => item.id === open.lab) : undefined;
 	const browsingFolders = !scope && !query.trim() && !tech;
 	const filteredFolders = browsingFolders ? groups : [];

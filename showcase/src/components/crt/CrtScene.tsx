@@ -1,11 +1,10 @@
 import { Canvas } from '@react-three/fiber';
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { useEffect, useRef } from 'react';
 import type { LabworkManifest } from '../../lib/labwork-manifest';
 import type { Locale } from '../win7/model';
 import CrtMonitorMesh from './CrtMonitorMesh';
 import LabRoomMesh from './LabRoomMesh';
 import CurvedScreen from './CurvedScreen';
-import { getStatsSnapshot, subscribeStats } from '../../lib/stats-client';
 import CameraRig from './CameraRig';
 import { roomCamera, roomFov } from './room-framing';
 
@@ -30,18 +29,6 @@ export type SceneProps = {
 export default function CrtScene(props: SceneProps) {
 	const cleanup = useRef<(() => void) | undefined>(undefined);
 	useEffect(() => () => cleanup.current?.(), []);
-	const stats = useSyncExternalStore(subscribeStats, getStatsSnapshot, getStatsSnapshot);
-	const en = props.lang === 'en';
-	const fmt = new Intl.NumberFormat(en ? 'en' : 'zh-CN');
-	const path = stats.topPages.find((entry) =>
-		[...props.manifest.projects, ...props.manifest.articles].some((item) => item.url === entry.path)
-	)?.path;
-	const top = [...props.manifest.projects, ...props.manifest.articles].find((item) => item.url === path)?.title;
-	const scope = stats.mode === 'local' ? (en ? 'LOCAL' : '本地') : en ? 'SITE' : '全站';
-	const statsLabel = en
-		? `HUAT CS-LAB · ${scope} ${fmt.format(stats.totalViews)} · TODAY ${fmt.format(stats.todayViews)}`
-		: `HUAT CS-LAB · ${scope}访问 ${fmt.format(stats.totalViews)} · 今日 ${fmt.format(stats.todayViews)}`;
-	const popularLabel = en ? `TOP COURSE: ${top ?? 'NO DATA'}` : `热门课程：${top ?? '暂无数据'}`;
 	return (
 		<Canvas
 			aria-hidden="true"
@@ -68,7 +55,7 @@ export default function CrtScene(props: SceneProps) {
 				distance={8}
 				decay={2}
 			/>
-			<LabRoomMesh dark={props.dark} statsLabel={statsLabel} popularLabel={popularLabel} />
+			<LabRoomMesh dark={props.dark} lang={props.lang} />
 			<CrtMonitorMesh
 				dark={props.dark}
 				powered={props.powered}

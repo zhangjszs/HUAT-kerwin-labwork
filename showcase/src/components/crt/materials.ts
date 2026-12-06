@@ -97,7 +97,7 @@ export function useCrtMaterials(scope: 'monitor' | 'room' = 'monitor') {
 }
 
 // Sample a small glyph mask into spaced red diodes; textures are replaced only when labels change.
-export function useTrafficMarquee(statsLabel: string, popularLabel: string) {
+export function useLabMarquee(lang: 'zh' | 'en') {
 	const [map, setMap] = useState<CanvasTexture>();
 	useEffect(() => {
 		const mask = document.createElement('canvas');
@@ -113,8 +113,12 @@ export function useTrafficMarquee(statsLabel: string, popularLabel: string) {
 		glyphs.fillStyle = '#fff';
 		glyphs.font = 'bold 20px "Noto Sans CJK SC", "Microsoft YaHei", "PingFang SC", sans-serif';
 		glyphs.textBaseline = 'middle';
-		glyphs.fillText(statsLabel, 7, 13, width - 14);
-		glyphs.fillText(popularLabel, 7, 36, width - 14);
+		const [title, prompt] =
+			lang === 'en'
+				? ['LAB: PROCESS SCHEDULING', 'COMPARE FCFS, SJF & RR']
+				: ['本节实验：进程调度', '请比较 FCFS、SJF 与 RR'];
+		glyphs.fillText(title, 7, 13, width - 14);
+		glyphs.fillText(prompt, 7, 36, width - 14);
 		const alpha = glyphs.getImageData(0, 0, width, height).data;
 
 		pixels.fillStyle = '#200709';
@@ -136,7 +140,7 @@ export function useTrafficMarquee(statsLabel: string, popularLabel: string) {
 		texture.needsUpdate = true;
 		setMap(texture);
 		return () => texture.dispose();
-	}, [statsLabel, popularLabel]);
+	}, [lang]);
 	return map;
 }
 

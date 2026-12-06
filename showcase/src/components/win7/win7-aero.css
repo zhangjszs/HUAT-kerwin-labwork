@@ -355,15 +355,12 @@ html:not(.theme-dark) .retro-home {
 .aero-start-menu :is(button, a) {
 	justify-content: start;
 }
-.aero-surface[data-scan='true']::after {
+.aero-surface[data-scan='true']:not(:has(.aero-window:not([hidden]) .aero-reader-frame)) .aero-workspace::before {
 	content: '';
 	position: absolute;
-	z-index: 15;
 	inset: 0;
 	pointer-events: none;
-	background:
-		repeating-linear-gradient(transparent 0 3px, #00182917 3px 4px),
-		radial-gradient(ellipse, transparent 66%, #00132740), linear-gradient(129deg, #ffffff13, transparent 44%);
+	background: repeating-linear-gradient(transparent 0 3px, #021e380b 3px 4px);
 }
 .retro-home :is(button, a, input, select):focus-visible {
 	outline: 2px solid #fff;

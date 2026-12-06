@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import type { RecentLab } from '../recent-labs';
 import type { Translate } from '../model';
 import { labTabs, type LabTab } from '../desktop-target';
 import type { ArchiveFrame as SharedArchiveFrame } from './ReaderApp';
@@ -7,6 +8,7 @@ import './sandbox/labs.css';
 
 export default function SandboxApp({
 	selection,
+	recordRecent,
 	t,
 	focus,
 	escape,
@@ -14,6 +16,7 @@ export default function SandboxApp({
 	ArchiveFrame,
 }: {
 	t: Translate;
+	recordRecent: (target: RecentLab) => void;
 	selection?: { tab?: LabTab } | null;
 	focus: () => void;
 	escape: () => void;
@@ -24,6 +27,9 @@ export default function SandboxApp({
 	const [reader, setReader] = useState(false);
 	const [visited, setVisited] = useState([tab]);
 	const id = useId();
+	useEffect(() => {
+		if (visible && labTabs[tab]) recordRecent({ id: 'labs', tab: labTabs[tab] });
+	}, [visible, tab, recordRecent]);
 	const tabs = useRef<Array<HTMLButtonElement | null>>([]);
 	const courseButton = useRef<HTMLButtonElement>(null);
 	const backButton = useRef<HTMLButtonElement>(null);

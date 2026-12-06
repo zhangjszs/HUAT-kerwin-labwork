@@ -1,13 +1,16 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { apps, labels, workstationLabel, type App, type Locale, type Translate } from './model';
+import { labels, workstationLabel, type App, type Locale, type Translate } from './model';
 import Icon from './Icons';
 import ClockFlyout from './ClockFlyout';
 import type { LabworkManifest } from '../../lib/labwork-manifest';
 import { desktopSearchIndex, searchDesktop, type DesktopTarget } from './desktop-target';
 import type { WindowState } from './WindowManager';
+import { recentLabKey, recentLabName, type RecentLab } from './recent-labs';
+import './taskbar-polish.css';
 
 type Props = {
 	t: Translate;
+	recents: RecentLab[];
 	lang: Locale;
 	showDesktop: () => void;
 	desktopShown: boolean;
@@ -35,6 +38,7 @@ type Props = {
 
 export default function Taskbar({
 	t,
+	recents,
 	lang,
 	showDesktop,
 	desktopShown,
@@ -62,6 +66,29 @@ export default function Taskbar({
 	const [start, setStart] = useState(false);
 	const [query, setQuery] = useState('');
 	const [choice, setChoice] = useState(0);
+	const [trayOpen, setTrayOpen] = useState(false);
+	const trayButton = useRef<HTMLButtonElement>(null);
+	const trayPanel = useRef<HTMLDivElement>(null);
+	useEffect(() => {
+		if (!trayOpen) return;
+		function outside(event: PointerEvent) {
+			const target = event.target;
+			if (target instanceof Node && !trayPanel.current?.contains(target) && !trayButton.current?.contains(target))
+				setTrayOpen(false);
+		}
+		function escape(event: KeyboardEvent) {
+			if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return;
+			event.preventDefault();
+			setTrayOpen(false);
+			trayButton.current?.focus();
+		}
+		window.addEventListener('pointerdown', outside);
+		window.addEventListener('keydown', escape, true);
+		return () => {
+			window.removeEventListener('pointerdown', outside);
+			window.removeEventListener('keydown', escape, true);
+		};
+	}, [trayOpen]);
 	const [clockOpen, setClockOpen] = useState(false);
 	const clockButton = useRef<HTMLButtonElement>(null);
 	const clockPanel = useRef<HTMLDivElement>(null);
@@ -133,17 +160,18 @@ export default function Taskbar({
 			window.removeEventListener('pointerdown', outside);
 		};
 	}, [start]);
-	function launchEntry(id: App) {
+	function launchEntry(id: App, caption?: string) {
 		return (
 			<button
 				key={id}
+				data-launch-games={id === 'games' ? true : undefined}
 				type="button"
 				onClick={() => {
 					setStart(false);
 					openTarget({ id });
 				}}
 			>
-				<Icon name={id} /> {t(...labels[id])}
+				<Icon name={id} /> <span>{caption ?? t(...labels[id])}</span>
 			</button>
 		);
 	}
@@ -159,6 +187,7 @@ export default function Taskbar({
 				onClick={() => {
 					if (!start) {
 						dismissClock();
+						setTrayOpen(false);
 						setQuery('');
 						setChoice(0);
 					}
@@ -172,59 +201,76 @@ export default function Taskbar({
 					<Icon name="user" /> HUAT-PC042 · Kerwin
 				</strong>
 				<div className="aero-start-links" hidden={searching}>
-					{apps.filter((id) => id !== 'about').map(launchEntry)}
-					<button type="button" onClick={wallpaper}>
-						<Icon name="wallpaper" /> {t('切换壁纸', 'Switch wallpaper')}
-					</button>
-					<a
-						href={manifest.workstation}
-						target="_blank"
-						rel="noopener noreferrer"
-						title={t(...workstationLabel)}
-						className="aero-start-workstation"
-					>
-						<Icon name="home" /> {t(...workstationLabel)}
-					</a>
-					<a href={manifest.source} target="_blank" rel="noopener noreferrer">
-						<Icon name="github" /> {t('GitHub 源码', 'GitHub source')}
-					</a>
-					<button type="button" onClick={() => choose({ id: 'about' })}>
-						<Icon name="about" /> {t('联系我 / 关于我', 'Contact / About me')}
-					</button>
-					<a href={manifest.email}>
-						<Icon name="user" /> {t('邮件联系', 'Email me')}
-					</a>
-					<a href="/?mode=classic">{t('经典阅读', 'Classic reading')}</a>
-					<button type="button" data-launch-games onClick={() => choose({ id: 'games' })}>
-						<Icon name="games" /> {t(...labels.games)}
-					</button>
-					{launchEntry('cmd')}
-					{launchEntry('paint')}
-					{launchEntry('editor')}
-					{launchEntry('calc')}
-					{launchEntry('recycle')}
-					<button
-						type="button"
-						onClick={() => {
-							setStart(false);
-							startScreensaver();
-						}}
-					>
-						<Icon name="screensaver" /> {t('启动屏保', 'Screensaver')}
-					</button>
-					{launchEntry('system')}
-					{launchEntry('traffic')}
-					{onReturnRoom && (
-						<button
-							type="button"
-							onClick={() => {
-								setStart(false);
-								onReturnRoom();
-							}}
-						>
-							<Icon name="explorer" /> {t('退回 3D 机房', 'Return to 3D lab')}
-						</button>
-					)}
+					<section className="aero-start-programs" aria-label={t('程序和实验', 'Programs and experiments')}>
+						<h2>{t('常用程序', 'Programs')}</h2>
+						{launchEntry('labs')}
+						{launchEntry('editor')}
+						{launchEntry('calc')}
+						<h2>{t('最近打开的实验', 'Recent experiments')}</h2>
+						{recents.length ? (
+							recents.map((target) => (
+								<button type="button" key={recentLabKey(target)} onClick={() => choose(target)}>
+									<Icon name={target.id} /> <span>{recentLabName(target, manifest, t)}</span>
+								</button>
+							))
+						) : (
+							<p className="aero-start-empty">
+								{t('打开实验或课程后，会在这里显示。', 'Opened experiments and courses appear here.')}
+							</p>
+						)}
+						<details className="aero-all-programs">
+							<summary>{t('所有程序', 'All programs')}</summary>
+							{launchEntry('games')}
+							{launchEntry('cmd')}
+							{launchEntry('paint')}
+							{launchEntry('recycle')}
+							{launchEntry('traffic')}
+							<button
+								type="button"
+								onClick={() => {
+									setStart(false);
+									startScreensaver();
+								}}
+							>
+								<Icon name="screensaver" /> <span>{t('启动屏保', 'Screensaver')}</span>
+							</button>
+						</details>
+					</section>
+					<section className="aero-start-places" aria-label={t('位置和系统', 'Places and system')}>
+						<h2>{t('位置和系统', 'Places and system')}</h2>
+						{launchEntry('explorer', t('计算机', 'Computer'))}
+						{launchEntry('reader', t('课程资料', 'Course material'))}
+						{launchEntry('system', t('系统', 'System'))}
+						<a href="/?mode=classic">
+							<Icon name="reader" />
+							<span>{t('经典阅读', 'Classic reading')}</span>
+						</a>
+						<a href={manifest.workstation} target="_blank" rel="noopener noreferrer" title={t(...workstationLabel)}>
+							<Icon name="home" />{' '}
+							<span>
+								{t('Ubuntu 工作站', 'Ubuntu workstation')}
+								<small>Kerwin Lab OS</small>
+							</span>
+						</a>
+						<a href={manifest.source} target="_blank" rel="noopener noreferrer">
+							<Icon name="github" /> <span>{t('GitHub 源码', 'GitHub source')}</span>
+						</a>
+						{launchEntry('about', t('联系我 / 关于我', 'Contact / About me'))}
+						<a href={manifest.email}>
+							<Icon name="user" /> <span>{t('邮件联系', 'Email me')}</span>
+						</a>
+						{onReturnRoom && (
+							<button
+								type="button"
+								onClick={() => {
+									setStart(false);
+									onReturnRoom();
+								}}
+							>
+								<Icon name="explorer" /> <span>{t('退回 3D 机房', 'Return to 3D lab')}</span>
+							</button>
+						)}
+					</section>
 				</div>
 				{searching && (
 					<>
@@ -307,16 +353,72 @@ export default function Taskbar({
 				))}
 			</div>
 			<div className="aero-tray" aria-label={t('系统托盘', 'System tray')}>
-				{onReturnRoom && (
+				<button
+					ref={trayButton}
+					type="button"
+					className="aero-tray-overflow"
+					title={t('更多托盘选项', 'More tray options')}
+					aria-label={t('更多托盘选项', 'More tray options')}
+					aria-expanded={trayOpen}
+					aria-controls="aero-tray-options"
+					onClick={() => {
+						setStart(false);
+						dismissClock();
+						closeBalloon();
+						setTrayOpen(!trayOpen);
+					}}
+				>
+					<svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+						<path d="m2.5 7.5 3.5-3 3.5 3" stroke="currentColor" strokeWidth="1.4" />
+					</svg>
+				</button>
+				<div
+					id="aero-tray-options"
+					className="aero-tray-options"
+					data-room-layer
+					ref={trayPanel}
+					hidden={!trayOpen}
+					role="group"
+					aria-label={t('机房设置', 'Lab settings')}
+				>
+					<strong>{t('机房设置', 'Lab settings')}</strong>
+					<button type="button" onClick={language}>
+						<Icon name="user" /> <span>{t('语言 · 切换到 English', 'Language · Switch to 中文')}</span>
+					</button>
+					<button type="button" onClick={theme} aria-pressed={!dark}>
+						<Icon name="lamp" /> <span>{t('机房灯光', 'Room lights')}</span>
+					</button>
+					<button type="button" onClick={scanlines} aria-pressed={scan}>
+						<Icon name="scan" /> <span>{t('CRT 扫描线', 'CRT scanlines')}</span>
+					</button>
+					<button type="button" onClick={wallpaper}>
+						<Icon name="wallpaper" /> <span>{t('切换壁纸', 'Switch wallpaper')}</span>
+					</button>
 					<button
 						type="button"
-						onClick={onReturnRoom}
-						title={t('退回 3D 机房', 'Return to 3D lab')}
-						aria-label={t('退回 3D 机房', 'Return to 3D lab')}
+						aria-pressed={focus}
+						onClick={() => {
+							setTrayOpen(false);
+							toggleFocus();
+						}}
 					>
-						<Icon name="explorer" />
+						<Icon name="focus" /> <span>{t('聚焦屏幕', 'Focus screen')}</span>
 					</button>
-				)}
+					<a href="/?mode=classic">
+						<Icon name="reader" /> <span>{t('经典阅读', 'Classic reading')}</span>
+					</a>
+					{onReturnRoom && (
+						<button
+							type="button"
+							onClick={() => {
+								setTrayOpen(false);
+								onReturnRoom();
+							}}
+						>
+							<Icon name="explorer" /> <span>{t('退回 3D 机房', 'Return to 3D lab')}</span>
+						</button>
+					)}
+				</div>
 				<div className="aero-network-anchor">
 					<button
 						type="button"
@@ -345,18 +447,6 @@ export default function Taskbar({
 						</div>
 					)}
 				</div>
-				<button type="button" onClick={language} title={t('切换语言', 'Switch language')}>
-					{t('EN', '中文')}
-				</button>
-				<button type="button" onClick={theme} aria-pressed={dark} title={t('切换机房灯光', 'Toggle room lighting')}>
-					<Icon name="lamp" />
-				</button>
-				<button type="button" onClick={scanlines} aria-pressed={scan} title={t('CRT 扫描线', 'CRT scanlines')}>
-					<Icon name="scan" />
-				</button>
-				<button type="button" onClick={toggleFocus} aria-pressed={focus} title={t('聚焦屏幕', 'Focus screen')}>
-					<Icon name="focus" />
-				</button>
 				<button
 					type="button"
 					data-sound-toggle
@@ -368,17 +458,6 @@ export default function Taskbar({
 					<Icon name={muted ? 'mute' : 'volume'} />
 				</button>
 				<button
-					type="button"
-					title={t('切换壁纸', 'Switch wallpaper')}
-					aria-label={t('切换壁纸', 'Switch wallpaper')}
-					onClick={wallpaper}
-				>
-					<Icon name="wallpaper" />
-				</button>
-				<a href="/?mode=classic" title={t('经典阅读', 'Classic reading')}>
-					{t('经典', 'Classic')}
-				</a>
-				<button
 					ref={clockButton}
 					type="button"
 					className="aero-clock"
@@ -388,6 +467,7 @@ export default function Taskbar({
 					title={time.toLocaleString()}
 					onClick={() => {
 						setStart(false);
+						setTrayOpen(false);
 						closeBalloon();
 						setClockOpen(!clockOpen);
 					}}
