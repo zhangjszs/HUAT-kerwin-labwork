@@ -1,6 +1,7 @@
 import type { PointerEvent, ReactNode } from 'react';
+import Icon from './Icons';
 import { screenPoint } from '../crt/projection';
-import { icons, labels, type App, type Translate } from './model';
+import { labels, type App, type Translate } from './model';
 
 export type WindowState = { id: App; x: number; y: number; minimized: boolean; maximized: boolean };
 
@@ -79,7 +80,7 @@ export default function WindowManager({ window: win, order, t, update, activate,
 		>
 			<div className="aero-caption" onPointerDown={startDrag}>
 				<span id={`caption-${win.id}`}>
-					<span aria-hidden="true">{icons[win.id]} </span>
+					<Icon name={win.id} />
 					{t(...labels[win.id])}
 				</span>
 				<div className="aero-controls">

@@ -575,3 +575,151 @@ html:not(.theme-dark) .retro-home {
 .retro-home[data-view='focus'] .crt-stage {
 	isolation: auto;
 }
+
+/* Aero desktop artwork is CSS and inline vectors, not a downloaded wallpaper. */
+.aero-surface[data-wallpaper='harmony'] {
+	background:
+		radial-gradient(ellipse at 72% 1%, #c2effcad, transparent 37%),
+		radial-gradient(ellipse at 106% 101%, #37d9ecaf, transparent 57%),
+		repeating-radial-gradient(ellipse at 110% -25%, transparent 0 15%, #77cfff33 16%, transparent 17% 22%),
+		linear-gradient(129deg, #0b2858 6%, #136aa7 55%, #143f76 93%);
+}
+.aero-surface[data-wallpaper='harmony'][data-dark='true'] {
+	background:
+		radial-gradient(ellipse at 72% 2%, #98dbf467, transparent 49%),
+		radial-gradient(ellipse at 108% 104%, #218ec2a0, transparent 65%),
+		repeating-radial-gradient(ellipse at 107% -25%, transparent 0 16%, #77cfff29 17%, transparent 18% 23%),
+		linear-gradient(129deg, #0a214e 6%, #1b4d88 56%, #0b2455 93%);
+}
+.aero-surface[data-wallpaper='bliss'] {
+	background:
+		radial-gradient(ellipse 88% 55% at 24% 109%, #8cc74e 0 98%, transparent 99%),
+		radial-gradient(ellipse 114% 55% at 91% 113%, #588e33 0 98%, transparent 99%),
+		radial-gradient(ellipse 14% 4% at 78% 24%, #fcfdff 0 48%, transparent 100%),
+		radial-gradient(ellipse 19% 6% at 31% 35%, #e8f7ff 0 38%, transparent 100%),
+		radial-gradient(ellipse 13% 4% at 39% 38%, #c3e8fb 0 30%, transparent 100%),
+		linear-gradient(#4389d9, #80c8f3 80%, #b6e7f8);
+}
+.aero-surface[data-wallpaper='bliss'][data-dark='true'] {
+	background-color: #2e548a;
+}
+.labos-icon {
+	width: 1.15em;
+	height: 1.15em;
+	display: inline-block;
+	flex: none;
+	vertical-align: -0.17em;
+}
+.aero-icons .labos-icon {
+	width: 2.65rem;
+	height: 2.65rem;
+	filter: drop-shadow(0 3px 3px #081b30a0);
+}
+.aero-user {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+.aero-user .labos-icon {
+	width: 2.25rem;
+	height: 2.25rem;
+}
+.aero-start-menu button {
+	justify-content: start;
+	display: flex;
+	align-items: center;
+	gap: 0.45rem;
+}
+.aero-taskbar .aero-start {
+	padding: 0;
+	width: 2.15rem;
+	height: 2.15rem;
+	background: radial-gradient(circle at 40% 24%, #c6efff, #397da7 44%, #163957);
+	box-shadow:
+		inset 0 0 3px #fff8,
+		0 2px 4px #081421;
+	border: 1px solid #bfecff;
+	border-radius: 50%;
+}
+.aero-taskbar .aero-start:hover {
+	box-shadow:
+		0 0 0.85rem #a1ecff,
+		inset 0 0 3px #fff;
+}
+.aero-start .labos-icon {
+	width: 1.95rem;
+	height: 1.95rem;
+}
+.aero-clock {
+	display: grid;
+	place-content: center;
+	text-align: center;
+	font-size: 0.66rem;
+	line-height: 1.15;
+	color: #f0f8ff;
+	white-space: nowrap;
+	padding: 0 0.18rem;
+	font-variant-numeric: tabular-nums;
+}
+.aero-sticky {
+	position: absolute;
+	z-index: 1;
+	right: 0.6rem;
+	top: 0.45rem;
+	width: min(13.3rem, 40%);
+	padding: 0.6rem 1.55rem 0.65rem 0.65rem;
+	border: 1px solid #e2c868;
+	border-radius: 0.16rem;
+	background: linear-gradient(#fff4a6, #ffed89);
+	box-shadow: 0 0.25rem 0.65rem #112d6266;
+	color: #493d20;
+	font-size: 0.77rem;
+}
+.aero-sticky button {
+	position: absolute;
+	top: 0.2rem;
+	right: 0.22rem;
+	border: 1px solid #d1ac50;
+	background: #fff1b3;
+	color: #59451d;
+	border-radius: 0.16rem;
+	width: 1.15rem;
+	height: 1.15rem;
+	line-height: 1;
+	display: grid;
+	place-content: center;
+}
+.aero-sticky p {
+	margin-top: 0.35rem;
+}
+.crt-stage[data-projected='true'] .aero-surface[data-focused='false'] .aero-icons .labos-icon {
+	width: 3.15rem;
+	height: 3.15rem;
+}
+.aero-surface[data-power-state='closing'],
+.aero-surface[data-power-state='off'] {
+	background: #061015 !important;
+}
+@media (max-width: 640px) {
+	.aero-tray {
+		flex: 1 0 100%;
+		justify-content: flex-end;
+	}
+	.aero-tray :is(button, a) {
+		padding-inline: 0.31rem;
+		min-width: 1.4rem;
+	}
+	.aero-sticky {
+		top: 9.2rem;
+		right: 0.5rem;
+		width: min(12rem, 56%);
+	}
+}
+@media (min-width: 641px) {
+	.aero-workspace:has(.aero-sticky) .aero-window[data-app='explorer'][data-maximized='false'] {
+		width: 53%;
+	}
+	.aero-sticky {
+		width: min(10rem, 16%);
+	}
+}

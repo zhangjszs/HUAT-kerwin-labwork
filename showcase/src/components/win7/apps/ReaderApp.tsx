@@ -2,28 +2,38 @@ import { useState } from 'react';
 import type { LabworkManifest } from '../../../lib/labwork-manifest';
 import type { Locale, Translate } from '../model';
 
+function embedUrl(input: string) {
+	const url = new URL(input, location.origin);
+	if (url.origin !== location.origin || !/^\/(?:about|(?:projects|deep-dives)\/[\w-]+)\/?$/.test(url.pathname))
+		return null;
+	url.searchParams.set('embed', '1');
+	return url;
+}
+
 export function ArchiveFrame({ url, title, escape }: { url: string; title: string; escape: () => void }) {
+	const frameUrl = embedUrl(url);
+	if (!frameUrl) return null;
 	return (
 		<iframe
 			className="aero-reader-frame"
-			src={url}
+			src={frameUrl.href}
 			title={title}
 			onLoad={(event) => {
-				const frame = event.currentTarget;
-				try {
-					const doc = frame.contentDocument;
-					doc?.addEventListener('keydown', (e) => {
-						if (e.key === 'Escape') escape();
-					});
-					doc?.querySelectorAll<HTMLAnchorElement>('a[href]').forEach((a) => {
-						if (a.origin !== location.origin) {
-							a.target = '_blank';
-							a.rel = 'noopener noreferrer';
-						}
-					});
-				} catch {
-					/* A document outside the archive remains isolated by origin. */
-				}
+				const doc = event.currentTarget.contentDocument;
+				if (!doc) return;
+				doc.addEventListener('keydown', (e) => {
+					if (e.key === 'Escape' && !e.defaultPrevented) escape();
+				});
+				doc.querySelectorAll<HTMLAnchorElement>('a[href]').forEach((a) => {
+					const href = a.getAttribute('href');
+					if (!href || href.startsWith('#') || !/^https?:$/.test(a.protocol)) return;
+					const inside = embedUrl(a.href);
+					if (inside && a.target !== '_blank') a.href = inside.href;
+					else {
+						a.target = '_blank';
+						a.rel = 'noopener noreferrer';
+					}
+				});
 			}}
 		/>
 	);
@@ -70,7 +80,7 @@ export default function ReaderApp({
 							{t('聚焦阅读', 'Focus reading')}
 						</button>
 						<a href={article.url} target="_blank" rel="noopener">
-							{t('打开原文', 'Open original')}
+							{t('打开原文 ↗', 'Open original ↗')}
 						</a>
 					</>
 				)}

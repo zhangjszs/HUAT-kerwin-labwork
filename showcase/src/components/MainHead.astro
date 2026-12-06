@@ -42,7 +42,10 @@ const cover = new URL('/assets/labwork-cover.jpeg', Astro.site);
 	try {
 		const root = document.documentElement;
 		const theme = localStorage.getItem('theme');
-		root.classList.toggle('theme-dark', theme !== 'light' && theme !== 'theme-light');
+		root.classList.toggle(
+			'theme-dark',
+			theme ? theme !== 'light' && theme !== 'theme-light' : Boolean(root.dataset.labos)
+		);
 		root.lang = localStorage.getItem('preferred-lang') === 'en' ? 'en' : 'zh-CN';
 	} catch {
 		// Keep the default theme and language if storage is unavailable.
