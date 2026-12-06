@@ -1,119 +1,155 @@
 ---
 title: 'Android Course Projects'
-description: 'Android 移动应用开发课程实验与期末项目，涵盖 UI 组件、Activity 生命周期、数据持久化和网络请求。'
+description: '四组 Java Android 实验与一份 Kotlin 员工考勤课设：从 Activity 回传、SQLite 与 ContentProvider，到网络与图形，再到本地 Room 考勤。'
 repoPath: 'android-mobile-development'
 tags: ['Android', 'Java', 'Mobile', 'Coursework']
-keywords: ['Activity', 'RecyclerView', 'SQLite', 'Intent', 'Fragment', 'Retrofit']
-techStack: ['Java', 'Android SDK', 'Gradle', 'SQLite', 'XML']
+keywords: ['Activity', 'Intent', 'SQLite', 'ContentProvider', 'Room', 'Hilt', 'Kotlin', 'Geofence']
+techStack: ['Java', 'Kotlin', 'Android SDK', 'Gradle', 'SQLite', 'Room', 'Hilt', 'XML']
 screenshotsDir: 'android-mobile-development'
 codeSnippets: ['android-mobile-development/GloginActivity.kt']
 domain: 'software-web'
 courseType: 'lab-series'
+term: '2024-12-28（期末报告完成日期，开课学期未核实）'
 featured: false
 date: '2023-09'
 difficulty: '入门'
 status: 'Completed'
-architecture: 'Android 经典组件化架构：Activity 作为页面容器，Fragment 实现模块化 UI，RecyclerView 展示列表数据，SQLite 本地存储，SharedPreferences 保存配置。'
+assignmentBrief:
+  summary: '指导书提供四组独立实验，分别覆盖界面、存储、线程与网络、图形与多媒体。期末报告的课设题目为员工考勤 APP，当前 Company 项目已经过后续重构。'
+  requirements:
+    - '实验一：使用 Android 布局及控件完成页面和事件处理，练习 Activity 间跳转与数据传递。'
+    - '实验二：分别练习 SharedPreferences、SQLite 读写及 ContentProvider 数据访问。'
+    - '实验三：TCP 流套接字、HTTP 请求、WebView 加载页面与 LocationManager 定位。'
+    - '实验四：练习 Canvas、图片处理、动画与音视频播放。'
+    - '期末项目（按报告和源码整理）：员工考勤，涵盖登录、签到签退、记录查看及管理。'
+  constraints:
+    - '四组实验是独立 Android 工程；网络、定位和多媒体的示例不能当成 Company 的依赖或功能。'
+    - 'Company 是本地存储的课程原型；设备定位、考勤并发和旧库升级迁移需单独验收。'
+  sourceNote: '核对《手机应用系统开发》实验指导书（2021 年版）、四份实验报告、员工考勤期末报告、目录 README 与 Company 重构说明；六份二进制原件均校验 Git LFS 大小及 SHA-256。未发现独立期末评分任务书，期末项不作为教师评分标准。'
+subLabs:
+  - id: 'activity-ui'
+    title: '实验一 · 界面与 Activity 回传'
+    summary: 'test5 由显式 Intent 传两个输入，在 SecondActivity 求和后回传；另有独立水果列表作业。'
+    codePath: 'android-mobile-development/chaoxing/sy1/test5/app/src/main/java/com/example/test5/MainActivity.java'
+  - id: 'storage'
+    title: '实验二 · 本地存储和数据共享'
+    summary: '三个小项目分别练习 SharedPreferences、SQLiteOpenHelper 与 ContentProvider。'
+    codePath: 'android-mobile-development/chaoxing/sy2/test2_2/app/src/main/java/com/example/test2_2/DBHelper.java'
+  - id: 'network-location'
+    title: '实验三 · 线程、网络与定位'
+    summary: '四个小项目分别处理 TCP、HttpURLConnection、WebView 和 GPS 定位。'
+    codePath: 'android-mobile-development/chaoxing/sy3/test3_2/app/src/main/java/com/example/test3_2/MainActivity.java'
+  - id: 'graphics-media'
+    title: '实验四 · 图形与多媒体'
+    summary: '从 Canvas 绘制到位图、帧动画、补间动画和音视频；MyView 是自绘入口。'
+    codePath: 'android-mobile-development/chaoxing/sy4/test4_1/app/src/main/java/com/example/test4_1/MyView.java'
+  - id: 'company-attendance'
+    title: '期末课设 · Company 员工考勤'
+    summary: '权限与位置检查通过后，Activity 将签到签退交给 ViewModel，通过 Repository 和 DAO 写入 Room。'
+    codePath: 'android-mobile-development/final_course_project/Company/app/src/main/java/com/example/company/ui/attendance/QiandaoActivity.kt'
+architecture: '日常实验按题独立组织；期末 Company 使用 Activity + XML、Hilt 注入、ViewModel + LiveData 与 Room，定位检查和本地考勤写入相互分离。'
 challenges:
-  [
-    'RecyclerView 多类型 Item 的适配器设计与 ViewHolder 复用',
-    'Activity 生命周期与 Fragment 通信的数据一致性保障',
-    'SQLite 数据库升级策略与数据迁移',
-  ]
+  - '区分实验版 SQLiteOpenHelper 与期末项目 Room，以及不同升级分支是否保留记录。'
+  - '签到前同时处理权限、定位结果和当天记录，不把按钮状态当作数据库约束。'
 lessons:
-  [
-    '理解了 Android 四大组件的职责划分',
-    '掌握了 Material Design 组件和自定义 View 的基础',
-    '学会了处理 Android 版本的兼容性差异',
-  ]
+  - '网络调用属于独立实验，不意味着考勤项目连接服务器。'
+  - '报告中的历史运行结果与重构后源码是不同证据，不能互相替代。'
 ---
 
-## 项目背景
+## 一、实验背景与考核要求
 
-Android 开发课程要求掌握移动端应用的核心开发技能。本项目包含多个实验和一个期末综合项目，覆盖了从基础 UI 到数据存储的完整开发流程。
+[2021 年实验指导书](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/116c4e2566531c03cceaa76b9a0e169b9d42608f/android-mobile-development/%E3%80%8A%E6%89%8B%E6%9C%BA%E5%BA%94%E7%94%A8%E7%B3%BB%E7%BB%9F%E5%BC%80%E5%8F%91%E3%80%8B%E5%AE%9E%E9%AA%8C%E6%8C%87%E5%AF%BC%E4%B9%A6%20-%20-%202021.doc)列出四组实验，仓库的 `chaoxing/sy1` 至 `sy4` 与之对应，`HomeWork_*` 另存课堂小作业。期末报告封面标记 2024-12-28，不能把它或旧站的 2023-09 直接等同开课学期。
 
-## 核心功能
+| 实验         | 要做什么                                   | 源码中的对应做法                                                                                                                                                                |
+| ------------ | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 界面         | 布局、控件、传值。                         | `sy1/test5` 把两项输入通过 Intent 传给 `SecondActivity`，计算完成以 `setResult` 返回。水果列表是 `HomeWork_three` 的 `ListView` 和 `FruitAdapter`，不是 RecyclerView 分页示例。 |
+| 存储         | 练习首选项、数据库与数据共享。             | `test2_1` 两个 Activity 通过 SharedPreferences 读写；`test2_2` 有 `DBHelper` 与 `DBManager`；`test2_3` 定义 `MyContentProvider`。                                               |
+| 网络与定位   | 套接字通信、HTTP、网页显示、定位。         | `test3_1` 使用 Socket，`test3_2` 使用 `HttpURLConnection`，`test3_3` 使用 WebView，`test3_4` 使用 `LocationManager` 的 GPS provider。                                           |
+| 图形与多媒体 | 绘制、位图、动画与音视频。                 | `test4_1/MyView` 自绘 Canvas，其余小项目分别演示位图、帧动画、补间动画、SoundPool 与 MediaPlayer。                                                                              |
+| 期末课设     | 报告主题是员工考勤，不是课程表或天气应用。 | 当前 Kotlin 项目有员工和管理员页面、签到签退、考勤历史、请假与申诉；以实际 Manifest、XML 和 Room 源码为准，不把旧报告当作新版的运行证明。                                       |
 
-- **基础实验**：Activity 跳转、Intent 传值、常用 UI 组件
-- **列表展示**：RecyclerView + CardView 实现复杂列表
-- **数据存储**：SQLite 数据库、SharedPreferences
-- **期末项目**：综合应用（如课程表、备忘录、天气应用等）
-- **网络请求**：HttpURLConnection / OkHttp 基础
+### 按实际目录查找练习
 
-## 系统架构
+以下目录均相对于 `chaoxing/`。入口通常是各小项目的 `app/src/main/java/…/MainActivity.java`；实际加载哪个界面，看该类的 `setContentView`，不要仅按文件名猜。
+
+| 目录                               | 子项目与实际组件                                                                                                                                                                                                                                                                                                                      |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sy1/test1–test5`                  | `test1`：`main.xml` 线性表单，使用单选组和复选框；`test2`：`main.xml` 相对布局，检查空输入并支持清空；`test3`：`main.xml` 的 ListView 配 ArrayAdapter；`test4`：`main.xml` 输入后用 Intent 跳往 `OtherActivity`（`other.xml`）；`test5`：`activity_main.xml` 与 `activity_second.xml` 两页求和回传。                                  |
+| `sy2/test2_1–test2_3`              | `test2_1`：两个 Activity 用 SharedPreferences 传递已保存的输入；`test2_2`：DBManager 操作 SQLite，再用 `SimpleAdapter` 显示在 `activity_main.xml` 的 ListView；`test2_3`：同名布局的 Activity 通过 `ContentResolver` 调用 `MyContentProvider`。                                                                                       |
+| `sy3/test3_1–test3_4`              | 四项入口均加载 `activity_main.xml`：`test3_1` 为 TCP Socket 客户端输入框，`test3_2` 为 HttpURLConnection 的 GET/POST 按钮，`test3_3` 为地址栏与 WebView，`test3_4` 为 GPS 定位状态和结果。前三项声明 INTERNET；第二项显式允许明文 HTTP，仅是历史实验配置。第四项声明粗略与精确定位权限，使用 GPS provider，不需要把它归到 HTTP 请求。 |
+| `sy4/test4_1–test4_7`              | `test4_1` 将 `MyView` 加到 `activity_main.xml` 的 FrameLayout；`test4_2` 在 Activity 内自定义 View 中用 Bitmap/Matrix 绘图；`test4_3`、`test4_4` 分别在 ImageView 上演示帧动画、补间动画；`test4_5` 用 SoundPool，`test4_6` 用 MediaPlayer 播放音频，`test4_7` 用 MediaPlayer 和 SurfaceView 播放视频。                               |
+| `HomeWork_one` 至 `HomeWork_seven` | 七项为独立作业，依次是两数求和与结果页、表单与展示页、水果列表与详情、外部文本读取、GPS 打卡与应用内文件记录、输入整数计算和与积、自定义 DrawingView 绘制矩形/圆/线。它们各有自己的 XML 和 Activity，不是 Company 的模块。                                                                                                            |
+
+## 二、核心设计与实现思路
 
 <MermaidDiagram
 	chart={`
-graph TD
-    A[Activity] --> B[Fragment]
-    B --> C[RecyclerView]
-    C --> D[Adapter]
-    D --> E[ViewHolder]
-    B --> F[ViewModel]
-    F --> G[Repository]
-    G --> H[(SQLite)]
-    G --> I[SharedPreferences]
+flowchart TD
+    A["LoginActivity / FirstActivity"] --> B["QiandaoActivity · activity_qiandao.xml"]
+    B --> C["请求位置权限，LocationHelper 获取当前点位"]
+    C --> D{"checkGeofence：成功、范围内且未被标记为模拟"}
+    D -->|"否"| E["提示原因，签到签退按钮不可用"]
+    D -->|"是"| F["允许按钮调用 AttendanceViewModel"]
+    F --> G["AttendanceRepository 按员工 ID 与日期查询"]
+    G --> H["AttendanceDao / CompanyDatabase · Room"]
+    G --> I["首次签到插入记录，签退复制并更新同一记录"]
+    I --> H
+    F --> J["LiveData 的 AttendanceState 返回页面"]
 `}
-	caption="Android App Component Architecture"
+	caption="Company 的签到链是本地业务流程，位置检查结果由页面消费，记录写入 Room。"
 />
 
-## 实验内容
+- **界面与模块分层不是一回事。** 当前 Company 的签到页面是 Activity 加 XML；ViewModel 通过 LiveData 暴露状态，Repository 委托 DAO，Hilt 的 `DatabaseModule` 提供数据库与 DAO。不同于课内网络实验，Company 的 Manifest 只声明精确、粗略定位权限，未声明 INTERNET，不把其考勤、请假和新闻页面写成联网同步。
+- **位置检查与考勤状态是两层。** `LocationHelper` 用 Play services 的 fused location 获取位置，比较距离并区分范围外、系统上报的模拟位置与获取失败；`QiandaoActivity` 在本页记录检查结果后开放按钮，并传入从 Intent 取得的员工 ID 与当日日期。此判断不是服务端验证，也不是每次按钮点击都重新测距。
+- **签到先查询，再决定是否插入。** `AttendanceDao` 按 `user_id/date` 查当日记录；`AttendanceViewModel` 拒绝重复签到、拒绝未签到就签退。签退沿用原记录 ID，填入签退时间和状态后更新。考勤表对员工有外键，但主键是记录 ID，而非员工与日期的组合。
 
-| 模块         | 内容                   | 重点                |
-| ------------ | ---------------------- | ------------------- |
-| UI 基础      | Layout、控件、事件处理 | ConstraintLayout    |
-| Activity     | 生命周期、跳转、传值   | Intent、Bundle      |
-| RecyclerView | 列表、网格、多类型     | Adapter、ViewHolder |
-| 数据存储     | SQLite、文件、SP       | CRUD、事务          |
-| 网络         | HTTP 请求、JSON 解析   | 异步处理            |
-| 期末项目     | 综合应用开发           | 架构设计            |
+## 三、关键实现与源码拆解
 
-## 项目结构
+### 位置结果先分类型，Activity 再决定能否打卡
 
-<FileTree
-	tree={`
-android-mobile-development/
-├── final_course_project/   # 期末项目
-├── chaoxing/               # 学习资料
-└── README.md
-`}
-	caption="Project Directory Structure"
-/>
+[`LocationHelper.kt` · `checkGeofence`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/116c4e2566531c03cceaa76b9a0e169b9d42608f/android-mobile-development/final_course_project/Company/app/src/main/java/com/example/company/util/LocationHelper.kt#L58-L77)成功回调中的核心分支：
 
-## 核心代码
-
-### 登录界面实现
-
-<CodePreview
-	src="/code-snippets/android-mobile-development/GloginActivity.kt"
-	lang="kotlin"
-	caption="GloginActivity.kt - Admin Login Activity"
-/>
-
-## 效果展示
-
-<ScreenshotGallery dir="android-mobile-development" />
-
-## 技术要点
-
-### RecyclerView 优化
-
-- **ViewHolder 模式**：减少 findViewById 调用
-- **DiffUtil**：高效更新列表数据
-- **分页加载**：大量数据时的性能优化
-
-### Activity 生命周期
-
-```
-onCreate() → onStart() → onResume()
-                  ↓
-            onPause() → onStop() → onDestroy()
+```kotlin
+if (isMockLocation(location)) {
+    GeofenceResult.MockDetected
+} else {
+    val distance = distanceToCompany(location)
+    if (distance <= GeofenceConfig.ALLOWED_RADIUS) {
+        GeofenceResult.WithinRange(distance)
+    } else {
+        GeofenceResult.OutOfRange(distance)
+    }
+}
 ```
 
-生命周期方法中应避免：耗时操作、内存泄漏、状态丢失
+阈值比较包含等号；定位失败走另外的 `Error` 分支。当前页面只在 `WithinRange` 分支启用打卡。系统的模拟位置标记是客户端提示，不是抗作弊或设备真实性证明。
 
-### SQLite 最佳实践
+### 同是 SQLite，两个练习的升级语义不同
 
-- 使用 `SQLiteOpenHelper` 管理数据库版本
-- 数据库操作放在后台线程（AsyncTask/RxJava/Coroutine）
-- 使用事务批量插入提升性能
+[`sy2/test2_2/DBHelper.java` · `onUpgrade`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/116c4e2566531c03cceaa76b9a0e169b9d42608f/android-mobile-development/chaoxing/sy2/test2_2/app/src/main/java/com/example/test2_2/DBHelper.java#L21-L24)：
+
+```java
+@Override
+public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+    db.execSQL("ALTER TABLE person ADD COLUMN other STRING");
+}
+```
+
+这个分支加列，不主动删除原行，但没有按 `oldVersion` 分支判断；它不能代表已覆盖任意版本升级。相邻的 `test2_3` 则采用删表再建表的做法。Company 虽另用 Room，`CompanyDatabase` 为版本 2 且配置了 `fallbackToDestructiveMigration()`，也不能承诺缺少迁移路径时会保留旧数据。
+
+## 四、调试踩坑与验证结果
+
+1. **源码升级后的编译目标与顶层说明并不一致。** Company Wrapper 为 Gradle 8.7，AGP 8.5.2；模块 `compileSdk/targetSdk=35`、`minSdk=24`，Java 和 Kotlin 的 JVM 目标均为 17。独立 XML 解析检查通过：27 份 Manifest、52 份布局 XML 均格式正确；这 27 份清单声明的 47 个组件均能按模块命名空间找到对应 Java/Kotlin 源码。未做 Android 资源链接或 Manifest 合并，也未以顶层 README 的 Java 11 或 SDK 30 说明作为新版构建结论。
+2. **可静态检查迁移语义，但不能把它说成 Android 升级测试。** 本轮抽取两个 `DBHelper.java` 的 SQL，在 Python 的内存 SQLite 中建表、插入及查询合成行，两组均成功。 `test2_2` 执行 `ALTER` 后列为 `_id/name/age/info/other`；`test2_3` 的删表重建清除了合成行。这只验证了这些语句，不代表 Android 生命周期或 Room 迁移已验证。
+3. **单次检查与重复操作要分开复测。** 当前签到是先查后写，实体未声明员工 ID 与日期的联合唯一约束；只能说通常单次操作会拒绝已有记录，不能推断并发写入也保证唯一。定位拒绝、越界、获取失败及再次进入页面后的状态都需要模拟器或真机验证。本轮未执行 Gradle/APK 构建，未启动设备或调用网络，也未复现课内报告所述的历史运行结果。
+
+## 五、核心源码索引
+
+| 归档入口                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 建议读法                                           |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| [实验一 `MainActivity.java`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/116c4e2566531c03cceaa76b9a0e169b9d42608f/android-mobile-development/chaoxing/sy1/test5/app/src/main/java/com/example/test5/MainActivity.java)、[`SecondActivity.java`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/116c4e2566531c03cceaa76b9a0e169b9d42608f/android-mobile-development/chaoxing/sy1/test5/app/src/main/java/com/example/test5/SecondActivity.java)                                                                                                                                                                                                       | 从两个输入值到 Intent，再找到结果回传。            |
+| [实验二 `test2_2/DBHelper.java`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/116c4e2566531c03cceaa76b9a0e169b9d42608f/android-mobile-development/chaoxing/sy2/test2_2/app/src/main/java/com/example/test2_2/DBHelper.java)、[`MyContentProvider.java`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/116c4e2566531c03cceaa76b9a0e169b9d42608f/android-mobile-development/chaoxing/sy2/test2_3/app/src/main/java/com/example/test2_3/MyContentProvider.java)                                                                                                                                                                                         | 对照直接操作数据库与经内容提供者访问数据。         |
+| [实验三 HTTP Activity](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/116c4e2566531c03cceaa76b9a0e169b9d42608f/android-mobile-development/chaoxing/sy3/test3_2/app/src/main/java/com/example/test3_2/MainActivity.java)、[实验四 `MyView.java`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/116c4e2566531c03cceaa76b9a0e169b9d42608f/android-mobile-development/chaoxing/sy4/test4_1/app/src/main/java/com/example/test4_1/MyView.java)                                                                                                                                                                                                              | 分别看请求执行与 Canvas 自绘，不依赖期末项目。     |
+| [Company `QiandaoActivity.kt`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/116c4e2566531c03cceaa76b9a0e169b9d42608f/android-mobile-development/final_course_project/Company/app/src/main/java/com/example/company/ui/attendance/QiandaoActivity.kt)、[`AttendanceViewModel.kt`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/116c4e2566531c03cceaa76b9a0e169b9d42608f/android-mobile-development/final_course_project/Company/app/src/main/java/com/example/company/ui/attendance/AttendanceViewModel.kt)                                                                                                                                          | 从权限与按钮逻辑读到当日记录、签到插入及签退更新。 |
+| [Company `AttendanceDao.kt`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/116c4e2566531c03cceaa76b9a0e169b9d42608f/android-mobile-development/final_course_project/Company/app/src/main/java/com/example/company/data/dao/AttendanceDao.kt)、[`AndroidManifest.xml`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/116c4e2566531c03cceaa76b9a0e169b9d42608f/android-mobile-development/final_course_project/Company/app/src/main/AndroidManifest.xml)、[`app/build.gradle`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/116c4e2566531c03cceaa76b9a0e169b9d42608f/android-mobile-development/final_course_project/Company/app/build.gradle) | 核对实际查询、已注册页面、权限与构建版本。         |
+| [期末报告原件](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/116c4e2566531c03cceaa76b9a0e169b9d42608f/android-mobile-development/final_course_project/%E7%A7%BB%E5%8A%A8%E5%BC%80%E5%8F%91%E6%9C%9F%E6%9C%AB%E4%BD%9C%E4%B8%9A.docx)、[期末目录 README](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/116c4e2566531c03cceaa76b9a0e169b9d42608f/android-mobile-development/final_course_project/README.md)                                                                                                                                                                                                                                             | 对照原始设计目标和现行构建入口。                   |

@@ -1,112 +1,129 @@
 ---
 title: 'Forest Blog'
-description: '基于 Spring + SpringMVC + MyBatis 的全功能个人博客系统，包含文章管理、分类标签、评论系统和后台管理。'
+description: '基于开源 ForestBlog 的 JavaWeb 课程设计归档，从真实源码拆解 SSM 分层、JSP 视图、分页查询与文章关联。'
 repoPath: 'javaweb-course-design/ForestBlog-master'
-tags: ['Java', 'Web', 'Spring', 'Full Stack']
-keywords: ['SpringMVC', 'MyBatis', 'MySQL', 'Blog', 'JSP', 'Admin Dashboard']
+tags: ['Java', 'Web', 'Spring', 'Coursework']
+keywords: ['SpringMVC', 'MyBatis', 'MySQL', 'Blog', 'JSP', 'PageHelper', 'Tomcat']
 techStack: ['Spring', 'SpringMVC', 'MyBatis', 'MySQL', 'JSP', 'Maven', 'Druid', 'PageHelper']
 screenshotsDir: 'forestblog-master'
-codeSnippets: ['forestblog-master/ArticleController.java', 'forestblog-master/ArticleMapper.xml']
 domain: 'software-web'
 courseType: 'course-design'
+term: '原档案标注 2023-06，源码含 2024-04 注释，开课学期未核实'
 featured: true
 date: '2023-06'
 difficulty: '进阶'
 status: 'Completed'
-architecture: '经典 SSM 三层架构：Controller 处理请求，Service 处理业务逻辑，Mapper 操作数据库。前端使用 JSP + JSTL + Layui，后端使用 SpringMVC RESTful API。数据库连接池采用 Druid，分页使用 PageHelper。'
+assignmentBrief:
+  summary: '以 saysky/ForestBlog 的课程归档版本为对象，核对传统 JavaWeb 请求、页面渲染、分页与多表写入。'
+  requirements:
+    - '追踪前台首页与搜索如何经 Spring MVC、Service、Mapper 生成 JSP 视图。'
+    - '解读文章、分类、标签与评论的数据关系，以及编辑时如何替换关联。'
+    - '读懂会话登录、管理员拦截与部署配置的职责；不把源码配置当成上线或安全验收结果。'
+  constraints:
+    - 'Maven 工程为传统 WAR，POM 目标为 Java 8；需要兼容 javax.servlet 的外部容器、独立 MySQL 和本地配置。'
+    - '课程仓与上游是两份快照，包名和逻辑差异不能证明每一处变更均由同一作者实现。'
+  sourceNote: '未见教师原始任务书。根据 javaweb-course-design/README.md、归档中的上游 README、配置、源码和 SQL 梳理，并对照 saysky/ForestBlog 的公开快照 825d1e1。'
+subLabs:
+  - id: 'article-pagination'
+    title: '文章首页与搜索'
+    summary: 'IndexController 组装发布状态和关键词，经 PageHelper 分页后返回前台 JSP。'
+    codePath: 'javaweb-course-design/ForestBlog-master/ForestBlog/src/main/java/com/kerwin/ssm/blog/controller/home/IndexController.java'
+  - id: 'article-associations'
+    title: '文章分类、标签与写入'
+    summary: 'ArticleServiceImpl 更新文章，并对非空分类或标签列表重建关联记录。'
+    codePath: 'javaweb-course-design/ForestBlog-master/ForestBlog/src/main/java/com/kerwin/ssm/blog/service/impl/ArticleServiceImpl.java'
+  - id: 'session-routing'
+    title: 'JSP 视图与会话拦截'
+    summary: 'Spring MVC 同时配置 JSP 解析、静态资源映射、登录和管理员拦截器。'
+    codePath: 'javaweb-course-design/ForestBlog-master/ForestBlog/src/main/resources/spring/spring-mvc.xml'
+  - id: 'database-schema'
+    title: '数据库初始化脚本'
+    summary: '核对 12 张表及其关系；归档 SQL 不负责创建数据库，不应导入现有业务库。'
+    codePath: 'javaweb-course-design/ForestBlog-master/forest_blog.sql'
+architecture: 'Spring MVC 接收请求，Service 调 MyBatis Mapper，经 Druid 访问 MySQL；Controller 返回视图名，服务端用 JSP/JSTL 渲染。'
 challenges:
-  [
-    '如何设计文章与分类/标签的多对多关系，避免 N+1 查询问题',
-    '后台管理系统的前后端分离与权限控制实现',
-    'MyBatis 动态 SQL 实现复杂的文章筛选与分页',
-  ]
+  - 'PageHelper 只分页文章查询，分类和作者仍逐条回查。'
+  - '文章与分类、标签存于独立关联表，服务层显式维护关联。'
+  - 'WAR 运行的容器、应用上下文及数据库配置不能被 Astro 静态站的通过结果替代。'
 lessons:
-  [
-    '深入理解了 Spring IoC 和 AOP 的实际应用场景',
-    '掌握了 MyBatis 动态 SQL 和关联映射的最佳实践',
-    '学会了使用 Druid 监控 SQL 性能并优化慢查询',
-  ]
+  - '区分主查询分页、给每条记录补关联，与另一次批量连接查询。'
+  - '项目说明的开源来源、可见快照差异和个人可归因贡献要分开写。'
 ---
 
-## 项目背景
+## 一、实验背景与考核要求
 
-ForestBlog 是一个基于经典 SSM（Spring + SpringMVC + MyBatis）框架开发的个人博客系统。项目目标是构建一个功能完整、易于维护的内容管理系统，支持文章发布、分类管理、标签云、评论互动和后台管理。
+课程目录的 [README](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/116c4e2566531c03cceaa76b9a0e169b9d42608f/javaweb-course-design/README.md) 说明以 [saysky/ForestBlog](https://github.com/saysky/ForestBlog) 为基础完成课程归档。原项目提供文章、分类、标签、评论和后台管理；这份档案重点追踪一条 SSM 请求如何从页面到数据库，不把上游的整套架构列成个人从零开发的成果。课程目录只有两份 README，没有独立教师任务书；下文是对源码中可复核能力的梳理，并非教师评分细则。
 
-## 系统架构
+将课程仓和[公开上游快照](https://github.com/saysky/ForestBlog/tree/825d1e186f1747ccf221555d7cbbdc2f8301e01e)对照，最直观的差别是代码包从 `com.liuyanzhao.ssm.blog` 到 `com.kerwin.ssm.blog`。归档的 `IndexController` 还多了空关键词判断，以及首页和搜索的异常视图分支。归一化包前缀、空白和注释后，抽查的 `ArticleMapper.xml` 与上游一致。以上仅是两个固定版本的差异，不等于已找到当初导入的精确上游版本，也不能替每个改动归属个人作者。
+
+## 二、核心设计与实现思路
 
 <MermaidDiagram
 	chart={`
-graph TD
-    A[Client Browser] -->|HTTP| B[SpringMVC DispatcherServlet]
-    B --> C[Controller Layer]
-    C --> D[Service Layer]
-    D --> E[Mapper Layer]
-    E --> F[(MySQL Database)]
-    D --> G[Druid Connection Pool]
-    C --> H[JSP View]
-    H --> I[Layui JS Framework]
+flowchart TD
+    A["访问 /article 或 /search"] --> B["web.xml：DispatcherServlet"]
+    B --> C["IndexController：组装发布状态与标题关键词"]
+    C --> D["ArticleServiceImpl.pageArticle：PageHelper.startPage"]
+    D --> E["ArticleMapper.findAll：按条件查询文章"]
+    D --> F["每篇文章补分类与作者"]
+    E --> G["Druid / MySQL"]
+    F --> G
+    D --> H["PageInfo 放进 Spring MVC Model"]
+    H --> I["spring-mvc.xml：视图名解析为 JSP"]
+    J["后台文章编辑"] --> K["BackArticleController：提交文章与分类标签"]
+    K --> L["ArticleServiceImpl.updateArticleDetail"]
+    L --> M["更新文章行；按需删除并重建关联行"]
 `}
-	caption="ForestBlog System Architecture"
+	caption="前台列表的查询与视图链路，以及后台文章编辑的实际写入链路。"
 />
 
-## 核心功能
+- **渲染**：`web.xml` 注册 `DispatcherServlet`；`spring-mvc.xml` 的视图解析器以 `/WEB-INF/view/` 为前缀、`.jsp` 为后缀。首页返回 `Home/index`，搜索返回 `Home/Page/search`。后台发表页用 Layui 的 `layedit` 同步内容到 `articleContent`，不是 Markdown 编辑器，也不是只有 API 的前后端分离架构。
+- **读取**：前台首页、搜索和详情显式按发布状态读文章。搜索的关键词只匹配标题；分类和标签筛选在 Mapper 中各用关联表子查询。详情还分开补作者、评论、相关文章和侧栏。评论提交入口要求会话用户并查询已发布文章，不据此宣称存在完整的评论审核流程。
+- **权限与部署**：MVC 配置把登录及管理员拦截器应用到指定路径；拦截器读会话用户和角色，文章控制器还检查编辑或删除的权限。此处说明代码的分工，不代表对所有路径做过安全测试。`/map` 返回 `Home/Page/siteMap.jsp` 的站内导航，不是自动生成的 XML Sitemap。
 
-- **文章管理**：支持 Markdown 编辑、草稿箱、文章发布/下架
-- **分类标签**：树形分类结构 + 标签云，支持多对多关联
-- **评论系统**：嵌套评论 + 管理员审核机制
-- **后台管理**：数据统计仪表盘、文章/分类/评论 CRUD、系统设置
-- **SEO 优化**：友好的 URL、meta 标签、sitemap 生成
+## 三、关键实现与源码拆解
 
-## 项目结构
+### 分页控制的是主查询，不是整页的全部查询
 
-<FileTree
-	tree={`
-ForestBlog/
-├── src/main/java/
-│   └── com/liuyanzhao/
-│       ├── controller/      # 控制器层
-│       ├── service/         # 业务逻辑层
-│       ├── mapper/          # 数据访问层
-│       ├── entity/          # 实体类
-│       └── util/            # 工具类
-├── src/main/resources/
-│   ├── mapper/              # MyBatis XML 映射文件
-│   ├── spring/              # Spring 配置文件
-│   └── db.properties        # 数据库配置
-└── src/main/webapp/
-    ├── WEB-INF/view/        # JSP 页面
-    ├── static/              # CSS/JS/图片
-    └── upload/              # 文件上传目录
-`}
-	caption="Project Directory Structure"
-/>
+[文章分页服务](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/116c4e2566531c03cceaa76b9a0e169b9d42608f/javaweb-course-design/ForestBlog-master/ForestBlog/src/main/java/com/kerwin/ssm/blog/service/impl/ArticleServiceImpl.java#L163-L184)先启用 PageHelper，再执行主查询；随后按文章补分类（分类为空时补 `Category.Default()`）和作者。标签补全在分页方法中已被注释，详情走另一条查询路径。
 
-## 核心代码
+```java
+        PageHelper.startPage(pageIndex, pageSize);
+        List<Article> articleList = articleMapper.findAll(criteria);
+```
 
-### 文章展示控制器
+[Mapper 的标题过滤](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/116c4e2566531c03cceaa76b9a0e169b9d42608f/javaweb-course-design/ForestBlog-master/ForestBlog/src/main/resources/mapper/ArticleMapper.xml#L38-L68)和状态过滤都用 MyBatis 参数绑定，实际排序由文章置顶顺序、文章编号降序决定。文章列表不是连接作者和分类后一次返回：如果查到 `N` 篇，源码还会发出 `N` 次分类调用和 `N` 次作者调用；数据库实际往返次数仍需结合运行时缓存与日志观察。
 
-<CodePreview
-	src="/code-snippets/forestblog-master/ArticleController.java"
-	lang="java"
-	caption="ArticleController.java - Article Listing & Detail"
-/>
+```xml
+            <if test="status != null">
+                article.article_status = #{status} AND
+            </if>
+            <if test="keywords != null">
+                article.article_title LIKE concat(concat('%',#{keywords}),'%') AND
+            </if>
+```
 
-### MyBatis 文章映射
+### 「未提交」和「清空」是两种不同的更新
 
-<CodePreview
-	src="/code-snippets/forestblog-master/ArticleMapper.xml"
-	lang="xml"
-	caption="ArticleMapper.xml - Dynamic SQL for Article Query"
-/>
+[编辑服务](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/116c4e2566531c03cceaa76b9a0e169b9d42608f/javaweb-course-design/ForestBlog-master/ForestBlog/src/main/java/com/kerwin/ssm/blog/service/impl/ArticleServiceImpl.java#L114-L138)以 `@Transactional(rollbackFor = Exception.class)` 标注更新，用非空判断决定是否重写标签与分类：列表是 `null` 时不碰原关联；列表已提供但为空时会删除原关联而不插入新记录。这是服务方法的语义，不表示每条表单请求都能表达两种输入。脚本没有声明数据库外键级联；单篇删除也是在服务中依次删文章、两类关联与评论。
 
-## 效果展示
+## 四、调试踩坑与验证结果
 
-<ScreenshotGallery dir="forestblog-master" />
+| 核验项        | 本轮结果                                                                                                                             | 未验证项                                                                                      |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| 配置与 Mapper | 离线解析 POM、Web 配置及资源共 18 个 XML；12 个 Mapper 的 namespace 命中 Java 接口，101 个直接增删改查语句 ID 均能与接口方法名对应。 | 没有执行 MyBatis 参数绑定、分页 SQL 或事务测试。                                              |
+| 表结构        | 仅扫描实际 DDL，得到 12 条 `CREATE TABLE`、0 条外键声明；文章内嵌的 SQL 教程不算建表语句。脚本含重建表和演示数据，没有建库命令。     | 没有导入数据库、修改历史数据或复用内置账号，也没有做查询计划或性能实测。                      |
+| 构建及站点    | POM 为 Java 8 目标的 WAR，`web.xml` 为传统 Servlet 配置；Maven、容器和 MySQL 未齐备，未编译 WAR、部署或执行历史 JUnit 集成用例。     | 要复验时，使用隔离的空库和本地凭据，构建 `mvn clean package` 产物后部署到兼容容器的根上下文。 |
+| 资源与会话    | 静态文件使用 `/css/`、`/plugin/` 等站点根路径；上传另有本地目录及容器映射要求。                                                      | 没有测真实登录、权限矩阵、图片上传或线上部署；课程站 CI 不覆盖这些运行能力。                  |
 
-## 部署说明
+根上下文是排查样式丢失的第一个检查项：把 WAR 放在子路径下，页面里的根路径资源仍会指向站点根。另一条常见误判是把 Controller 返回 `Home/Error/404` 视为 HTTP 404；这条代码只返回视图名，不能替代状态码断言。
 
-由于本项目需要 Java 运行环境和 MySQL 数据库，无法直接部署在 Cloudflare Pages 等静态托管平台。建议：
+## 五、核心源码索引
 
-- 使用 **Render** 或 **Railway** 的免费 Java 服务部署
-- 或使用 **阿里云/腾讯云** 的低成本云服务器（约 10 元/月）
-- 本地运行：`mvn tomcat7:run`
+| 仓库文件                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | 阅读用途                                                     |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| [课程 README](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/116c4e2566531c03cceaa76b9a0e169b9d42608f/javaweb-course-design/README.md) · [上游 README 存档](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/116c4e2566531c03cceaa76b9a0e169b9d42608f/javaweb-course-design/ForestBlog-master/README.md)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 分辨课程归档说明与上游原文。                                 |
+| [`IndexController.java`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/116c4e2566531c03cceaa76b9a0e169b9d42608f/javaweb-course-design/ForestBlog-master/ForestBlog/src/main/java/com/kerwin/ssm/blog/controller/home/IndexController.java) · [`ArticleController.java`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/116c4e2566531c03cceaa76b9a0e169b9d42608f/javaweb-course-design/ForestBlog-master/ForestBlog/src/main/java/com/kerwin/ssm/blog/controller/home/ArticleController.java) · [`PageController.java`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/116c4e2566531c03cceaa76b9a0e169b9d42608f/javaweb-course-design/ForestBlog-master/ForestBlog/src/main/java/com/kerwin/ssm/blog/controller/home/PageController.java)                                                    | 对照首页、搜索、详情、站内地图从哪一条路由进入以及如何渲染。 |
+| [`BackArticleController.java`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/116c4e2566531c03cceaa76b9a0e169b9d42608f/javaweb-course-design/ForestBlog-master/ForestBlog/src/main/java/com/kerwin/ssm/blog/controller/admin/BackArticleController.java) · [`ArticleServiceImpl.java`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/116c4e2566531c03cceaa76b9a0e169b9d42608f/javaweb-course-design/ForestBlog-master/ForestBlog/src/main/java/com/kerwin/ssm/blog/service/impl/ArticleServiceImpl.java) · [`ArticleMapper.xml`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/116c4e2566531c03cceaa76b9a0e169b9d42608f/javaweb-course-design/ForestBlog-master/ForestBlog/src/main/resources/mapper/ArticleMapper.xml)                                                                    | 追踪后台表单提交、事务关联维护与动态 SQL。                   |
+| [`pom.xml`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/116c4e2566531c03cceaa76b9a0e169b9d42608f/javaweb-course-design/ForestBlog-master/ForestBlog/pom.xml) · [`web.xml`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/116c4e2566531c03cceaa76b9a0e169b9d42608f/javaweb-course-design/ForestBlog-master/ForestBlog/src/main/webapp/WEB-INF/web.xml) · [`spring-mvc.xml`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/116c4e2566531c03cceaa76b9a0e169b9d42608f/javaweb-course-design/ForestBlog-master/ForestBlog/src/main/resources/spring/spring-mvc.xml) · [`spring-mybatis.xml`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/116c4e2566531c03cceaa76b9a0e169b9d42608f/javaweb-course-design/ForestBlog-master/ForestBlog/src/main/resources/spring/spring-mybatis.xml) | 核对 WAR、Servlet、视图解析、会话拦截以及数据源和事务。      |
+| [`forest_blog.sql`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/116c4e2566531c03cceaa76b9a0e169b9d42608f/javaweb-course-design/ForestBlog-master/forest_blog.sql)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | 初始化表与演示数据；仅在隔离环境评估导入。                   |
