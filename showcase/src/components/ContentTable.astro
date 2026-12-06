@@ -1,0 +1,43 @@
+---
+const attrs = Astro.props;
+---
+
+<div class="content-table" tabindex="0" role="group" aria-label="表格 / Table">
+	<table {...attrs}><slot /></table>
+</div>
+
+<style>
+	.content-table {
+		max-width: 100%;
+		overflow-x: auto;
+		margin-bottom: 1.25rem;
+	}
+
+	.content-table:focus-visible {
+		outline: 2px solid var(--accent-regular);
+		outline-offset: 2px;
+	}
+
+	table {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: var(--text-sm);
+	}
+
+	table :global(th),
+	table :global(td) {
+		padding: 0.6rem 0.8rem;
+		border: 1px solid var(--gray-800);
+		text-align: start;
+	}
+
+	table :global(th) {
+		background: var(--gray-900);
+		color: var(--gray-100);
+		font-weight: 600;
+	}
+
+	table :global(td) {
+		color: var(--gray-300);
+	}
+</style>

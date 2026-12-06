@@ -7,11 +7,11 @@ import sitemap from '@astrojs/sitemap';
 // https://astro.build/config
 export default defineConfig({
 	site: 'https://huat-kerwin-labwork.pages.dev',
-	// Preserve the existing course rendering instead of Astro 7's new parser/whitespace defaults.
+	// Keep GitHub-style tables while retaining literal punctuation for course text.
 	compressHTML: true,
 	integrations: [mdx(), sitemap()],
 	markdown: {
-		processor: unified({ gfm: false, smartypants: false }),
+		processor: unified({ gfm: true, smartypants: false }),
 		shikiConfig: {
 			theme: 'github-dark',
 		},

@@ -15,7 +15,8 @@
 		"check-assets": "node scripts/check-assets.mjs",
 		"format:check": "prettier --check .",
 		"format:write": "prettier --write .",
-		"ci": "npm run format:check && npm run check && npm run build"
+		"check-content": "node scripts/check-content.mjs",
+		"ci": "npm run format:check && npm run check && npm run build && npm run check-content"
 	},
 	"dependencies": {
 		"@astrojs/markdown-remark": "^7.3.0",

@@ -5,6 +5,7 @@ import ScreenshotGallery from '../../components/ScreenshotGallery.astro';
 import CodePreview from '../../components/CodePreview.astro';
 import MermaidDiagram from '../../components/MermaidDiagram.astro';
 import FileTree from '../../components/FileTree.astro';
+import ContentTable from '../../components/ContentTable.astro';
 import Icon from '../../components/Icon.astro';
 
 export async function getStaticPaths() {
@@ -128,7 +129,7 @@ const {
 		<!-- Dynamic Content from MDX -->
 		<section class="section reveal">
 			<div class="wrapper content-wrapper">
-				<Content components={{ ScreenshotGallery, CodePreview, MermaidDiagram, FileTree }} />
+				<Content components={{ ScreenshotGallery, CodePreview, MermaidDiagram, FileTree, table: ContentTable }} />
 			</div>
 		</section>
 

@@ -6,6 +6,7 @@ import MermaidDiagram from '../../components/MermaidDiagram.astro';
 import ScreenshotGallery from '../../components/ScreenshotGallery.astro';
 import CodePreview from '../../components/CodePreview.astro';
 import FileTree from '../../components/FileTree.astro';
+import ContentTable from '../../components/ContentTable.astro';
 
 export async function getStaticPaths() {
 	const articles = await getCollection('deep-dives');
@@ -48,7 +49,7 @@ const { title, description, date, tags, relatedProject } = article.data;
 		</header>
 
 		<div class="wrapper content-wrapper">
-			<Content components={{ MermaidDiagram, ScreenshotGallery, CodePreview, FileTree }} />
+			<Content components={{ MermaidDiagram, ScreenshotGallery, CodePreview, FileTree, table: ContentTable }} />
 		</div>
 
 		<nav class="article-nav">
@@ -207,29 +208,6 @@ const { title, description, date, tags, relatedProject } = article.data;
 			margin-left: 0;
 			color: var(--gray-400);
 			font-style: italic;
-		}
-
-		.content-wrapper :global(table) {
-			width: 100%;
-			border-collapse: collapse;
-			margin-bottom: 1.25rem;
-			font-size: var(--text-sm);
-		}
-
-		.content-wrapper :global(th, td) {
-			padding: 0.6rem 0.8rem;
-			border: 1px solid var(--gray-800);
-			text-align: left;
-		}
-
-		.content-wrapper :global(th) {
-			background: var(--gray-900);
-			color: var(--gray-100);
-			font-weight: 600;
-		}
-
-		.content-wrapper :global(td) {
-			color: var(--gray-300);
 		}
 
 		.article-nav {
