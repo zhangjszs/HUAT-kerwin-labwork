@@ -14,6 +14,10 @@ import ReaderApp, { ArchiveFrame } from './apps/ReaderApp';
 import NotepadApp from './apps/NotepadApp';
 import SystemInfoApp from './apps/SystemInfoApp';
 import CrtSceneIsland from '../crt/CrtSceneIsland';
+import type { RoomAction } from '../crt/CrtScene';
+import RoomHud from './RoomHud';
+import RoomArchive from './RoomArchive';
+import './room.css';
 import './win7-aero.css';
 import './snap.css';
 
@@ -47,7 +51,10 @@ export default function Win7Desktop({ manifest, ready }: { manifest: LabworkMani
 		rememberBoot();
 		document.documentElement.dataset.labos = 'ready';
 		setBoot(false);
-		if (hadFocus) requestAnimationFrame(() => document.querySelector<HTMLElement>('.aero-surface')?.focus());
+		if (hadFocus)
+			requestAnimationFrame(() =>
+				document.querySelector<HTMLElement>('.room-seat, .aero-surface:not([hidden])')?.focus()
+			);
 	}, []);
 	const [focus, setFocus] = useState(false);
 	const [snapPreview, setSnapPreview] = useState(false);
@@ -79,17 +86,16 @@ export default function Win7Desktop({ manifest, ready }: { manifest: LabworkMani
 		refreshTimer.current = window.setTimeout(() => setRefreshing(false), 220);
 		sounds.play('notify');
 	}
-	const [closeUp, setCloseUp] = useState(false);
-	const entering = useRef(false);
+	const [seated, setSeated] = useState(false);
+	const [prefer2d, setPrefer2d] = useState(false);
+	const [reader, setReader] = useState<Extract<RoomAction, { type: 'read' }> | null>(null);
 	const [windows, setWindows] = useState<WindowState[]>(() =>
 		matchMedia('(min-width: 641px)').matches
 			? [{ id: 'explorer', x: 29, y: 6, minimized: false, maximized: false }]
 			: []
 	);
-	const stage = useRef<HTMLDivElement>(null);
 	const surface = useRef<HTMLDivElement>(null);
-	const powerButton = useRef<HTMLButtonElement>(null);
-	const [projected, setProjected] = useState(false);
+	const [roomOn, setRoomOn] = useState(false);
 	const [rendererFailed, setRendererFailed] = useState(false);
 	const [power, setPower] = useState<'on' | 'closing' | 'off' | 'booting'>('on');
 	const powerTimer = useRef<number | undefined>(undefined);
@@ -98,7 +104,6 @@ export default function Win7Desktop({ manifest, ready }: { manifest: LabworkMani
 	function settlePower(next: 'on' | 'off') {
 		clearTimeout(powerTimer.current);
 		setPower(next);
-		powerButton.current?.focus();
 	}
 	function togglePower() {
 		if (power === 'closing' || power === 'booting') return;
@@ -107,19 +112,23 @@ export default function Win7Desktop({ manifest, ready }: { manifest: LabworkMani
 		setPower(starting ? 'booting' : 'closing');
 		powerTimer.current = window.setTimeout(() => settlePower(starting ? 'on' : 'off'), starting ? 730 : 380);
 	}
-	const showProjection = useCallback(() => {
-		setProjected(true);
+	const showRoom = useCallback(() => {
+		setRoomOn(true);
 		setSceneSettled(true);
 	}, []);
-	const hideProjection = useCallback(() => {
+	const hideRoom = useCallback(() => {
 		setSceneSettled(true);
-		setProjected(false);
+		setRoomOn(false);
+		setSeated(false);
+		setReader(null);
 		clearTimeout(powerTimer.current);
 		setPower('on');
 	}, []);
-	const failProjection = useCallback(() => {
+	const failRoom = useCallback(() => {
 		setSceneSettled(true);
-		setProjected(false);
+		setRoomOn(false);
+		setSeated(false);
+		setReader(null);
 		setRendererFailed(true);
 		clearTimeout(powerTimer.current);
 		setPower('on');
@@ -159,35 +168,40 @@ export default function Win7Desktop({ manifest, ready }: { manifest: LabworkMani
 		observer.observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'class'] });
 		return () => observer.disconnect();
 	}, []);
-	const arrive = useCallback(() => {
-		if (!entering.current) return;
-		entering.current = false;
-		setFocus(true);
-	}, []);
 	const requestFocus = useCallback(() => {
-		if (focus || entering.current || power !== 'on') return;
+		if (focus) return;
 		origin.current = document.activeElement as HTMLElement | null;
-		entering.current = true;
-		setCloseUp(true);
-		if (!projected) arrive();
-	}, [arrive, focus, power, projected]);
+		setFocus(true);
+	}, [focus]);
 	const escape = useCallback(() => {
-		entering.current = false;
-		setCloseUp(false);
 		setFocus(false);
 		requestAnimationFrame(() => origin.current?.focus());
 	}, []);
+	const closeReader = useCallback(() => {
+		setReader(null);
+		requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('.room-seat')?.focus());
+	}, []);
+	function roomAction(action: RoomAction) {
+		sounds.play('click');
+		if (action.type === 'read') {
+			const target = new URL(action.url, location.origin);
+			if (target.origin === location.origin && /^\/(?:about|(?:projects|deep-dives)\/[\w-]+)\/?$/.test(target.pathname))
+				setReader({ ...action, url: target.pathname });
+		} else {
+			const target = new URL(action.url, location.origin);
+			if (target.protocol === 'https:') window.open(target.href, '_blank', 'noopener,noreferrer');
+		}
+	}
 	useEffect(() => {
-		if (!projected && closeUp) arrive();
-	}, [projected, closeUp, arrive]);
-	useEffect(() => {
-		if (!closeUp && !focus) return;
+		if (!focus && !seated) return;
 		function exit(event: KeyboardEvent) {
-			if (event.key === 'Escape' && !event.defaultPrevented) escape();
+			if (event.key !== 'Escape' || event.defaultPrevented || reader) return;
+			if (focus) escape();
+			else setSeated(false);
 		}
 		window.addEventListener('keydown', exit);
 		return () => window.removeEventListener('keydown', exit);
-	}, [focus, closeUp, escape]);
+	}, [focus, seated, reader, escape]);
 	useEffect(() => {
 		if (!focus || !surface.current) return;
 		const previous = document.body.style.overflow;
@@ -292,42 +306,61 @@ export default function Win7Desktop({ manifest, ready }: { manifest: LabworkMani
 						{t('聚焦屏幕', 'Focus screen')} ↗
 					</button>
 				</header>
-				<div className="crt-stage" ref={stage} data-projected={projected}>
-					{!rendererFailed && (!boot || sceneStarted) && (
+				<div className="crt-stage" data-room={roomOn && !focus} data-seated={seated} data-power-state={power}>
+					{!rendererFailed && !prefer2d && (!boot || sceneStarted) && (
 						<CrtSceneIsland
-							stage={stage}
-							surface={surface}
-							closeUp={closeUp}
-							arrive={arrive}
-							button={powerButton}
+							manifest={manifest}
+							lang={preferences.lang}
+							wallpaper={wallpaper}
+							scan={scan}
+							seated={seated}
+							sit={() => setSeated(true)}
 							dark={preferences.dark}
 							powered={powered}
-							ready={showProjection}
-							fail={failProjection}
-							onDisable={hideProjection}
+							togglePower={togglePower}
+							action={roomAction}
+							ready={showRoom}
+							fail={failRoom}
+							onDisable={hideRoom}
 						/>
 					)}
-					<button
-						type="button"
-						hidden={!projected || focus}
-						ref={powerButton}
-						className="crt-power"
-						onClick={togglePower}
-						aria-pressed={powered}
-						aria-label={powered ? t('关闭 CRT 电源', 'Turn CRT off') : t('开启 CRT 电源', 'Turn CRT on')}
-					>
-						⏻
-					</button>
+					{roomOn && !focus && (
+						<RoomHud
+							t={t}
+							seated={seated}
+							changeSeat={() => setSeated(!seated)}
+							dark={preferences.dark}
+							changeTheme={theme}
+							scan={scan}
+							changeScan={() => setScan(!scan)}
+							muted={muted}
+							changeMute={toggleMute}
+							changeLanguage={language}
+							changeWallpaper={switchWallpaper}
+							powered={powered}
+							changePower={togglePower}
+							desktop={() => {
+								setPrefer2d(true);
+								hideRoom();
+								requestAnimationFrame(() => surface.current?.focus());
+							}}
+						/>
+					)}
+					{reader && <RoomArchive url={reader.url} title={reader.title} t={t} close={closeReader} />}
+					{prefer2d && !focus && (
+						<button type="button" className="room-back-3d" onClick={() => setPrefer2d(false)}>
+							{t('回到 3D 机房', 'Return to 3D lab')}
+						</button>
+					)}
 					<div
 						ref={surface}
 						className="aero-surface"
+						hidden={roomOn && !focus}
 						tabIndex={-1}
 						data-wallpaper={wallpaper}
 						data-focused={focus}
 						data-scan={scan && !focus}
 						data-dark={preferences.dark}
-						data-powered={powered}
-						data-power-state={power}
 						role={focus ? 'dialog' : undefined}
 						aria-modal={focus || undefined}
 						aria-label={focus ? t('聚焦阅读', 'Focused archive') : undefined}
@@ -337,15 +370,7 @@ export default function Win7Desktop({ manifest, ready }: { manifest: LabworkMani
 								{t('退回机房', 'Back to room')} · Esc
 							</button>
 						)}
-						{power === 'booting' && (
-							<div className="crt-boot">
-								<strong>HUAT LABWORK</strong>
-								<button type="button" onClick={() => settlePower('on')}>
-									{t('跳过', 'Skip')}
-								</button>
-							</div>
-						)}
-						<div className="crt-desktop-content" inert={power !== 'on'}>
+						<div className="crt-desktop-content">
 							<div
 								className="aero-workspace"
 								ref={workspace}

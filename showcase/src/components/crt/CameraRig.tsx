@@ -1,75 +1,78 @@
+import { OrbitControls } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useRef, type RefObject } from 'react';
+import { useLayoutEffect, useRef, type ComponentRef } from 'react';
 import { Vector3 } from 'three';
 
-export const deskCamera: [number, number, number] = [2.85, 1.63, 11.75];
-const deskTarget = new Vector3(0, -0.22, 0);
-const focusTarget = new Vector3(0, 0.36, 1.3);
-const focusCamera = new Vector3(0, 0.36, 6.7);
-const distanceEpsilon = 0.012;
+export const roomCamera: [number, number, number] = [3.8, 2.05, 14.5];
+const roomTarget = new Vector3(0, -0.72, 0);
+const seatCamera = new Vector3(0, 0.45, 7.6);
+const seatTarget = new Vector3(0, 0.38, 1.65);
+const epsilon = 0.009;
 
-export default function CameraRig({
-	stage,
-	closeUp,
-	arrive,
-}: {
-	stage: RefObject<HTMLDivElement | null>;
-	closeUp: boolean;
-	arrive: () => void;
-}) {
+export default function CameraRig({ seated }: { seated: boolean }) {
+	const controls = useRef<ComponentRef<typeof OrbitControls>>(null);
+	const camera = useThree((state) => state.camera);
 	const invalidate = useThree((state) => state.invalidate);
-	const offset = useRef({ x: 0, y: 0 });
-	const look = useRef(deskTarget.clone());
-	const target = useRef(new Vector3());
-	const notified = useRef(false);
-	useEffect(() => {
-		notified.current = false;
+	const moving = useRef(false);
+	const previousSeat = useRef(false);
+	const orbitPosition = useRef(new Vector3(...roomCamera));
+	const orbitTarget = useRef(roomTarget.clone());
+	const aim = useRef(roomTarget.clone());
+
+	useLayoutEffect(() => {
+		const orbit = controls.current;
+		if (!orbit) return;
+		if (seated && !previousSeat.current && !moving.current) {
+			orbitPosition.current.copy(camera.position);
+			orbitTarget.current.copy(orbit.target);
+			aim.current.copy(orbit.target);
+		}
+		if (seated === previousSeat.current) return;
+		previousSeat.current = seated;
+		orbit.enabled = false;
+		moving.current = true;
 		invalidate();
-	}, [closeUp, invalidate]);
-	useEffect(() => {
-		const element = stage.current;
-		if (!element) return;
-		function move(e: PointerEvent) {
-			if (!element || e.pointerType !== 'mouse' || e.buttons) return;
-			const rect = element.getBoundingClientRect();
-			if (!rect.width || !rect.height) return;
-			offset.current = {
-				x: ((e.clientX - rect.left) / rect.width - 0.5) * 0.43,
-				y: (0.5 - (e.clientY - rect.top) / rect.height) * 0.25,
-			};
-			invalidate();
-		}
-		function leave() {
-			offset.current = { x: 0, y: 0 };
-			invalidate();
-		}
-		element.addEventListener('pointermove', move);
-		element.addEventListener('pointerleave', leave);
-		return () => {
-			element.removeEventListener('pointermove', move);
-			element.removeEventListener('pointerleave', leave);
-		};
-	}, [invalidate, stage]);
-	useFrame(({ camera }, delta) => {
-		if (closeUp) target.current.copy(focusCamera);
-		else target.current.set(deskCamera[0] + offset.current.x, deskCamera[1] + offset.current.y, deskCamera[2]);
-		const at = closeUp ? focusTarget : deskTarget;
-		const distance = camera.position.distanceTo(target.current);
-		const blend = 1 - Math.exp(-14 * Math.max(0.008, Math.min(delta, 0.047)));
-		if (distance > distanceEpsilon || look.current.distanceTo(at) > distanceEpsilon) {
-			camera.position.lerp(target.current, blend);
-			look.current.lerp(at, blend);
-			invalidate();
-		} else {
-			camera.position.copy(target.current);
-			look.current.copy(at);
-			if (closeUp && !notified.current) {
-				notified.current = true;
-				arrive();
+	}, [camera, invalidate, seated]);
+
+	useFrame((_, delta) => {
+		if (!moving.current) return;
+		const end = seated ? seatCamera : orbitPosition.current;
+		const target = seated ? seatTarget : orbitTarget.current;
+		const blend = 1 - Math.exp(-12 * Math.min(0.045, Math.max(0.009, delta)));
+		if (camera.position.distanceTo(end) < epsilon && aim.current.distanceTo(target) < epsilon) {
+			camera.position.copy(end);
+			aim.current.copy(target);
+			moving.current = false;
+			const orbit = controls.current;
+			if (orbit && !seated) {
+				orbit.target.copy(orbitTarget.current);
+				orbit.enabled = true;
+				orbit.update();
 			}
+		} else {
+			camera.position.lerp(end, blend);
+			aim.current.lerp(target, blend);
+			invalidate();
 		}
-		camera.lookAt(look.current);
+		camera.lookAt(aim.current);
 		camera.updateMatrixWorld();
 	}, -1);
-	return null;
+
+	return (
+		<OrbitControls
+			ref={controls}
+			target={roomTarget}
+			enableDamping
+			dampingFactor={0.12}
+			enablePan={false}
+			rotateSpeed={0.62}
+			zoomSpeed={0.67}
+			minDistance={9.3}
+			maxDistance={17}
+			minAzimuthAngle={-0.99}
+			maxAzimuthAngle={0.99}
+			minPolarAngle={1.03}
+			maxPolarAngle={1.47}
+		/>
+	);
 }

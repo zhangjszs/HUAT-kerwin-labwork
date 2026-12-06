@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
+import { Component, lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react';
 import type { SceneProps } from './CrtScene';
 
 const CrtScene = lazy(() => import('./CrtScene'));
@@ -36,9 +36,13 @@ class SceneBoundary extends Component<{ fail: () => void; children: ReactNode },
 }
 
 export default function CrtSceneIsland(props: SceneProps & { onDisable: () => void }) {
-	const { onDisable, fail } = props;
+	const { onDisable, fail, ready } = props;
 	const [didRender, setDidRender] = useState(false);
 	const [eligible, setEligible] = useState(false);
+	const sceneReady = useCallback(() => {
+		setDidRender(true);
+		ready();
+	}, [ready]);
 	useEffect(() => {
 		const wide = matchMedia('(min-width: 1024px)');
 		const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -67,13 +71,7 @@ export default function CrtSceneIsland(props: SceneProps & { onDisable: () => vo
 		<div className="crt-canvas" aria-hidden="true">
 			<SceneBoundary fail={props.fail}>
 				<Suspense fallback={null}>
-					<CrtScene
-						{...props}
-						ready={() => {
-							setDidRender(true);
-							props.ready();
-						}}
-					/>
+					<CrtScene {...props} ready={sceneReady} />
 				</Suspense>
 			</SceneBoundary>
 		</div>

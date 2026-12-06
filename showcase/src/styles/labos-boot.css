@@ -45,15 +45,14 @@ html[data-labos] .retro-shell {
 html[data-labos] .retro-heading {
 	display: none;
 }
-html[data-labos] .crt-stage,
-html[data-labos] .crt-stage[data-projected='true'] {
+html[data-labos] .crt-stage {
 	height: 100%;
 	border-radius: 0;
 }
 html[data-labos] .crt-canvas {
 	border-radius: 0;
 }
-html[data-labos] .crt-stage[data-projected='false'] .aero-surface {
+html[data-labos] .aero-surface:not([data-focused='true']) {
 	height: 100%;
 	border-radius: 0;
 }

@@ -1,0 +1,139 @@
+.crt-stage {
+	position: relative;
+	isolation: isolate;
+}
+.crt-canvas {
+	position: absolute;
+	inset: 0;
+	visibility: hidden;
+	overflow: hidden;
+}
+.crt-stage[data-room='true'] {
+	min-height: clamp(26rem, 72vh, 52rem);
+	background: #111d28;
+}
+.crt-stage[data-room='true'] .crt-canvas {
+	visibility: visible;
+}
+.crt-canvas canvas {
+	display: block;
+	touch-action: none;
+}
+.room-hud {
+	position: absolute;
+	top: clamp(0.65rem, 2vw, 1.4rem);
+	left: clamp(0.65rem, 2vw, 1.4rem);
+	z-index: 3;
+	max-width: min(41rem, 95vw);
+	padding: 0.6rem 0.75rem;
+	border: 1px solid #9dc2db66;
+	border-radius: 0.55rem;
+	color: #f0f9ff;
+	background: #0a1b29e8;
+	box-shadow: 0 2px 16px #0a131f7a;
+	font:
+		0.8rem/1.4 'Segoe UI',
+		system-ui,
+		sans-serif;
+}
+.room-ident {
+	display: flex;
+	align-items: baseline;
+	gap: 0.55rem;
+	margin-block-end: 0.45rem;
+}
+.room-ident strong {
+	font:
+		bold 0.7rem ui-monospace,
+		monospace;
+	letter-spacing: 0.16em;
+	color: #9adfff;
+}
+.room-controls {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.26rem;
+}
+.room-hud :is(button, a),
+.room-back-3d,
+.room-archive :is(button, a) {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.25rem;
+	padding: 0.32em 0.55em;
+	border: 1px solid #729ab7;
+	border-radius: 0.28rem;
+	background: linear-gradient(#31556d, #1b3b53);
+	color: #f3fcff;
+	font: inherit;
+	text-decoration: none;
+	cursor: pointer;
+}
+.room-hud :is(button, a):is(:hover, :focus-visible),
+.room-back-3d:is(:hover, :focus-visible),
+.room-archive :is(button, a):is(:hover, :focus-visible) {
+	background: #3c6890;
+	outline: 2px solid #c0ebff;
+	outline-offset: 1px;
+}
+.room-hud [aria-pressed='true'] {
+	box-shadow: inset 0 0 0 1px #a0d3ed;
+}
+.room-hud > p {
+	margin: 0.38rem 0 0;
+	color: #b8d3e2;
+}
+.room-back-3d {
+	position: absolute;
+	top: 0.45rem;
+	right: 0.6rem;
+	z-index: 17;
+}
+.room-archive {
+	box-sizing: border-box;
+	position: fixed;
+	inset: 0;
+	width: 100%;
+	height: 100dvh;
+	max-width: none;
+	max-height: none;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	overflow: hidden;
+	color: #e8f7ff;
+	background: #122839;
+}
+.room-archive[open] {
+	display: grid;
+	grid-template-rows: auto minmax(0, 1fr);
+	animation: room-open-drawer 160ms ease-out;
+}
+@keyframes room-open-drawer {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
+.room-archive header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.7rem;
+	padding: 0.65rem 1rem;
+	border-bottom: 1px solid #52718a;
+}
+.room-archive h2 {
+	flex: 1;
+	font:
+		700 clamp(0.9rem, 2vw, 1.15rem)/1.25 system-ui,
+		sans-serif;
+	margin: 0;
+}
+.room-archive iframe {
+	display: block;
+	height: 100%;
+}
