@@ -14,18 +14,40 @@ export default function Win7Desktop({ manifest, ready }: { manifest: LabworkMani
 	const [preferences, setPreferences] = useState(readPreferences);
 	const [scan, setScan] = useState(true);
 	const [focus, setFocus] = useState(false);
+	const [closeUp, setCloseUp] = useState(false);
+	const entering = useRef(false);
 	const [windows, setWindows] = useState<WindowState[]>([]);
+	const stage = useRef<HTMLDivElement>(null);
 	const surface = useRef<HTMLDivElement>(null);
 	const powerButton = useRef<HTMLButtonElement>(null);
 	const [projected, setProjected] = useState(false);
 	const [rendererFailed, setRendererFailed] = useState(false);
-	const [powered, setPowered] = useState(true);
+	const [power, setPower] = useState<'on' | 'closing' | 'off' | 'booting'>('on');
+	const powerTimer = useRef<number | undefined>(undefined);
+	const powered = power === 'on' || power === 'booting';
+	useEffect(() => () => clearTimeout(powerTimer.current), []);
+	function settlePower(next: 'on' | 'off') {
+		clearTimeout(powerTimer.current);
+		setPower(next);
+		powerButton.current?.focus();
+	}
+	function togglePower() {
+		if (power === 'closing' || power === 'booting') return;
+		const starting = power === 'off';
+		setPower(starting ? 'booting' : 'closing');
+		powerTimer.current = window.setTimeout(() => settlePower(starting ? 'on' : 'off'), starting ? 730 : 380);
+	}
 	const showProjection = useCallback(() => setProjected(true), []);
-	const hideProjection = useCallback(() => setProjected(false), []);
+	const hideProjection = useCallback(() => {
+		setProjected(false);
+		clearTimeout(powerTimer.current);
+		setPower('on');
+	}, []);
 	const failProjection = useCallback(() => {
 		setProjected(false);
 		setRendererFailed(true);
-		setPowered(true);
+		clearTimeout(powerTimer.current);
+		setPower('on');
 	}, []);
 	const origin = useRef<HTMLElement | null>(null);
 	const t: Translate = (zh, en) => (preferences.lang === 'en' ? en : zh);
@@ -37,28 +59,56 @@ export default function Win7Desktop({ manifest, ready }: { manifest: LabworkMani
 		observer.observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'class'] });
 		return () => observer.disconnect();
 	}, []);
-	const requestFocus = useCallback(() => {
-		origin.current = document.activeElement as HTMLElement | null;
+	const arrive = useCallback(() => {
+		if (!entering.current) return;
+		entering.current = false;
 		setFocus(true);
-		requestAnimationFrame(() => surface.current?.querySelector<HTMLButtonElement>('.aero-return')?.focus());
 	}, []);
+	const requestFocus = useCallback(() => {
+		if (focus || entering.current || power !== 'on') return;
+		origin.current = document.activeElement as HTMLElement | null;
+		entering.current = true;
+		setCloseUp(true);
+		if (!projected) arrive();
+	}, [arrive, focus, power, projected]);
 	const escape = useCallback(() => {
+		entering.current = false;
+		setCloseUp(false);
 		setFocus(false);
 		requestAnimationFrame(() => origin.current?.focus());
 	}, []);
 	useEffect(() => {
-		if (!focus) return;
-		const previous = document.body.style.overflow;
-		document.body.style.overflow = 'hidden';
+		if (!projected && closeUp) arrive();
+	}, [projected, closeUp, arrive]);
+	useEffect(() => {
+		if (!closeUp && !focus) return;
 		function exit(event: KeyboardEvent) {
 			if (event.key === 'Escape' && !event.defaultPrevented) escape();
 		}
 		window.addEventListener('keydown', exit);
+		return () => window.removeEventListener('keydown', exit);
+	}, [focus, closeUp, escape]);
+	useEffect(() => {
+		if (!focus || !surface.current) return;
+		const previous = document.body.style.overflow;
+		document.body.style.overflow = 'hidden';
+		const hidden: HTMLElement[] = [];
+		for (let node: HTMLElement | null = surface.current; node && node !== document.body; node = node.parentElement) {
+			for (const sibling of node.parentElement?.children ?? []) {
+				if (sibling !== node && sibling instanceof HTMLElement && !sibling.inert) {
+					sibling.inert = true;
+					hidden.push(sibling);
+				}
+			}
+		}
+		surface.current.querySelector<HTMLButtonElement>('.aero-return')?.focus();
 		return () => {
 			document.body.style.overflow = previous;
-			window.removeEventListener('keydown', exit);
+			hidden.forEach((node) => {
+				node.inert = false;
+			});
 		};
-	}, [focus, escape]);
+	}, [focus]);
 	function launch(id: App) {
 		setWindows((items) => {
 			const existing = items.find((item) => item.id === id);
@@ -106,10 +156,13 @@ export default function Win7Desktop({ manifest, ready }: { manifest: LabworkMani
 						{t('聚焦屏幕', 'Focus screen')} ↗
 					</button>
 				</header>
-				<div className="crt-stage" data-projected={projected}>
+				<div className="crt-stage" ref={stage} data-projected={projected}>
 					{!rendererFailed && (
 						<CrtSceneIsland
+							stage={stage}
 							surface={surface}
+							closeUp={closeUp}
+							arrive={arrive}
 							button={powerButton}
 							dark={preferences.dark}
 							powered={powered}
@@ -123,7 +176,7 @@ export default function Win7Desktop({ manifest, ready }: { manifest: LabworkMani
 						hidden={!projected || focus}
 						ref={powerButton}
 						className="crt-power"
-						onClick={() => setPowered((value) => !value)}
+						onClick={togglePower}
 						aria-pressed={powered}
 						aria-label={powered ? t('关闭 CRT 电源', 'Turn CRT off') : t('开启 CRT 电源', 'Turn CRT on')}
 					>
@@ -136,61 +189,81 @@ export default function Win7Desktop({ manifest, ready }: { manifest: LabworkMani
 						data-scan={scan && !focus}
 						data-dark={preferences.dark}
 						data-powered={powered}
+						data-power-state={power}
+						role={focus ? 'dialog' : undefined}
+						aria-modal={focus || undefined}
+						aria-label={focus ? t('聚焦阅读', 'Focused archive') : undefined}
 					>
 						{focus && (
 							<button className="aero-return" type="button" onClick={escape}>
 								{t('退回机房', 'Back to room')} · Esc
 							</button>
 						)}
-						<div className="aero-workspace">
-							<div className="aero-icons">
-								{apps.map((id) => (
-									<button type="button" key={id} data-launch={id} onClick={() => launch(id)}>
-										<span aria-hidden="true">{icons[id]}</span>
-										{t(...labels[id])}
-									</button>
-								))}
-								<a href={manifest.homepage} target="_blank" rel="noopener noreferrer">
-									<span aria-hidden="true">↗</span>
-									{t('个人主页', 'Homepage')}
-								</a>
-								<a href={manifest.source} target="_blank" rel="noopener noreferrer">
-									<span aria-hidden="true">⌘</span>GitHub
-								</a>
+						{power === 'booting' && (
+							<div className="crt-boot">
+								<strong>HUAT LABWORK</strong>
+								<button type="button" onClick={() => settlePower('on')}>
+									{t('跳过', 'Skip')}
+								</button>
 							</div>
-							{windows.map((win, index) => (
-								<WindowManager
-									key={win.id}
-									window={win}
-									order={index + 2}
-									t={t}
-									activate={() => activate(win.id)}
-									update={(changes) => update(win.id, changes)}
-									close={() => close(win.id)}
-								>
-									{win.id === 'explorer' && <ExplorerApp manifest={manifest} lang={preferences.lang} t={t} />}
-									{win.id === 'reader' && (
-										<ReaderApp manifest={manifest} lang={preferences.lang} t={t} focus={requestFocus} escape={escape} />
-									)}
-									{win.id === 'about' && <NotepadApp url={manifest.about} t={t} escape={escape} />}
-									{win.id === 'labs' && <SandboxApp t={t} />}
-								</WindowManager>
-							))}
+						)}
+						<div className="crt-desktop-content" inert={power !== 'on'}>
+							<div className="aero-workspace">
+								<div className="aero-icons">
+									{apps.map((id) => (
+										<button type="button" key={id} data-launch={id} onClick={() => launch(id)}>
+											<span aria-hidden="true">{icons[id]}</span>
+											{t(...labels[id])}
+										</button>
+									))}
+									<a href={manifest.homepage} target="_blank" rel="noopener noreferrer">
+										<span aria-hidden="true">↗</span>
+										{t('个人主页', 'Homepage')}
+									</a>
+									<a href={manifest.source} target="_blank" rel="noopener noreferrer">
+										<span aria-hidden="true">⌘</span>GitHub
+									</a>
+								</div>
+								{windows.map((win, index) => (
+									<WindowManager
+										key={win.id}
+										window={win}
+										order={index + 2}
+										t={t}
+										activate={() => activate(win.id)}
+										update={(changes) => update(win.id, changes)}
+										close={() => close(win.id)}
+									>
+										{win.id === 'explorer' && <ExplorerApp manifest={manifest} lang={preferences.lang} t={t} />}
+										{win.id === 'reader' && (
+											<ReaderApp
+												manifest={manifest}
+												lang={preferences.lang}
+												t={t}
+												focus={requestFocus}
+												escape={escape}
+											/>
+										)}
+										{win.id === 'about' && <NotepadApp url={manifest.about} t={t} escape={escape} />}
+										{win.id === 'labs' && <SandboxApp t={t} />}
+									</WindowManager>
+								))}
+							</div>
+							<Taskbar
+								t={t}
+								windows={windows}
+								active={active}
+								launch={launch}
+								task={(id) => (id === active ? update(id, { minimized: true }) : launch(id))}
+								dark={preferences.dark}
+								theme={theme}
+								language={language}
+								scan={scan}
+								scanlines={() => setScan(!scan)}
+								focus={focus}
+								toggleFocus={focus ? escape : requestFocus}
+							/>
 						</div>
-						<Taskbar
-							t={t}
-							windows={windows}
-							active={active}
-							launch={launch}
-							task={(id) => (id === active ? update(id, { minimized: true }) : launch(id))}
-							dark={preferences.dark}
-							theme={theme}
-							language={language}
-							scan={scan}
-							scanlines={() => setScan(!scan)}
-							focus={focus}
-							toggleFocus={focus ? escape : requestFocus}
-						/>
 					</div>
 				</div>
 			</div>

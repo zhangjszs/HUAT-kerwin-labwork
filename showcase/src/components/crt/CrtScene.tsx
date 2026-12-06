@@ -2,10 +2,14 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import { useEffect, useRef, type RefObject } from 'react';
 import { Vector3 } from 'three';
 import CrtMonitorMesh, { powerPosition, screen } from './CrtMonitorMesh';
+import CameraRig, { deskCamera } from './CameraRig';
 import { screenMatrix } from './projection';
 
 export type SceneProps = {
+	stage: RefObject<HTMLDivElement | null>;
 	surface: RefObject<HTMLDivElement | null>;
+	closeUp: boolean;
+	arrive: () => void;
 	button: RefObject<HTMLButtonElement | null>;
 	dark: boolean;
 	powered: boolean;
@@ -25,8 +29,6 @@ function ScreenSync({ surface, button, ready }: SceneProps) {
 	const sent = useRef(false);
 	const vector = useRef(new Vector3());
 	useFrame(({ camera, size }) => {
-		camera.lookAt(0, -0.22, 0);
-		camera.updateMatrixWorld();
 		function project(point: Vector3) {
 			const { x, y } = vector.current.copy(point).project(camera);
 			return { x: ((x + 1) / 2) * size.width, y: ((1 - y) / 2) * size.height };
@@ -56,7 +58,7 @@ export default function CrtScene(props: SceneProps) {
 		<Canvas
 			aria-hidden="true"
 			frameloop="demand"
-			camera={{ position: [2.85, 1.63, 12.5], fov: 35, near: 0.1, far: 43 }}
+			camera={{ position: deskCamera, fov: 35, near: 0.1, far: 43 }}
 			dpr={[1, 1.5]}
 			gl={{ antialias: true, powerPreference: 'low-power', alpha: false }}
 			fallback={null}
@@ -69,6 +71,7 @@ export default function CrtScene(props: SceneProps) {
 			<color attach="background" args={[props.dark ? '#0b1725' : '#c6baaa']} />
 			<fog attach="fog" args={[props.dark ? '#0b1725' : '#c6baaa', 16, 30]} />
 			<CrtMonitorMesh dark={props.dark} powered={props.powered} />
+			<CameraRig stage={props.stage} closeUp={props.closeUp} arrive={props.arrive} />
 			<ScreenSync {...props} />
 		</Canvas>
 	);

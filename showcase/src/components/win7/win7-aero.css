@@ -485,3 +485,89 @@ html:not(.theme-dark) .retro-home {
 .crt-stage[data-projected='true'] .aero-surface[data-powered='false']::after {
 	content: none;
 }
+
+.crt-desktop-content {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-height: 0;
+	min-width: 0;
+}
+.crt-stage[data-projected='true'] .aero-surface[data-power-state='closing'] > .crt-desktop-content {
+	visibility: visible;
+	animation: crt-collapse 0.36s ease-in forwards;
+}
+.crt-stage[data-projected='true'] .aero-surface[data-power-state='booting'] > .crt-desktop-content {
+	visibility: hidden;
+}
+.crt-boot {
+	position: absolute;
+	z-index: 14;
+	inset: 0;
+	display: grid;
+	align-content: center;
+	justify-items: center;
+	gap: 1rem;
+	background: radial-gradient(ellipse at center, #123947, #031019 60%);
+	color: #adefd7;
+	font-family: monospace;
+	letter-spacing: 0.2em;
+	animation: crt-startup 0.7s ease-out both;
+}
+.crt-boot button {
+	padding: 0.3rem 0.55rem;
+	color: #c5fbed;
+	border: 1px solid;
+	background: #0c2634;
+	border-radius: 0.25rem;
+}
+.crt-stage[data-projected='true'] .aero-surface[data-focused='false'] .aero-icons {
+	grid-template-rows: repeat(3, minmax(5.3rem, auto));
+	gap: 0.28rem;
+}
+.crt-stage[data-projected='true'] .aero-surface[data-focused='false'] .aero-icons :is(button, a) {
+	width: 7rem;
+	font-size: 0.95rem;
+}
+.crt-stage[data-projected='true'] .aero-surface[data-focused='false'] .aero-icons span {
+	width: 2.6rem;
+	height: 2.6rem;
+}
+@keyframes crt-collapse {
+	0% {
+		transform: scale(1);
+		opacity: 1;
+	}
+	54% {
+		transform: scale(1, 0.012);
+		filter: brightness(5);
+		opacity: 1;
+	}
+	81% {
+		transform: scale(0.025, 0.012);
+		filter: brightness(8);
+		opacity: 1;
+	}
+	100% {
+		transform: scale(0);
+		opacity: 0;
+	}
+}
+@keyframes crt-startup {
+	from {
+		opacity: 0;
+	}
+	28%,
+	83% {
+		opacity: 1;
+	}
+	to {
+		opacity: 0.7;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.crt-boot,
+	.crt-desktop-content {
+		animation: none !important;
+	}
+}
