@@ -1,122 +1,140 @@
 ---
 title: 'Microcomputer Assembly Projects'
-description: '微机原理与接口技术课程设计，使用 x86 汇编语言实现倒计时器和音乐播放器两个底层系统程序。'
+description: '两份独立的 8086 汇编作品：实验箱程序轮询采样和计时信号以驱动数码管，DOS 点歌程序以音高与时值表驱动 PC 扬声器。'
 repoPath: 'microcomputer-course-design'
 tags: ['Assembly', 'x86', 'Low-Level', 'Coursework']
-keywords: ['x86 Assembly', '8086', 'Timer', 'Music Player', 'Hardware Interface', 'Interrupt']
-techStack: ['x86 Assembly', 'MASM', 'DOSBox']
+keywords: ['x86 Assembly', '8086', '8253', '8255', 'ADC0809', 'PIT', 'CMOS']
+techStack: ['x86 Assembly', 'MASM', 'TPC-ZK', 'DOS']
 screenshotsDir: 'microcomputer-course-design'
 codeSnippets: ['microcomputer-course-design/Countdown.asm']
 domain: 'systems'
 courseType: 'course-design'
+term: '2024-12-17（倒计时报告完成日期，开课学期未核实）'
 featured: false
 date: '2023-12'
 difficulty: '深度'
 status: 'Completed'
-architecture: '基于 DOS 中断的裸机编程：直接操作硬件端口和中断控制器，使用 8253 定时器控制节拍，8255 并行接口控制 LED 显示，PC 扬声器驱动音乐播放。'
+assignmentBrief:
+  summary: '课程题目提供实验箱倒计时与两类音乐发生器方案。归档报告对应倒计时；另存的点歌源码使用 PC 自带硬件，按音乐发生器 I 的要求对照。'
+  requirements:
+    - '倒计时基本项：用实验平台硬件控制 200 秒倒计时，在数码管上显示。'
+    - '倒计时扩展项：电位器在 10–200 秒内设定并预览，支持暂停、继续与取消；题目要求计时误差小于 0.1 秒。'
+    - '音乐发生器 I：利用计算机硬件演奏《送别》等三首歌，要求能随时切换曲目或退出；快放、慢放、循环为扩展项。'
+  constraints:
+    - '倒计时依赖实验箱的端口映射、ADC0809 转换结束信号和计数器输出；题目误差阈值不等于本轮测量结论。'
+    - '点歌使用 DOS/BIOS 与 PC 兼容端口；源码只有曲目结束后返回菜单，没有播放中的按键分支。'
+  sourceNote: '对照《微机原理与接口技术课程设计题目与实验系统使用说明》、旧版参考 PPT、报告模板、倒计时报告、README 与两份汇编源码。四份二进制文档均按 Git LFS 指针校验了大小和 SHA-256。报告的测试记述与本轮源码静态检查分开呈现。'
+subLabs:
+  - id: 'countdown'
+    title: '实验箱倒计时与数码管扫描'
+    summary: '轮询 ADC0809 读电位器，查表生成段码，分时扫描数码管并按状态推进倒计时。'
+    codePath: 'microcomputer-course-design/Countdown.asm'
+  - id: 'music-play'
+    title: 'DOS 点歌与 CMOS 时间显示'
+    summary: '从两张表读取每个音符的频率和时值，用 PIT 通道 2 驱动 PC 扬声器，播放前后读取 CMOS。'
+    codePath: 'microcomputer-course-design/MusicPlay.asm'
+architecture: '实验箱侧：ADC0809 → x → 段码与 8255 位选，计数器输出经 PC2 轮询。PC 侧：点歌菜单 → 音高与时值表 → PIT 通道 2 与扬声器；CMOS 时钟只负责时间显示。'
 challenges:
-  [
-    '8253 定时器的模式配置和频率计算',
-    'PC 扬声器驱动的音符-频率映射表设计',
-    '中断服务程序的现场保护与恢复',
-    '汇编语言的宏定义和模块化组织',
-  ]
+  - '将电位器的单次 8 位采样映射到 10–200 秒；暂停时继续扫描显示而不递减。'
+  - '定时器控制字必须与数据写入格式一致；不能从注释中的装载值直接推导实机精度。'
+  - '保持两张曲目表同步前移，以频率表的 -1 哨兵结束，避免零频率参与除法。'
 lessons:
-  ['深入理解了 x86 处理器的寻址模式和指令集', '掌握了硬件接口编程的底层原理', '学会了用汇编语言实现完整的系统功能']
+  - '软件调用 DOS/BIOS 服务不等于安装硬件 IRQ 的中断处理程序。'
+  - '任务书、报告和归档代码各有证据边界；报告称达标不代替本轮复测。'
 ---
 
-## 项目背景
+## 一、实验背景与考核要求
 
-微机原理课程设计要求用汇编语言编写底层系统程序。选择倒计时器和音乐播放器是因为它们综合运用了定时器、中断、端口操作等硬件接口技术。
+[题目与实验系统使用说明](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/6585f80cd0411ecb5522c0be9a8143b91008b786/microcomputer-course-design/%E5%BE%AE%E6%9C%BA%E5%8E%9F%E7%90%86%E4%B8%8E%E6%8E%A5%E5%8F%A3%E6%8A%80%E6%9C%AF%E8%AF%BE%E7%A8%8B%E8%AE%BE%E8%AE%A1%E9%A2%98%E7%9B%AE%E4%B8%8E%E5%AE%9E%E9%AA%8C%E7%B3%BB%E7%BB%9F%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E.doc)区分了依赖实验平台的倒计时、使用 PC 内部资源的音乐发生器 I，以及用实验平台发声的音乐发生器 II。目录里是两份独立程序，并不是一个同时提供计时和播放的系统。
 
-## 核心功能
+| 归档程序 | 原题考核点                                                                                              | 当前源码边界                                                                                                                                     |
+| -------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 倒计时   | 200 秒数码管显示，使用实验箱硬件计时；扩展项是 10–200 秒电位器设定、暂停、继续、取消及误差小于 0.1 秒。 | 用电位器采样覆盖初始值，支持小写 `s` / `p` / `q` 与 Esc；减到零直接跳回采样，没有报警分支，也不是时分秒显示。误差未复测。                        |
+| 点歌     | 演奏《送别》等三首曲目，可随时换歌或退出；快放、慢放、循环为扩展项。                                    | 菜单和数据表对应《两只老虎》《一闪一闪亮晶晶》《送别》，不是文件首部旧注释列出的三首歌。需等播放循环遇到表尾才回菜单；没有中途换歌、暂停或调速。 |
 
-### 倒计时器（Countdown.asm）
+倒计时报告封面完成日期为 2024-12-17，与展示站旧条目的 2023-12 不同。这里保留旧站归档日期，另注明报告完成日期，不把任一日期直接认作开课学期。
 
-- 设定倒计时时长（秒/分/时）
-- LED 数码管显示剩余时间
-- 倒计时结束蜂鸣器报警
-- 支持暂停/继续操作
-
-### 音乐播放器（MusicPlay.asm）
-
-- 内置多首乐曲的音符数据
-- 通过 PC 扬声器驱动发声
-- 支持播放/暂停/切换曲目
-- 可调节播放速度
-
-## 系统架构
+## 二、核心设计与实现思路
 
 <MermaidDiagram
 	chart={`
-graph TD
-    A[Main Program] --> B[Timer Setup]
-    A --> C[Display Module]
-    A --> D[Sound Module]
-    B --> E[8253 PIT]
-    E --> F[IRQ0 Interrupt]
-    F --> G[ISR: Update Counter]
-    G --> C
-    C --> H[8255 PPI]
-    H --> I[LED Display]
-    D --> J[PC Speaker]
-    J --> K[61H Port]
+flowchart TD
+    A["Countdown：again 调用 ad_kz"] --> B["启动 ADC0809，轮询 8255 PC0，再读采样"]
+    B --> C["x：整型映射得到 10–200"]
+    C --> D["led_show → process：拆位后用 ledb 查段码"]
+    D --> E["8255 PA 写段码，PC 高位选通"]
+    E --> F["delay：计数器 0 → 轮询 8255 PC2"]
+    F --> G["djs 扫描后 DEC x；pasue 只扫描不减"]
+    G -->|"到零或取消"| A
+    H["MusicPlay：music 读取菜单输入"] --> I["mus_freq 和 mus_time 找到对应表"]
+    I --> J["timer：CMOS 70h/71h，显示开始时间"]
+    J --> K["freq → soundf：PIT 通道 2 设置分频"]
+    K --> L["61h 控制扬声器，waitf 轮询 bit 4"]
+    L --> M["两表各前进一个字，遇 -1 调 timer 并返回菜单"]
 `}
-	caption="Hardware Interface Architecture"
+	caption="倒计时轮询实验箱输入；点歌用 PC 的 PIT 和扬声器，两个程序不共享状态。"
 />
 
-## 项目结构
+- **倒计时的状态与显示绑定。** `again` 重新采样，`pasue` 重复显示原有 `x`，`djs` 每做完一轮 `led_show` 才递减。数值以单字节秒数保存；`process` 用两次除法拆分百、十、个位，再经 `XLAT` 查 `ledb`。扫描前三位有驻留延时，代码虽选通第 4 位并写入零段码，但未安排同样的延时，不能断言它亮度与其余三位一致。
+- **播放器将音高和时长拆成两张表。** `music` 将菜单键减去字符 `0`、再减一、再乘二作为字表偏移，分别取得由 `SI` 和 `BP` 持有的频率、时值指针。 `soundf` 按频率求计数初值，时值控制 `waitf` 的调用次数。 BIOS `INT 10h` 用于定位、清屏，DOS `INT 21h` 用于输入、显示与退出；`timer` 直接读 CMOS，而不是调用 `INT 1Ah`。
 
-<FileTree
-	tree={`
-microcomputer-course-design/
-├── Countdown.asm              # 倒计时器（10KB）
-├── MusicPlay.asm              # 音乐播放器（17KB）
-├── 低版本 微机原理及应用课程设计.ppt
-├── 微机原理与接口技术.docx
-└── README.md
-`}
-	caption="Project Directory Structure"
-/>
+## 三、关键实现与源码拆解
 
-## 核心代码
+### 倒计时：转换完成后才读取采样
 
-### 倒计时器
-
-<CodePreview
-	src="/code-snippets/microcomputer-course-design/Countdown.asm"
-	lang="asm"
-	caption="Countdown.asm - Timer Setup & Display Control"
-/>
-
-## 技术要点
-
-### 8253 定时器编程
+[`Countdown.asm` · `ad_kz`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/6585f80cd0411ecb5522c0be9a8143b91008b786/microcomputer-course-design/Countdown.asm#L157-L172)（节选，去除行内注释）：
 
 ```asm
-; 设置 8253 通道 0 为模式 3（方波发生器）
-MOV AL, 36H       ; 控制字：通道0，模式3，16位
-OUT 43H, AL        ; 写入控制寄存器
-MOV AX, 11932      ; 100Hz 频率（1193182 / 100）
-OUT 40H, AL        ; 写入低字节
-MOV AL, AH
-OUT 40H, AL        ; 写入高字节
+ad_kz proc
+             outport ad0809,0
+    lop1:    mov     dx,p8255c
+             in      al,dx
+             test    al,01h
+             jz      lop1
+             mov     dx,ad0809
+             in      al,dx
+             mov     bl,190
+             mul     bl
+             mov     bl,255
+             div     bl
+             add     al,10
+             mov     x,al
+             ret
+ad_kz endp
 ```
 
-### 音符频率映射
+这里的 8 位 `MUL` 把乘积放进 `AX`，因此最大乘积 48,450 不会在 8 位处截断；`DIV BL` 的商回到 `AL`，加十后才写入 `x`。这是一份采样、整数向下取整的映射，不是报告中讨论的多次平均。若 PC0 一直为低，代码会留在 `lop1`，没有超时或错误分支。
 
-| 音符 | C4  | D4  | E4  | F4  | G4  | A4  | B4  |
-| ---- | --- | --- | --- | --- | --- | --- | --- |
-| 频率 | 262 | 294 | 330 | 349 | 392 | 440 | 494 |
+### 点歌：音高、音长和结束条件由不同数据决定
 
-通过 8253 定时器产生对应频率的方波驱动扬声器。
+[`MusicPlay.asm` · `freq` 循环](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/6585f80cd0411ecb5522c0be9a8143b91008b786/microcomputer-course-design/MusicPlay.asm#L167-L175)（节选，去除行内注释）：
 
-### DOS 中断调用
+```asm
+freq:
+               mov    di,[si]
+               cmp    di,-1
+               je     end_mus
+               mov    bx,ds:[bp]
+               call   soundf
+               add    si,2
+               add    bp,2
+               jmp    freq
+```
 
-- `INT 21H`：DOS 功能调用（键盘输入、显示输出）
-- `INT 1AH`：BIOS 时钟中断
-- `INT 10H`：BIOS 显示中断
+`-1` 先于时值读取和发声判定，因此时值表不需要另放一个结束哨兵。[`soundf`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/6585f80cd0411ecb5522c0be9a8143b91008b786/microcomputer-course-design/MusicPlay.asm#L260-L315) 给 `43h` 写 `B6h`，把 `DX:AX=0012h:348Ch` 除以 `DI`，将商低、高字节依次写入 `42h`；例如表中的 262 Hz 对应整数分频值 4553。它保存 `61h` 原值后置低两位，音符结束时恢复原值，再留一段音间空隙。该过程不读取菜单按键。
 
-## 效果展示
+## 四、调试踩坑与验证结果
 
-<ScreenshotGallery dir="microcomputer-course-design" />
+1. **先检查控制字和接线，再计算秒长。** `delay` 向控制端口写 `20h`（通道 0、只写高字节、方式 0），但随后按低、高字节写入 `1194h`。两者并不匹配，不能把它写成已正确装载 4500，也没有 IRQ0 服务程序；现有路径是在 `w1` 轮询 PC2。若计数值确实是 4500、输入是报告写的 1 MHz，单纯把三次延时乘 74 得 999 ms，每 200 次合计 199.8 秒，尚未计软件开销。这是条件推算，不是对归档程序的实测；报告称误差小于 0.1 秒，也不能覆盖控制字差异。复验应在实验箱上据实际接线核对 `ioport`，观测 OUT0/PC2 与整段倒计时。
+2. **端点能静态验，显示稳定性要上板。** 本轮用 Python 对照指令复算 `floor(AD × 190 / 255) + 10`：输入 0、127、128、255 得到 10、104、105、200 秒。报告记录快速旋动电位器时显示曾短暂跳动；当前源码没有平均滤波。`again`、`pasue` 和 `djs` 都是在整轮扫描结束后才查键，不能给出即时响应保证。上板时应分别验证四个操作与 PC0/PC2 无反馈时的行为。
+3. **三首曲目已做表长校验，未做发声或时钟复测。** 从汇编 `DW` 表抽取出的频率、时值配对数分别为 32、35、58；每首频率表末尾只有一个 `-1`，有效频率和时值均大于零。检查 `timer` 可见它读年、月、日、时、分、秒后按 BCD 拆半字节；没有读取 CMOS 更新中标志，也未处理不同时间编码模式。用 DOS 环境验收时可试非法输入、三首完整播放、退出，以及时间跨秒边界；本轮无 MASM/TASM、实验箱或 DOS 播放环境，未汇编、未接板、未听音。
+
+## 五、核心源码索引
+
+| 归档文件                                                                                                                                                                                                                                                                                                                                                                              | 建议读法                                                                            |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| [`Countdown.asm`：端口与主循环](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/6585f80cd0411ecb5522c0be9a8143b91008b786/microcomputer-course-design/Countdown.asm#L1-L108)                                                                                                                                                                                                     | 对照 `ioport` 和 `again` / `pasue` / `djs` 的跳转，理解何时采样、暂停、递减或退出。 |
+| [`Countdown.asm`：显示、A/D、计时](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/6585f80cd0411ecb5522c0be9a8143b91008b786/microcomputer-course-design/Countdown.asm#L112-L186)                                                                                                                                                                                                | 从 `process` 查看拆位与查表，再沿 `led_show` / `ad_kz` / `delay` 对照信号。         |
+| [`MusicPlay.asm`：曲目表与菜单](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/6585f80cd0411ecb5522c0be9a8143b91008b786/microcomputer-course-design/MusicPlay.asm#L10-L175)                                                                                                                                                                                                    | 以菜单和 `mus_freq*` / `mus_time*` 为准核实曲目、表长和哨兵。                       |
+| [`MusicPlay.asm`：发声与读时钟](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/6585f80cd0411ecb5522c0be9a8143b91008b786/microcomputer-course-design/MusicPlay.asm#L260-L418)                                                                                                                                                                                                   | 查 `soundf` / `waitf` 的端口访问，再核对 `tips` 和 `timer` 的显示逻辑。             |
+| [课程设计报告原件](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/6585f80cd0411ecb5522c0be9a8143b91008b786/microcomputer-course-design/%E5%BE%AE%E6%9C%BA%E5%8E%9F%E7%90%86%E4%B8%8E%E6%8E%A5%E5%8F%A3%E6%8A%80%E6%9C%AF.docx)、[README](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/6585f80cd0411ecb5522c0be9a8143b91008b786/microcomputer-course-design/README.md) | 报告是倒计时设计、接线与历史测试记录；README 给出两份程序的环境入口与汇编工具用法。 |

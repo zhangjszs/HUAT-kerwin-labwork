@@ -1,134 +1,129 @@
 ---
 title: 'Database Labs'
-description: '数据库课程实验合集，涵盖 SQL 基础操作、数据库设计和 C++ 嵌入式 SQL 编程。'
+description: '从 SPJ 查询与视图、在线书店关系模式，到用 MySQL C API 读写供应商表的三份数据库实验档案。'
 repoPath: 'database'
 tags: ['SQL', 'MySQL', 'C++', 'Coursework']
-keywords: ['MySQL', 'SQL', 'Database Design', 'Embedded SQL', 'JDBC', 'Schema Design']
-techStack: ['MySQL', 'SQL', 'C++', 'MySQL Workbench']
+keywords: ['MySQL', 'SQL', 'SPJ', 'Foreign Key', 'Database Design', 'MySQL C API']
+techStack: ['MySQL', 'SQL', 'C++', 'MySQL C API']
 screenshotsDir: 'database'
-codeSnippets: ['database/labwork5.cpp']
 domain: 'systems'
 courseType: 'lab-series'
+term: '2024-04 至 2024-06（报告记录时段，正式学期未核实）'
 featured: false
 date: '2023-09'
 difficulty: '进阶'
 status: 'Completed'
-architecture: '三层实验体系：Lab1 基础 SQL 查询与数据操作，Lab4 数据库模式设计与规范化，Lab5 C++ 嵌入式 SQL 实现应用程序与数据库的直接交互。'
-challenges:
-  [
-    '嵌入式 SQL 的预编译流程和宿主变量绑定',
-    '数据库模式的规范化设计（1NF → 2NF → 3NF）',
-    'C++ 与 MySQL 的连接配置和驱动安装',
-  ]
-lessons:
-  ['掌握了 SQL 语言的核心语法和查询优化技巧', '理解了数据库设计的规范化理论', '学会了在 C++ 应用程序中直接操作数据库']
+assignmentBrief:
+  summary: '三份归档分别验证 SPJ 数据操作、在线书店关系模式设计，以及在 C++ 中访问 MySQL 单表。'
+  requirements:
+    - '实验一：按报告内任务建立 S、P、J、SPJ，完成查询、更新、删除、插入与三建工程视图；原题还要求比较建立复合索引前后。'
+    - '实验四：记录数据库设计过程与关键文档；报告选择在线书店，从 E-R 模型推导关系模式并标明主码、外码。'
+    - '实验五：用熟悉的语言连接 MySQL，对单表完成查询、插入、删除和修改，并给出注释后的主要代码。'
+  constraints:
+    - '三份实验不是同一个数据库的迭代版本；实验五只依赖自己的 test.s，不需要在线书店模式。'
+    - 'WinSock、libmysql.lib 与 GBK 属历史 Windows 实验环境，不作为当前跨平台运行承诺。'
+  sourceNote: '实验一题目来自 work1.md，未见单独任务书；实验四、五依据同目录历史 .doc 报告中的实验目的与内容，另核对实验五的 VS2010/MySQL 5.7 配置说明。三份 .doc 已按 Git LFS 指针核对 SHA-256 与大小。'
 subLabs:
   - id: 'lab-1'
-    title: 'Lab 1 · SQL 查询'
-    summary: '基础 SQL 查询练习，涉猎连接查询、子查询与聚合函数。'
+    title: 'Lab 1 · SPJ 查询、视图与索引'
+    summary: '基于供应商、零件、工程和供货明细四个关系，完成条件查询和更新，并按零件汇总三建工程的供货量。'
+    codePath: 'database/labwork1/work1.md'
   - id: 'lab-4'
-    title: 'Lab 4 · 数据库设计'
-    summary: '从 E-R 图和规范化入手，编写数据库模式的建表语句。'
+    title: 'Lab 4 · 在线书店数据库设计'
+    summary: '把用户、书籍、订单、明细和评论映射为五张关系表，用明细表表达订单与书籍的多对多关系。'
     codePath: 'database/labwork4/mysql.sql'
   - id: 'lab-5'
-    title: 'Lab 5 · 嵌入式 SQL'
-    summary: '使用 C++ 连接 MySQL，练习在应用程序中执行数据库查询。'
+    title: 'Lab 5 · MySQL 单表客户端'
+    summary: '历史题名为「嵌入式SQL数据库编程」；实际用 MySQL C API 对独立的供应商表做查询和增删改。'
     codePath: 'database/labwork5/labwork5.cpp'
+architecture: '实验一以 SPJ 样例为查询数据；实验四从书店 E-R 模型落到 DDL；实验五用命令行菜单经 MySQL C API 访问独立的 test.s。'
+challenges:
+  - '区分供应商城市与工程城市，也要区分排除一条供货记录和排除整个工程。'
+  - '用订单明细连接订单和书籍，同时保留成交单价，不把业务规则误当成数据库已保证的约束。'
+  - '区分运行时 API 和 SQL 预编译；区分没有查到行与查询失败。'
+lessons:
+  - '视图中没有投影的列不能再作为外层谓词。'
+  - '重复定义相同列顺序的索引，不能单凭微小耗时变化证明查询更快。'
+  - '报告里的业务能力、脚本定义和运行验收要分别标明。'
 ---
 
-## 项目背景
+## 一、实验背景与考核要求
 
-数据库课程要求通过实验掌握 SQL 和数据库设计的核心技能。本项目包含基础 SQL 操作、数据库设计和嵌入式 SQL 编程三个层次的实验。
+这个目录可核对的是实验一、四、五。README 提到线上实验，但没有提供实验二、三的可核对提交物；也不应据此补写不存在的 `schema.sql`、`queries.sql`，或把实验五称为存储过程和触发器。实验一报告有 2024 年 4 月编辑记录，实验四、五报告列有 2024 年 6 月上机日期，都不是开课学期证明。
 
-## 核心功能
+| 实验                      | 原档案要求                                                                   | 现有交付                                                                                              |
+| ------------------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| 一：SPJ 数据操作          | 用给定关系与数据做供货查询、更新和删除，建立三建工程视图，比较复合索引前后。 | `work1.md` 内含两套片段、数据、查询及截图，不是可以整份导入的 SQL 脚本。                              |
+| 四：数据库设计            | 理解规范化设计的步骤、产物和文档写法。                                       | 书店报告描述 E-R 到关系模型；`mysql.sql` 建五张表，无完整书店应用或实现 3NF 的证明。                  |
+| 五：嵌入式 SQL 数据库编程 | 对 MySQL 单表执行查询、增加、删除和修改，提交带注释的代码。                  | Windows C++ 菜单和供应商表种子 SQL；源码调用 MySQL C API，没有 `EXEC SQL`、宿主变量绑定或预编译步骤。 |
 
-- **Lab 1**：SQL 基础 — SELECT、JOIN、子查询、聚合函数
-- **Lab 4**：数据库设计 — ER 图、模式创建、规范化
-- **Lab 5**：嵌入式 SQL — C++ 程序直接连接 MySQL 执行查询
-
-## 系统架构
+## 二、核心设计与实现思路
 
 <MermaidDiagram
 	chart={`
-graph TD
-    A[Application Layer] --> B[SQL Interface]
-    B --> C[Query Processor]
-    C --> D[Storage Engine]
-    D --> E[(MySQL)]
+flowchart TD
+    A["实验一 work1.md：S / P / J / SPJ 数据"] --> B["按供应商、零件与工程关联供货"]
+    B --> C["SupplyInfo 或 v_spj：三建工程视图"]
+    C --> D["按 PNO 汇总 QTY"]
 
-    subgraph "Lab Experiments"
-        F[Lab1: SQL Queries] --> B
-        G[Lab4: Schema Design] --> C
-        H[Lab5: Embedded SQL] --> A
-    end
+    E["实验四报告：在线书店 E-R 模型"] --> F["labwork4/mysql.sql：User / Book / order"]
+    F --> G["OrderDetail 连接订单与书籍；Review 连接用户与书籍"]
+
+    H["实验五 labwork5/mysql.sql：test.s"] --> I["labwork5.cpp：连接后进入命令菜单"]
+    I --> J["insert / update / deleteData 提交 SQL"]
+    I --> K["select / display 读取结果集"]
 
 `}
-caption="Database System Architecture"
+caption="三个实验独立使用各自的数据和入口；书店 DDL 不为 C++ 菜单提供数据。"
 />
 
-## 项目结构
+- **SPJ**：前一组建表片段用 `(SNO, PNO, JNO)` 唯一标识一条供货明细，并分别引用供应商、零件、工程。把工程城市与供货商城市都叫 `CITY` 没问题，查询时却必须明确用哪一张表。报告后半还有不带主外键的教学片段，两套口径不能混用。
+- **书店**：`OrderDetail` 同时引用订单与书籍，`Quantity` 和 `UnitPrice` 在明细行，不依赖当前 `Book.Price` 表示成交金额；`Review` 分别引用用户与书籍。现有外键只保证指向的行存在，不能保证 `TotalAmount` 与明细合计相等；DDL 也未规定数量必须为正或评分必须在特定范围。
+- **C++ 菜单**：`main()` 创建连接，设置 `gbk`，连接成功才分派菜单。更新与删除查看 `mysql_affected_rows` 和错误信息；菜单虽写「删除 S 表」，`deleteData()` 实际执行的是带供应商编号条件的 `DELETE FROM s`，不是 `DROP TABLE`。
 
-<FileTree
-	tree={`
-database/
-├── labwork1/              # SQL 基础实验
-│   ├── work1.md           # 实验报告
-│   └── *.png              # 查询结果截图
-├── labwork4/              # 数据库设计
-│   ├── mysql.sql          # 建表语句
-│   └── 设计文档.md
-├── labwork5/              # 嵌入式 SQL
-│   ├── labwork5.cpp       # C++ 嵌入式 SQL 程序（8.5KB）
-│   └── VS2010-MySQL连接.docx
-└── README.md
-`}
-	caption="Experiment Directory Structure"
-/>
+## 三、关键实现与源码拆解
 
-## 核心代码
+### 先投影，再聚合：三建工程实际用了哪些零件？
 
-### 嵌入式 SQL (C++)
+[实验一报告的视图定义](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/6585f80cd0411ecb5522c0be9a8143b91008b786/database/labwork1/work1.md#L201-L215)先把项目限制为「三建」，再将多家供应商的同编号零件汇总。不把 `SNO` 加入分组，输出才能回答「工程共使用多少」，而不是「某个供应商贡献多少」。
 
-<CodePreview
-	src="/code-snippets/database/labwork5.cpp"
-	lang="cpp"
-	caption="labwork5.cpp - Embedded SQL with MySQL in C++"
-/>
+```sql
+CREATE VIEW SupplyInfo AS
+SELECT SPJ.SNO, SPJ.PNO, SPJ.QTY
+FROM SPJ
+         JOIN J ON SPJ.JNO = J.JNO
+WHERE J.JNAME = '三建';
 
-## 实验内容
-
-| 实验 | 主题       | 核心技术                       |
-| ---- | ---------- | ------------------------------ |
-| Lab1 | SQL 查询   | SELECT, JOIN, GROUP BY, HAVING |
-| Lab4 | 数据库设计 | ER 图, 范式, 建表语句          |
-| Lab5 | 嵌入式 SQL | C++ 连接 MySQL, 宿主变量       |
-
-## 效果展示
-
-<ScreenshotGallery dir="database" />
-
-## 技术要点
-
-### SQL 查询优化
-
-- 使用 `EXPLAIN` 分析查询计划
-- 合理创建索引加速查询
-- 避免 `SELECT *`，只查询需要的列
-
-### 嵌入式 SQL 流程
-
-```
-源代码(.sqpc) → 预编译器 → C++ 代码(.cpp) → 编译器 → 可执行程序
+SELECT PNO, SUM(QTY) AS TotalQuantity
+FROM SupplyInfo
+GROUP BY PNO;
 ```
 
-- 宿主变量（Host Variables）在 SQL 和 C++ 之间传递数据
-- `EXEC SQL` 前缀标识嵌入式 SQL 语句
-- 游标（Cursor）处理多行结果集
+### SQL 字符串如何变成菜单里的表格？
 
-### 数据库规范化
+[实验五 `select()` 的查询部分](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/6585f80cd0411ecb5522c0be9a8143b91008b786/database/labwork5/labwork5.cpp#L191-L201)把供应商编号按包含关系查找，`display()` 则读取同四列但没有过滤条件。两者调用 `mysql_store_result()` 取结果集，再通过 `mysql_fetch_row()` 逐行输出，并在第一行前打印列头。下面是原文件取结果的三行，没有包含连接配置。
 
+```cpp
+    mysql_query(&mysql, strquery);
+    MYSQL_RES *result = mysql_store_result(&mysql);
+
+    int num_fields = mysql_field_count(&mysql);
 ```
-1NF: 每列原子性，无重复组
-2NF: 消除部分函数依赖
-3NF: 消除传递函数依赖
-```
+
+这条链路的 SQL 在运行时交给客户端库。虽然原报告标题使用「嵌入式 SQL」，从上面三行到逐行读取之间没有 SQL 预编译器，也没有数据库内部游标的声明和绑定。
+
+## 四、调试踩坑与验证结果
+
+1. **实验一：先核对关系，再比较性能。** 报告前半的「上海产」查询过滤的是 `J.CITY`，而上海在样例中是供应商的城市，后半的查询才从 `S.CITY` 出发。「没有使用天津供应商生产的红色零件」也需要按工程排除有问题的整组记录，不能只剔除不合格的供货行。用 Python 的内存 SQLite 启用外键，仅取报告前组建表与初始种子（重复的供应商 INSERT 只导入一次，未执行后续更新）：得到 19 条供货记录，原上海条件为空，按供应商城市关联可得一汽、三建、造船厂；原视图聚合为 `P1=400`、`P3=800`、`P5=500`。在同一复核环境中，报告拿来比较索引的 `SupplyInfo.JNAME` 报不存在，因为视图没有输出该列。前组已有同顺序的复合主键，而后组没有；应先选定一个模式、在基表修正待比较查询，再用 MySQL 查看执行计划，不能从报告推定提速。
+2. **实验四：文件是模式草稿，不是即插即用的迁移。** 静态核对五张表及外键方向；`CREATE DATABASE` 和紧接的 `USE` 都没有语句分号，不应原样批处理导入。要复验时仅在隔离 MySQL 中用临时副本补分号，确认五表和外键定义，再用无对应父行的明细检查完整性。本轮没有启动 MySQL，也没有导入书店 DDL。
+3. **实验五：失败、零行和资源回收是三回事。** 源码没有先检查查询返回值及结果指针就进入结果读取，`select()` 和 `display()` 都没有调用 `mysql_free_result()`，且菜单选 `0` 的 `exit(0)` 不会走到末尾的 `mysql_close()`。固定长度输入缓冲区和直接拼接 SQL 也不是安全的生产写法。配置说明记录的是 VS2010／MySQL 5.7 的 include/lib 路径和客户端库；本轮只对照源码、种子文件和说明，没有连接数据库、链接 Windows 客户端或声称 CRUD 已重跑。
+
+## 五、核心源码索引
+
+| 仓库文件                                                                                                                                                                                                                                                                                                                                                                                                                                      | 阅读用途                                                      |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| [`database/README.md`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/6585f80cd0411ecb5522c0be9a8143b91008b786/database/README.md)                                                                                                                                                                                                                                                                                                     | 历史入口；实验文件名与内容需以实际目录为准。                  |
+| [`labwork1/work1.md`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/6585f80cd0411ecb5522c0be9a8143b91008b786/database/labwork1/work1.md)                                                                                                                                                                                                                                                                                              | 原题、两版 SQL 练习、初始样例和结果截图；不是单独的迁移文件。 |
+| [`labwork4/mysql.sql`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/6585f80cd0411ecb5522c0be9a8143b91008b786/database/labwork4/mysql.sql) · [实验四报告](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/6585f80cd0411ecb5522c0be9a8143b91008b786/database/labwork4/%E5%AE%9E%E9%AA%8C%E5%9B%9B%20%E6%95%B0%E6%8D%AE%E5%BA%93%E8%AE%BE%E8%AE%A1.doc)                                                                           | 对照书店的 E-R 关系、主外键与实际 MySQL DDL。                 |
+| [`labwork5/labwork5.cpp`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/6585f80cd0411ecb5522c0be9a8143b91008b786/database/labwork5/labwork5.cpp) · [`labwork5/mysql.sql`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/6585f80cd0411ecb5522c0be9a8143b91008b786/database/labwork5/mysql.sql)                                                                                                                                 | Windows 菜单、MySQL C API 调用与独立的 `test.s` 示例数据。    |
+| [实验五报告](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/6585f80cd0411ecb5522c0be9a8143b91008b786/database/labwork5/%E5%AE%9E%E9%AA%8C%E4%BA%94%20%E5%B5%8C%E5%85%A5%E5%BC%8FSQL%E6%95%B0%E6%8D%AE%E5%BA%93%E7%BC%96%E7%A8%8B.doc) · [VS2010 与 MySQL 5.7 配置说明](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/6585f80cd0411ecb5522c0be9a8143b91008b786/database/labwork5/VS2010%E4%B8%8EMySQL5.7%E8%BF%9E%E6%8E%A5.doc) | 原始实验目标及本地 Windows 配置记录，不是本轮测试结果。       |

@@ -1,112 +1,177 @@
 ---
 title: 'Computer Network'
-description: '计算机网络课程实验合集，涵盖 Socket 编程、TCP/UDP 协议实现、HTTP 协议解析、网络安全与 RED 拥塞控制模拟。'
+description: '八份网络实验从双绞线与 VLAN 走到 ARP、TCP 和 Java Socket；另有三份 Python 脚本，分别观察 RED 概率、自适应参数和队列行为。'
 repoPath: 'computer-network'
-tags: ['Python', 'Network', 'Coursework', 'C']
-keywords: ['Socket', 'TCP', 'UDP', 'HTTP', 'RED', 'Congestion Control', 'Scapy']
-techStack: ['Python', 'C', 'Scapy', 'Socket Programming', 'Wireshark']
+tags: ['Python', 'Java', 'Network', 'Coursework']
+keywords: ['VLAN', 'ARP', 'TCP', 'Socket', 'RED', 'ARED', 'Packet Tracer', 'Wireshark']
+techStack: ['Packet Tracer', 'Wireshark', 'Java Swing', 'Python', 'NumPy', 'Matplotlib']
 screenshotsDir: 'computer-network'
 codeSnippets: ['computer-network/01_red_and_ared_simulator.py']
 domain: 'systems'
 courseType: 'lab-series'
+term: '2023-09（原档案标注，开课学期未核实）'
 featured: false
 date: '2023-09'
 difficulty: '进阶'
 status: 'Completed'
-architecture: '实验采用分层递进结构：从基础 Socket API 调用，到自定义协议实现，再到网络抓包分析与安全实验。Python 用于快速原型和协议解析，C 用于底层性能敏感实现。'
+assignmentBrief:
+  summary: '实验一至七主要考核布线、配置与报文观察；实验八要求给出带注释的 Socket 客户端和服务端。RED 是另行归档的队列仿真，不是其中某一次实验。'
+  requirements:
+    - '实验一至三：识别双绞线线序，记录 Windows TCP/IP 配置与连通性；区分集线器与交换机，按实验拓扑说明 VLAN 划分。'
+    - '实验四至七：按拓扑识别子网，区分静态路由与默认路由，解释 ARP 交互和缓存更新，并说明 TCP 首部和三次握手。'
+    - '实验八：比较 TCP 与 UDP，解释套接字基本操作，在报告中附带注释的服务器端和客户端程序及设计分析。'
+  constraints:
+    - '课程实验报告不是 Packet Tracer 工程或原始抓包；据报告说明实验环境，不声称重放了现场。'
+    - 'RED 脚本使用合成输入，不向真实接口发包；模拟结论只适用于相应设置。'
+  sourceNote: '核对实验一至八 DOCX 中的「实验目的／实验报告」题目块及计算机网络 A 实验报告模板。RED 依据仓库 Python 源码、演示文稿和所附论文梳理，未见单独任务书。以上文档已核对 Git LFS SHA-256 与文件大小。'
+subLabs:
+  - id: 'cabling'
+    title: '实验一：双绞线与连通性'
+    summary: '核对 568A/568B 线序、压接步骤及 Windows TCP/IP 连通性；入口为报告。'
+    codePath: 'computer-network/experiment1/计算机网络实验一.docx'
+  - id: 'lan'
+    title: '实验二：数据链路层仿真'
+    summary: '对照 Packet Tracer 7.2 实验问题，区分设备命令模式、集线器与交换机的碰撞域。'
+    codePath: 'computer-network/experiment2/计算机网络实验2.docx'
+  - id: 'vlan'
+    title: '实验三：交换机 VLAN'
+    summary: '从拓扑说明端口归属与逻辑广播域，不把同一物理交换机等同于同一 VLAN。'
+    codePath: 'computer-network/experiment3/计算机网络实验3.docx'
+  - id: 'router'
+    title: '实验四：路由器配置'
+    summary: '按实验拓扑找出子网及网络号，识别路由器作用与各类存储器。'
+    codePath: 'computer-network/experiment4/计算机网络作业4.docx'
+  - id: 'static-route'
+    title: '实验五：静态路由与默认路由'
+    summary: '对照报告的路由配置题，区分特定目的网段的静态项与默认项。'
+    codePath: 'computer-network/experiment5/计算机网络实验5.docx'
+  - id: 'arp'
+    title: '实验六：ARP 地址解析'
+    summary: '分析协议字段、请求与应答以及缓存变化；未归档独立原始抓包。'
+    codePath: 'computer-network/experiment6/计算机网络实验6.docx'
+  - id: 'tcp'
+    title: '实验七：TCP 仿真与报文观察'
+    summary: '报告记录 Wireshark 分析与握手题，入口为 DOCX 而非 PCAP。'
+    codePath: 'computer-network/experiment7/计算机网络实验7.docx'
+  - id: 'socket'
+    title: '实验八：Java Socket 通信'
+    summary: '报告正文附 Server 和 Client 的 Swing 代码；未归档独立 Java 文件或通过联调。'
+    codePath: 'computer-network/experiment8/计算机网络实验八.docx'
+  - id: 'red-ared'
+    title: '扩展：RED／ARED 概率'
+    summary: '以阈值和合成正弦队列可视化线性概率、ARED 参数调整轨迹。'
+    codePath: 'computer-network/Improve_RED/src/01_red_and_ared_simulator.py'
+  - id: 'red-shape'
+    title: '扩展：改进 RED 概率'
+    summary: '并排比较线性、升半哥西形式及参考 Sigmoid，展示动态 max_p。'
+    codePath: 'computer-network/Improve_RED/src/02_improved_red_simulator.py'
+  - id: 'red-queue'
+    title: '扩展：队列比较仿真'
+    summary: '三种队列共用每个时隙的合成到达量与服务能力，各自做随机丢弃。'
+    codePath: 'computer-network/Improve_RED/src/03_queue_comparison_visualization.py'
+architecture: '报告记录布线、网络配置、协议观察和 Java 片段；RED 扩展用两份概率演示和一份独立的随机队列仿真探查阈值、平滑与丢弃。'
 challenges:
-  [
-    'TCP 三次握手与四次挥手的时序控制，以及粘包/拆包问题的处理',
-    'RED 拥塞控制算法的参数调优与性能评估',
-    '使用 Scapy 构造自定义数据包进行网络扫描和协议分析',
-  ]
+  - '分清 DOCX 记录、独立可执行源码和可重放的环境文件，避免把报告当程序。'
+  - '分清概率曲线的输入、指数平滑后的队列长度、随机丢包结果和统计图。'
 lessons:
-  [
-    '深入理解了 TCP/IP 协议栈各层的工作原理',
-    '掌握了 Socket 编程的核心 API 和网络 IO 模型',
-    '学会了使用 Wireshark 和 Scapy 进行网络故障排查',
-  ]
+  - '同一时隙的到达量和服务能力一致，不代表三种算法为同一包使用同一个随机数。'
+  - '平均队列较短并不自动等于更好，还需同时看丢包和吞吐量。'
 ---
 
-## 项目背景
+## 一、实验背景与考核要求
 
-计算机网络课程要求通过编程实践深入理解网络协议。本项目包含 8 个递进式实验，从基础的 Socket 编程到复杂的拥塞控制模拟，覆盖了网络编程的核心知识点。
+这份档案有两条线：**一至八是实验报告，`Improve_RED/` 是另存的 Python 扩展**。任务依据是各报告保留的「实验目的」「实验报告」题目和[计算机网络 A 实验报告模板](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/6585f80cd0411ecb5522c0be9a8143b91008b786/computer-network/review%20material/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9CA%E5%AE%9E%E9%AA%8C%E6%8A%A5%E5%91%8A%E6%A8%A1%E6%9D%BF.doc)，不是 `computer-network/README.md` 的示例命令。文件树里实验一至八的 `codePath` 指向归档报告，不代表有独立的可执行源码。原档案标注 2023-09，开课学期未核实。
 
-## 核心功能
+| 实验                    | 题目要分辨的现象                                               | 仓库实际留下的证据                                         |
+| ----------------------- | -------------------------------------------------------------- | ---------------------------------------------------------- |
+| 一、二：组网与链路层    | 双绞线线序和连通性；集线器共享碰撞域与二层交换机端口转发的区别 | Windows 配置／组网记录，以及 Packet Tracer 7.2 实验报告    |
+| 三、四、五：VLAN 与路由 | 端口所属 VLAN、拓扑中的子网、匹配特定网络的静态项与默认项      | 拓扑题、截图或配置文字；没有可直接打开的 `.pkt`／`.pka`    |
+| 六、七：ARP 与 TCP      | ARP 报文及缓存更新；从标志位、序号和确认号说明连接建立         | 报告和其中的观察记录；没有独立 `.pcap`／`.pcapng`          |
+| 八：Socket 讨论与实现   | 描述 TCP／UDP 区别并附客户端、服务端代码                       | DOCX 内嵌 Java Swing 代码；没有单独的 C 客户端或 Java 工程 |
 
-- **Socket 基础**：TCP/UDP 客户端-服务器通信
-- **协议实现**：自定义应用层协议设计与实现
-- **HTTP 解析**：实现简易 HTTP 客户端和服务器
-- **网络安全**：端口扫描、数据包嗅探、ARP 欺骗检测
-- **拥塞控制**：RED（Random Early Detection）算法模拟与可视化
-- **路由算法**：Dijkstra 最短路径算法实现
+旧页面和 `computer-network/README.md` 中的「HTTP 服务器、TCP/UDP 协议实现、Scapy 脚本、Dijkstra、`experiment1/client.c`」与固定快照的目录不符。报告里的 ARP 也在观察正常地址解析，不是 ARP 欺骗检测。实验八的题目称「点对点」，报告代码的实际通信结构是**客户端连到中央服务器**，不能按客户端直接互连理解。
 
-## 系统架构
+## 二、核心设计与实现思路
 
 <MermaidDiagram
 	chart={`
-graph TD
-    A[Application Layer] -->|HTTP/FTP| B[Transport Layer]
-    B -->|TCP/UDP| C[Network Layer]
-    C -->|IP/ICMP| D[Link Layer]
-    D -->|Ethernet| E[Physical Layer]
-    subgraph "Experiments"
-        A1[Socket Programming] --> A2[Custom Protocol]
-        A2 --> A3[HTTP Server]
-        A3 --> A4[Network Security]
-        A4 --> A5[RED Simulation]
-    end
+flowchart TD
+    A["01: 合成正弦队列"] --> B["simulate_ared_trajectory"]
+    B --> C["ARED max_p 与曲线"]
+    D["02: 累加正弦扰动"] --> E["simulate_max_p_trajectory"]
+    E --> F["改进 RED max_p 与曲线"]
+    G["03: 每时隙 Poisson 到达量与服务能力"] --> H["三个队列分别更新 EWMA"]
+    H --> I["RED / ARED / improved_red_algorithm"]
+    I --> J["独立随机判定；入队或丢弃"]
+    J --> K["每时隙末服务；记录队长、丢包率、吞吐量"]
 `}
-	caption="Network Layer Architecture & Experiment Flow"
+	caption="三个 Python 脚本各自运行；01、02 的轨迹由函数生成，并不作为 03 的输入。"
 />
 
-## 项目结构
+- **实验八的消息边界**：报告中 `Client.connect()` 先 `writeUTF(name)`，随后是消息；`Server.ClientHandler.run()` 先用 `readUTF()` 读名字，再逐条读消息。长度封装由 Java 的 `DataOutputStream`／`DataInputStream` 负责，不靠 TCP 把一次发送当成一条消息。服务端有逐连接的处理线程，以及意图向其他处理器转发的 `broadcastMessage()`；是否真的转发，要看连接是否已登记。
+- **概率演示和排队模拟分开**：`01` 的 RED 与 ARED 都用线性中段，区别是 ARED 更新 `max_p`；`02` 比较线性、升半哥西形式和参考 Sigmoid，并在目标区间外更新 `max_p`；`03` 才让入队、丢弃、服务反过来改变下一刻的队列。
 
-<FileTree
-	tree={`
-computer-network/
-├── experiment1/          # Socket编程基础
-├── experiment2/          # TCP/UDP实现
-├── experiment3/          # HTTP协议
-├── experiment4/          # 网络安全
-├── experiment5/          # 路由算法
-├── experiment6/          # 拥塞控制
-├── experiment7/          # DNS解析
-├── experiment8/          # 综合实验
-├── Improve_RED/          # RED算法优化
-└── README.md
-`}
-	caption="Experiment Directory Structure"
-/>
+## 三、关键实现与源码拆解
 
-## 核心代码
+### 先更新平滑队列，再对当前到达包作决定
 
-### RED 拥塞控制模拟器
+节选自 [03_queue_comparison_visualization.py 的 RED 分支](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/6585f80cd0411ecb5522c0be9a8143b91008b786/computer-network/Improve_RED/src/03_queue_comparison_visualization.py#L121-L137)。同一时隙三种算法共用到达量与服务能力；并非共用队列，也不是为同一个包复用同一个均匀随机数。下方仅摘录决策与服务部分，省略了外围循环和服务后的非负钳制。
 
-<CodePreview
-	src="/code-snippets/computer-network/01_red_and_ared_simulator.py"
-	lang="python"
-	caption="RED Simulator - Queue Management & Packet Dropping"
-/>
+```python
+for _ in range(new_packets):
+    avg_q_red = (1 - wq) * avg_q_red + wq * current_queue_red
+    drop_prob = red_algorithm(avg_q_red, min_threshold, max_threshold, max_probability)
+    if np.random.random() < drop_prob:
+        dropped_red += 1
+    else:
+        current_queue_red += 1
+service_red = min(current_queue_red, service_capacity)
+current_queue_red -= service_red
+```
 
-## 效果展示
+`wq=0.002`；默认到达、服务的泊松均值是 25、22，共运行 300 个时隙。队长是服务后的瞬时值，而 EWMA 在每次到达、作丢包决策前更新。代码不另设固定缓冲上限，没有独立的满队尾丢分支；吞吐量画的是每时隙服务包数，不是带宽或端到端时延。
 
-<ScreenshotGallery dir="computer-network" />
+### 改进曲线不等于把线性 RED 调个斜率
 
-## 技术要点
+[02_improved_red_simulator.py](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/6585f80cd0411ecb5522c0be9a8143b91008b786/computer-network/Improve_RED/src/02_improved_red_simulator.py#L19-L39) 在 `q <= min_th` 返回 0，在 `q >= 2 * max_th` 返回 1；中段按 `x = q - min_th`、`a = max_th - min_th` 计算：
 
-### Socket 编程模型
+```python
+numerator = self.max_p * (x ** b)
+denominator = (a ** b) + self.max_p * (x ** b)
+return numerator / denominator
+```
 
-- 阻塞/非阻塞 IO、多路复用 select/poll
-- 并发服务器：多进程 vs 多线程 vs 线程池
+`b` 来自 `self.beta`，默认 3，是幂参数，不是 `01` 里 ARED 的增长系数。代入 `q=max_th`，结果是 `max_p/(1+max_p)`，不是恰好 `max_p`。默认参数下，`q=59.999` 约为 0.609742，`q=60` 则直接成为 1，说明这个脚本在强制丢弃切点**并不连续**。`02` 的另一条 Sigmoid 只是参考曲线，不参与 `03` 仿真。
 
-### RED 拥塞控制
+## 四、调试踩坑与验证结果
 
-- 早期随机丢包机制
-- 平均队列长度的指数加权移动平均
-- 参数：min_th、max_th、max_p
+| 项目                   | 本轮验证与已知局限                                                                                                                                                                                                                                                                                             |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 布线／模拟器／报文观察 | 检查八份 DOCX 的正文与内嵌图像条目，核对文件大小及 SHA-256。未重新压接网线、搭建 Packet Tracer 拓扑或抓取、重放网络流量。报告里的结果不是本轮观测。                                                                                                                                                            |
+| Java 报告代码          | 静态读到 `ss.accept()` 后直接启动 `ClientHandler`，但没有把该处理器放进转发列表；报告中声明的 `addClient()` 写入字符串，`removeClient()` 用线程优先级调用列表的 `remove(int)`，不能据此认定多客户端广播可用。监听按钮还在 Swing 事件回调里直接运行阻塞的 `startServer()`。未提取成独立工程编译，也未联调。     |
+| 概率和自适应边界       | 三份 Python 通过 AST 解析和无 GUI 加载；`01` 默认分类在 `q=4/5/10/15` 返回 `0/0/0.05/1`；`02` 在 `q=30` 返回约 `0.090909`，并核对了上面的 60 跳变。`03` 的 ARED 从 `max_p=0.1` 先喂 `q=0`、再喂 `q=50`，依次更新到 `0.0998`、`0.117804`。这里使用的是 `03` 的边界比较；`01` 的 ARED 只在严格大于上阈值时增加。 |
 
-### Scapy 网络编程
+以 NumPy 2.3.5、Matplotlib 3.10.8 和 Agg 后端，将随机种子设为 42 后在本机执行了 `03` 的 `run_simulation()`。源码本身不设种子。可用下面命令在相同依赖下重跑，不启动 GUI，不联网：
 
-- 构造任意协议层的数据包
-- 发送/接收、嗅探、Traceroute 实现
+```sh
+cd computer-network/Improve_RED/src
+MPLBACKEND=Agg python -c 'import numpy as np, runpy; np.random.seed(42); runpy.run_path("03_queue_comparison_visualization.py", run_name="__main__")'
+```
+
+| 算法     | 后 100 时隙平均瞬时队长 | 时隙丢包率均值 | 吞吐量（包／时隙） |
+| -------- | ----------------------: | -------------: | -----------------: |
+| RED      |                    27.1 |          7.54% |               22.7 |
+| ARED     |                     6.3 |         14.53% |               21.4 |
+| 改进 RED |                    22.1 |         10.89% |               22.5 |
+
+摘要对每时隙的丢包率取算术均值，不是把所有丢包和到达包先分别求和再相除。上述结果展示的是同一合成设置里的队长、丢包和吞吐折中。演示文稿的「实验设置」讨论哑铃拓扑的节点、链路和时延，这个脚本没有这些模型。结果既不是实际链路测试，也不能冒充参考论文的复现实验；`01` 与 `02` 的交互滑块本轮未做 GUI 验收。
+
+## 五、核心源码索引
+
+- [实验一](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/6585f80cd0411ecb5522c0be9a8143b91008b786/computer-network/experiment1/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AE%9E%E9%AA%8C%E4%B8%80.docx)、[实验二](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/6585f80cd0411ecb5522c0be9a8143b91008b786/computer-network/experiment2/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AE%9E%E9%AA%8C2.docx)、[实验三](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/6585f80cd0411ecb5522c0be9a8143b91008b786/computer-network/experiment3/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AE%9E%E9%AA%8C3.docx)：布线、链路仿真、交换机 VLAN。
+- [实验四](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/6585f80cd0411ecb5522c0be9a8143b91008b786/computer-network/experiment4/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E4%BD%9C%E4%B8%9A4.docx)、[实验五](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/6585f80cd0411ecb5522c0be9a8143b91008b786/computer-network/experiment5/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AE%9E%E9%AA%8C5.docx)、[实验六](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/6585f80cd0411ecb5522c0be9a8143b91008b786/computer-network/experiment6/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AE%9E%E9%AA%8C6.docx)、[实验七](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/6585f80cd0411ecb5522c0be9a8143b91008b786/computer-network/experiment7/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AE%9E%E9%AA%8C7.docx)：路由器、路由配置、ARP 和 TCP 的题目与报告。
+- [实验八](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/6585f80cd0411ecb5522c0be9a8143b91008b786/computer-network/experiment8/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%AE%9E%E9%AA%8C%E5%85%AB.docx)：在报告第 3 题看 `Server`、`Client` 代码和设计说明；仓库没有独立 `.java` 入口。
+- [01_red_and_ared_simulator.py](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/6585f80cd0411ecb5522c0be9a8143b91008b786/computer-network/Improve_RED/src/01_red_and_ared_simulator.py)：线性概率和 ARED 的合成队列参数轨迹。
+- [02_improved_red_simulator.py](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/6585f80cd0411ecb5522c0be9a8143b91008b786/computer-network/Improve_RED/src/02_improved_red_simulator.py)：三条概率曲线及改进 RED 的 `max_p` 自适应演示。
+- [03_queue_comparison_visualization.py](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/6585f80cd0411ecb5522c0be9a8143b91008b786/computer-network/Improve_RED/src/03_queue_comparison_visualization.py)：时隙队列仿真、平滑曲线和后 100 时隙统计。
+- [扩展演示文稿](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/6585f80cd0411ecb5522c0be9a8143b91008b786/computer-network/Improve_RED/doc/Improve_RED.pptx)与[仓库所附论文](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/6585f80cd0411ecb5522c0be9a8143b91008b786/computer-network/Improve_RED/doc/%E5%9F%BA%E4%BA%8ES%E5%9E%8B%E5%87%BD%E6%95%B0%E5%8A%A8%E6%80%81%E8%87%AA%E9%80%82%E5%BA%94%E6%94%B9%E8%BF%9B%E7%9A%84RED%E7%AE%97%E6%B3%95_%E4%BB%BB%E9%87%91%E9%9C%9E.pdf)：解释改进思路与术语。扩展 README 中有旧脚本名，运行时以 `src/` 里的三个编号文件为准。
