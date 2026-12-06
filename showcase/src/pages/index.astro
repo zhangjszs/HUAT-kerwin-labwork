@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import LabworkCourseIndex from '../components/LabworkCourseIndex.astro';
 import ProjectCard from '../components/ProjectCard.astro';
+import { buildLabworkManifest } from '../lib/labwork-manifest';
 import { dictionary } from '../i18n/dictionary';
 
 const allProjects = await getCollection('projects');
@@ -11,10 +12,12 @@ const highlights = [maze, ...allProjects.filter((project) => project.data.featur
 	.filter((project) => project !== undefined)
 	.slice(0, 3);
 const zh = dictionary.zh;
+const manifest = await buildLabworkManifest();
 ---
 
 <BaseLayout title="HUAT Labwork · 计科课程档案" description={zh['archive.intro']}>
-	<main class="lab-main">
+	<div id="retro-home" hidden data-manifest={JSON.stringify(manifest)}></div>
+	<main class="lab-main" id="classic-home">
 		<section class="lab-hero" aria-labelledby="lab-title">
 			<div class="hero-copy">
 				<p class="hero-context" data-i18n="archive.context">{zh['archive.context']}</p>
