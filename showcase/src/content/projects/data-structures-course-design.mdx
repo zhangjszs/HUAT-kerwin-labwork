@@ -1,123 +1,126 @@
 ---
 title: 'Maze Solver'
-description: '基于 Qt 的 C++ 数据结构课程设计，实现迷宫自动生成、可视化和多种寻路算法对比（DFS/BFS/A*）。'
+description: '基于 Qt 的 C++ 数据结构课程设计，生成可解迷宫，可视化对比 A*、BFS、DFS、Dijkstra 与 JPS。'
 repoPath: 'data-structures-course-design'
 tags: ['C++', 'Qt', 'Data Structures', 'Algorithm', 'Visualization']
-keywords: ['Maze', 'DFS', 'BFS', 'A-Star', 'Qt', 'GUI', 'Backtracking']
+keywords: ['Maze', 'DFS', 'BFS', 'A-Star', 'Qt', 'GUI', 'Backtracking', 'Dijkstra', 'JPS']
 techStack: ['C++', 'Qt', 'CMake', 'MinGW']
 screenshotsDir: 'data-structures-course-design'
 codeSnippets: ['data-structures-course-design/mazegrid.cpp', 'data-structures-course-design/algorithms.h']
 domain: 'cs-fundamentals'
 courseType: 'course-design'
+term: '2024 年 2 月 26 日至 3 月 1 日（报告记载的完成日期）'
+assignmentBrief:
+  summary: '选题一「迷宫与栈问题」：为给定迷宫找出入口到出口的通路，或判断无解。'
+  requirements:
+    - '用链表实现栈，以非递归方式找出一条通路，用（i，j，d）记录坐标及下一步方向。'
+    - '用递归算法枚举迷宫中所有可能的通路。'
+    - '以方阵形式输出迷宫及其通路。'
+  constraints:
+    - '输入是 m×n 矩阵，0 表示通路、1 表示障碍。'
+    - '题目示例的入口为（0，1），出口为（8，9）；这是该组测试数据的坐标，并非程序固定值。'
+  sourceNote: '仓库教学原文《数据结构课设题目.doc》选题一；完成日期见课程设计报告。'
+subLabs:
+  - id: 'maze-grid'
+    title: '网格、墙壁与起终点'
+    summary: 'Qt 界面维护网格、响应画墙事件，并在 QPoint 与行列下标之间转换。'
+    codePath: 'data-structures-course-design/coding/MazeProject/widget.cpp'
+  - id: 'search-engines'
+    title: '五种寻路与可解迷宫生成'
+    summary: '同一算法文件包含逐步执行、独立求解比较及生成时的连通性检查。'
+    codePath: 'data-structures-course-design/coding/MazeProject/core/algorithms.cpp'
+  - id: 'maze-rendering'
+    title: '搜索过程与路径绘制'
+    summary: '把行列下标映射到绘图坐标，区分墙、访问格与最后的路径。'
+    codePath: 'data-structures-course-design/coding/MazeProject/mazewidget.cpp'
+  - id: 'python-astar'
+    title: 'PyQt5 A* 对照'
+    summary: '用 Python 生成器逐次返回搜索状态，供 GUI 逐帧显示；不等同于 C++ 的五算法套件。'
+    codePath: 'data-structures-course-design/python版本/Maze.py'
 featured: false
 date: '2024-03'
 difficulty: '进阶'
 status: 'Completed'
-architecture: 'MVC 架构：Model 负责迷宫数据结构和算法，View 使用 Qt Widgets 实现可视化，Controller 处理用户交互和动画调度。'
+architecture: 'Qt Widget 处理交互与地图状态，AlgorithmRunner 按步骤回传搜索状态，MazeWidget 绘制；MazeSolver 单独运行算法用于比较。'
 challenges:
-  [
-    '递归回溯法生成完美迷宫（无回路、全连通）的算法实现',
-    'DFS 与 BFS 寻路过程的可视化动画同步',
-    'A* 算法启发函数的设计与性能对比分析',
-  ]
+  - '统一 QPoint 横纵坐标和网格行列下标，避免非方形地图上路径错位。'
+  - '区分实时动画与独立比较的启发函数、路径长度和耗时口径。'
+  - '随机增加障碍时逐个验证连通性，避免生成不可达地图。'
 lessons:
-  ['深入理解了栈和队列在图搜索中的本质区别', '掌握了 Qt 的信号-槽机制和自定义绘图', '学会了通过可视化验证算法正确性']
+  - '等权最少步数和带权最小代价不是同一个目标。'
+  - '坐标转换应在界面与网格交界处显式完成。'
 ---
 
-## 项目背景
+## 一、实验背景与考核要求
 
-数据结构课程设计需要解决一个实际问题来综合运用所学知识。选择迷宫问题的原因是它天然涉及多种核心数据结构：二维数组表示地图、栈实现 DFS 回溯、队列实现 BFS 层序遍历、优先队列实现 A\* 搜索。
+原题把迷宫写成 `m×n` 的 0/1 矩阵，要求可判断无解。它还指定两项独立交付：链式栈的非递归求单路（带方向三元组）、递归枚举全部通路，并要求以矩阵展示结果。完成日期来自报告封面，不推断学校的学期名称。
 
-## 核心功能
+现在的 Qt 版本是围绕这个问题扩展的可视化作品，不是题目要求逐项通过的证明。当前 DFS 的输出是一条找到的路径，不是枚举所有通路；GUI 的路径绘制也不是原题指定的三元组文本输出。仓库还保存了一个独立的 PyQt5 A\* 实现，便于对照逐步搜索。
 
-- **迷宫生成**：递归回溯法生成完美迷宫
-- **多种寻路**：DFS、BFS、A\* 算法对比
-- **可视化**：Qt GUI 实时展示生成和寻路过程
-- **交互控制**：调整迷宫大小、选择算法、步进/自动播放
-- **性能统计**：步数、时间、空间复杂度对比
-
-## 系统架构
+## 二、核心设计与实现思路
 
 <MermaidDiagram
 	chart={`
 graph LR
-    A[User Input] --> B[Controller]
-    B --> C[Maze Generator]
-    B --> D[Path Finder]
-    C --> E[Maze Data]
-    D --> E
-    E --> F[Qt View]
-    F --> G[Animation]
+    UI["Widget：画墙、选端点、选择算法"] --> GRID["m_mainmap：Grid2D"]
+    UI --> GEN["MazeGenerator：随机添加障碍"]
+    GEN --> GRID
+    GRID --> RUN["AlgorithmRunner：定时逐步搜索"]
+    RUN -->|"stepExecuted / searchFinished"| UI
+    UI -->|"刷新绘制"| VIEW["MazeWidget"]
+    GRID -->|"convertMazeToIntGrid"| SOLVER["MazeSolver：独立求解"]
+    SOLVER --> COMPARE["CompareDialog：节点数、访问量、耗时"]
 `}
-	caption="Maze Solver Architecture"
+	caption="C++ Qt 主实现的数据流；Python 原型不在此链路中。"
 />
 
-## 算法对比
+界面的「生成迷宫」调用 `generateSolvableMaze`，不是源码里的另一个 `generateMazeByDFS`。它先排除两个端点，再随机尝试放墙；每放一面墙就用四邻接 BFS 检查入口到出口是否仍连通，不连通便撤销。可解不等于恰好只有一条路径，也不保证总能达到目标障碍密度。
 
-| 算法 | 时间复杂度 | 空间复杂度 | 路径特点   |
-| ---- | ---------- | ---------- | ---------- |
-| DFS  | O(V+E)     | O(V)       | 不一定最短 |
-| BFS  | O(V+E)     | O(V)       | 最短路径   |
-| A\*  | O(E)       | O(V)       | 启发式最优 |
+BFS 在等权模型下求最少步数；DFS 提供一条路径但不保证最短。对角步允许后，步数和累计代价可能不一致，不能用节点数代替 Dijkstra 或 A* 的距离。当前比较对话框的「最短」标记比较的是路径节点数；计时来自独立搜索，不包含逐帧绘制。对话框里的 A* 基准使用固定的欧几里得启发函数，与动画里可切换的启发函数不是同一设置。JPS 的对比入口没有接收同一个移动模式参数，所以不能把一次展示的排行称为统一设置的性能基准。
 
-## 项目结构
+## 三、关键实现与源码拆解
 
-<FileTree
-	tree={`
-data-structures-course-design/
-├── coding/
-│   └── MazeProject/      # Qt C++ 源码
-├── python版本/            # Python 原型实现
-├── report/               # 课程设计报告
-├── README.md
-└── *.png                 # 演示截图
-`}
-	caption="Project Directory Structure"
-/>
+**坐标转换：** `coding/MazeProject/widget.cpp` 的 `Widget::onAStarClicked`。Qt 的 `QPoint(x, y)` 先列后行，网格索引则是 `[row][col]`。直接把 `x` 放在第一维，方形地图不一定立刻越界，但路径会落错格；矩形地图更容易暴露问题。
 
-## 核心代码
+```cpp
+    // QPoint to grid: y()=row, x()=col
+    m_algorithmRunner->startAStar(m_mainmap[m_startPoint.y()][m_startPoint.x()],
+                                   m_mainmap[m_endPoint.y()][m_endPoint.x()],
+                                   m_mainmap);
+```
 
-### 迷宫网格模型
+**逐墙保留或回退：** `coding/MazeProject/core/algorithms.cpp` 的 `MazeGenerator::generateSolvableMaze`。这段不是 A\* 演示代码，而是实际生成按钮走的逻辑。每保留一面墙，下一轮都从仍然可达的地图出发。
 
-<CodePreview
-	src="/code-snippets/data-structures-course-design/mazegrid.cpp"
-	lang="cpp"
-	caption="MazeGrid.cpp - Grid Data Structure & Wall Management"
-/>
+```cpp
+        grid[row][col]->type = AType::Wall;
 
-### 寻路算法接口
+        if (!isSolvable(grid, {0, 0}, {height-1, width-1})) {
+            grid[row][col]->type = AType::Unknown;
+        } else {
+            currentWalls++;
+        }
+```
 
-<CodePreview
-	src="/code-snippets/data-structures-course-design/algorithms.h"
-	lang="cpp"
-	caption="algorithms.h - DFS/BFS/A* Algorithm Declarations"
-/>
+## 四、调试踩坑与验证结果
 
-## 效果展示
+| 边界用例           | 源码或文档证据                                                                                                                      | 验证状态                                                                 |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| 30×20 的非方形网格 | 仓库测试清单要求核对入口 `(0,0)`、出口 `(19,29)`（行、列）和渲染位置。源码的 A\* 入口明确把 `y` 放在第一维。                        | 已静态核对；未实际运行非方形 GUI，界面尺寸按钮也不能视为已经通过该用例。 |
+| 起点或终点未设置   | A\* 按钮先检查 `QPoint(-1, -1)`；地图读取后会重置两端。加载后应重新右键设起点和终点。                                               | 已从源码确认防护路径；未重跑 GUI。                                       |
+| 目标障碍比例过高   | `generateSolvableMaze` 在候选格用尽后结束；使入口到出口断开的候选立即回退。因此可能达不到设定比例，但不会为凑数量保留导致断路的墙。 | 已核对循环退出条件及四邻接 BFS；未做随机压力测试。                       |
+
+复现 Qt 版本时，从 `data-structures-course-design/coding/MazeProject` 执行 `cmake -S . -B build && cmake --build build`，启动构建出的 `MazeProject`（Windows 通常带 `.exe`）。项目 CMake 配置要求 C++17 并寻找 Qt Widgets；README 建议使用 Qt 6.7 系列。仓库历史清单记录了当时的构建状态；本次环境未检测到可用的 CMake / Qt Widgets 工具链，未复跑 Qt 构建和 GUI。已对仓库实际的 `python版本/Maze.py` 运行 `python -m py_compile` 并通过；这只验证 Python 语法，不代表 PyQt5 界面可运行。
 
 <ScreenshotGallery dir="data-structures-course-design" />
 
-## 技术要点
+## 五、核心源码索引
 
-### 迷宫生成算法
-
-递归回溯法（Recursive Backtracking）：
-
-1. 从起点开始，随机选择一个未访问的邻接单元格
-2. 打通当前单元格与选中单元格之间的墙
-3. 递归对新单元格重复上述过程
-4. 若无未访问邻接单元格，回溯到上一个单元格
-
-### A\* 启发函数
-
-```
-f(n) = g(n) + h(n)
-g(n): 从起点到 n 的实际代价
-h(n): 从 n 到终点的曼哈顿距离估计
-```
-
-### Qt 自定义绘图
-
-- `QPainter` 绘制网格、墙壁、路径
-- `QTimer` 控制动画帧率
-- 信号-槽机制解耦算法与 UI
+| 文件                                                                                                                                                                                         | 阅读目的                                                                                    |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| [课程题目原文](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/main/data-structures-course-design/report/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E8%AF%BE%E8%AE%BE%E9%A2%98%E7%9B%AE.doc) | 查选题一的任务要求与示例坐标；文档未给出该题的评分权重。                                    |
+| [widget.cpp](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/main/data-structures-course-design/coding/MazeProject/widget.cpp)                                                         | 查按钮绑定、地图读写、端点设置、算法比较口径。                                              |
+| [core/algorithms.cpp](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/main/data-structures-course-design/coding/MazeProject/core/algorithms.cpp)                                       | 查步进搜索、独立求解、可解生成与连通性判断。                                                |
+| [mazewidget.cpp](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/main/data-structures-course-design/coding/MazeProject/mazewidget.cpp)                                                 | 查鼠标到格子索引的转换及路径绘制。                                                          |
+| [services/fileservice.cpp](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/main/data-structures-course-design/coding/MazeProject/services/fileservice.cpp)                             | 查独立地图 I/O 的矩形和 0/1 校验。当前 `Widget::loadMap` 自行读文件，不继承此处的严格校验。 |
+| [Maze.py](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/main/data-structures-course-design/python%E7%89%88%E6%9C%AC/Maze.py)                                                         | 对照 A\* 的 Python 生成器和 PyQt5 可视化。                                                  |
+| [测试清单](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/main/data-structures-course-design/coding/MazeProject/docs/testing-checklist.md)                                            | 查看仓库记录的构建和待人工验收项。                                                          |

@@ -1,6 +1,6 @@
 ---
 title: 'YOLOv7 License Plate Recognition'
-description: '基于 YOLOv7-lite + LPRNet 的智能车牌识别系统，支持多类型车牌检测与字符识别，PyQt5 深色科技风 GUI，含实时摄像头/视频/图片三种输入模式。'
+description: '智能网联汽车课程设计的两项归档成果：YOLOv7 车牌检测与字符识别桌面应用，以及 Formula Student Driverless 方案演示文稿。'
 repoPath: 'intelligent-connected-vehicle-course-design'
 tags: ['Python', 'Deep Learning', 'Computer Vision', 'YOLO', 'PyQt5']
 keywords: ['YOLOv7', 'LPRNet', 'License Plate Recognition', 'Object Detection', 'PyTorch', 'GUI', 'Real-time']
@@ -11,121 +11,90 @@ domain: 'icv'
 courseType: 'course-design'
 featured: true
 date: '2024-06'
+term: '2024-06（原档案标注，开课学期未核实）'
 difficulty: '深度'
 status: 'Completed'
-architecture: '两阶段检测-识别流水线：YOLOv7-lite 负责车牌区域检测和四关键点定位，LPRNet 对透视矫正后的车牌图像进行字符识别。PyQt5 构建 GUI 层，支持图片/视频/摄像头三种输入源。'
+architecture: '车牌程序将帧采集、检测、透视矫正、字符识别和结果显示串联。FSD 静态站是独立的技术方案演示，未接入车牌程序。'
 challenges:
-  [
-    'YOLOv7-lite 模型的轻量化部署与推理速度优化',
-    '多类型车牌（蓝牌/绿牌/黄牌/港澳牌/警用牌）的字符识别适配',
-    '四关键点透视变换实现车牌图像矫正',
-    'PyQt5 多线程架构避免 GUI 卡顿',
-  ]
+  - '把检测尺寸上的四个角点映射回原始图像，再做透视变换'
+  - '双层车牌先拆分、拼接，再交给同一个字符识别模型'
+  - '区分桌面推理的源码能力、未实测的性能和静态站中展示的方案'
 lessons:
-  [
-    '掌握了目标检测模型从训练到部署的完整流程',
-    '理解了两阶段检测-识别架构的设计思想',
-    '学会了 PyQt5 多线程编程和信号槽机制',
-  ]
+  - '检测框、角点、字符序列是不同阶段的输出，检测置信度不是字符识别准确率'
+  - '有视频或摄像头入口不等于做了异步推理，也不保证实时帧率'
+assignmentBrief:
+  summary: '梳理课程目录归档的两项交付：车牌识别桌面程序与 FSD 技术方案演示网站。'
+  requirements:
+    - '车牌程序：从图片、视频或摄像头获取图像，定位车牌、矫正倾斜并显示识别结果。'
+    - '演示网站：通过静态幻灯片组织感知、建图、规划控制与仿真方案。'
+  constraints:
+    - '桌面推理依赖 Python、PyTorch、OpenCV、PyQt5 与对应权重；摄像头模式另需可用设备。'
+    - '未见原始任务书或评分表；以上按归档成果梳理，不是官方考核条文。'
+  sourceNote: '基于仓库源码与实验文档梳理'
+subLabs:
+  - id: 'license-plate-inference'
+    title: '车牌检测、矫正与字符识别'
+    summary: '检测框和角点从模型输入尺寸映射回原图，裁成矩形；双层牌拆并后交给字符识别。'
+    codePath: 'intelligent-connected-vehicle-course-design/yolov7_plate_UI_camera/detect_rec_plate.py'
+  - id: 'plate-desktop-ui'
+    title: '桌面输入与结果显示'
+    summary: 'PyQt5 分开接收文件与摄像头输入，共用逐帧识别入口；结果绘制、输出文件和带时间戳的文字历史分开维护。'
+    codePath: 'intelligent-connected-vehicle-course-design/yolov7_plate_UI_camera/detect_ui.py'
+  - id: 'fsd-slides'
+    title: 'FSD 技术方案演示'
+    summary: '主页用 iframe 装载独立的 HTML 幻灯片；页面介绍无人驾驶方案，不运行感知或车辆控制。'
+    codePath: 'intelligent-connected-vehicle-course-design/fsd_presentation_website_html/index.html'
 ---
 
-## 项目背景
+## 一、实验背景与考核要求
 
-智能网联汽车课程设计要求完成一个与自动驾驶感知相关的完整系统。选择车牌识别是因为它综合运用了目标检测、图像处理和 GUI 开发技能，是计算机视觉领域的经典应用场景。
+《智能网联汽车技术》课程目录归档了两个独立作品。车牌识别程序把视觉检测和字符识别接成一套可在桌面上操作的流程；FSD 演示文稿组织的是无人驾驶赛车的技术方案。公开目录未见原始任务书或评分表，下文按课程 README 和已存在的源码梳理交付内容，不推断教师指定的算法、评分权重或性能门槛。
 
-本项目同时包含一个 **Formula Student Driverless 演示网站**（`fsd_presentation_website_html/`），使用纯 HTML/CSS/JS + Chart.js/D3.js 展示无人驾驶赛车的感知、SLAM、规划、控制和仿真技术栈。
+## 二、核心设计与实现思路
 
-## 核心功能
+图片直接读取，视频文件和摄像头使用 OpenCV 逐帧读取。三种输入汇入同一个检测函数，检测模型输出边界框和四个角点；非极大值抑制后，框和角点都被还原到原图坐标。OpenCV 将四边形矫正为矩形，双层牌多一道分割和拼接，再交给字符识别模型。程序把检测框、字符结果和检测分数绘制回原图；这个分数不是字符识别置信度。
 
-- **车牌检测**：YOLOv7-lite 检测车牌区域 + 4 关键点定位
-- **车牌识别**：LPRNet 字符级识别
-- **多类型支持**：蓝牌、绿牌（新能源）、黄牌、港澳牌、警用牌（单层/双层）
-- **多输入源**：图片文件、视频文件、摄像头实时画面
-- **GUI 界面**：PyQt5 深色科技风主题
-- **辅助功能**：置信度显示、截图保存、识别历史记录
-
-## 系统架构
+FSD 主页则按幻灯片 ID 设计导航，通过 iframe 加载同目录的 HTML 页面。感知、建图、规划与控制、仿真是页面主题，不是这个静态站运行的模块。下图的第二条路径描述源码设计，归档版导航脚本的实际状态见第四节。
 
 <MermaidDiagram
 	chart={`
-graph LR
-    A[Input Source] --> B[Frame Capture]
-    B --> C[YOLOv7-lite Detection]
-    C --> D[Plate Region]
-    D --> E[4-Point Perspective Transform]
-    E --> F[Plate Correction]
-    F --> G[LPRNet Recognition]
-    G --> H[Result Display]
-    C --> I[Bounding Box + Confidence]
-    I --> H
+graph TD
+    A["图片、视频或摄像头"] --> B["detect_ui.py 读帧"]
+    B --> C["YOLOv7 检测：框与角点"]
+    C --> D["原图坐标与四点透视矫正"]
+    D --> E{"双层车牌？"}
+    E -->|是| F["分割后拼接"]
+    E -->|否| G["字序列识别"]
+    F --> G
+    G --> H["绘制结果与桌面界面"]
+    J["FSD 主页"] --> K["幻灯片 ID 与 iframe 导航设计"]
+    K --> L["独立 HTML 技术方案页"]
 `}
-	caption="License Plate Recognition Pipeline"
+	caption="桌面识别的调用链与 FSD 静态演示的设计链；两者不互相调用。"
 />
 
-## 项目结构
+## 三、关键实现与源码拆解
 
-<FileTree
-	tree={`
-intelligent-connected-vehicle-course-design/
-├── yolov7_plate_UI_camera/
-│   ├── detect_ui.py           # UI 主程序入口
-│   ├── detect_rec_plate.py    # 检测 + 识别核心逻辑
-│   ├── detect.py              # 命令行检测脚本
-│   ├── yolov7_LPR.py          # UI 布局定义
-│   ├── train.py               # 模型训练脚本
-│   ├── test.py                # 模型测试脚本
-│   ├── models/                # YOLOv7 网络结构
-│   ├── plate_recognition/     # LPRNet 识别模块
-│   ├── weights/               # 预训练权重
-│   ├── imgs/                  # 测试图片
-│   └── requirements.txt
-└── fsd_presentation_website_html/   # FSD 演示网站
-    ├── index.html
-    ├── css/
-    └── js/
-`}
-	caption="Project Directory Structure"
-/>
+`four_point_transform` 先按左上、右上、右下、左下排序角点，再从对边长度确定输出矩形的像素宽、高。接着使用透视变换而不是仿射变换：
 
-## 核心代码
-
-### 车牌检测与识别
-
-<CodePreview
-	src="/code-snippets/intelligent-connected-vehicle-course-design/detect_rec_plate.py"
-	lang="python"
-	caption="detect_rec_plate.py - Plate Detection & Recognition Pipeline"
-/>
-
-## 技术要点
-
-### YOLOv7-lite 检测
-
-- 轻量化 backbone，适合边缘部署
-- 同时输出 bounding box 和 4 个关键点坐标
-- 关键点用于透视变换矫正倾斜车牌
-
-### LPRNet 识别
-
-- 轻量级端到端车牌识别网络
-- 支持变长字符序列识别
-- 对蓝牌/绿牌/黄牌等多种车牌格式适配
-
-### 透视矫正
-
-```
-关键点排序 → 仿射变换 → 统一尺寸 → 灰度化 → 二值化
+```python
+M = cv2.getPerspectiveTransform(rect, dst)
+warped = cv2.warpPerspective(image, M, (maxWidth, maxHeight))
+return warped
 ```
 
-通过 4 个角点将倾斜车牌矫正为正面视角，显著提升识别准确率。
+`get_plate_rec_landmark` 根据检测类别决定是否对双层牌执行 `get_split_merge`。识别入口 `get_plate_result` 将三通道小图缩放至 168 × 48 并归一化，调用 `myNet_ocr` 后去除空白标记和连续重复标记，再从字符表重建字串。该路径没有宣称灰度化或二值化。
 
-### FSD 演示网站
+## 四、调试踩坑与验证结果
 
-- 纯前端实现，14 页幻灯片式展示
-- 覆盖感知、SLAM、规划、控制、仿真五大模块
-- Chart.js/D3.js 数据可视化
-- 键盘快捷键导航
+- **车牌程序：** 用 Python AST 静态解析验证了 `detect_ui.py`、`detect_rec_plate.py`、`plate_rec.py` 的语法。未启动 PyQt5、加载模型权重或测试摄像头；没有可据此报告的识别准确率、帧率或实车验证结果。视频和摄像头的按钮回调内有同步逐帧循环，且以 `1000 // fps` 计算等待时间，未见对零帧率的保护。这是静态检查发现的风险，不是已复现的崩溃。
+- **FSD 网站：** Git 中可核对主页加 14 张幻灯片。把归档 `index.html` 的内联导航脚本单独交给 `node --check`，第 325 行 `slides` 数组中的引号前多了字面反斜杠，语法检查报 `Invalid or unexpected token`。因此不能把 README 描述的翻页当成当前已验证功能。本次只记录缺陷，未改动归档网页。
 
-## 效果展示
+## 五、核心源码索引
 
-<ScreenshotGallery dir="intelligent-connected-vehicle-course-design" />
+- [课程归档说明：双作品、运行依赖](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/main/intelligent-connected-vehicle-course-design/README.md)
+- [检测与矫正：角点排序、透视变换与双层牌分支](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/main/intelligent-connected-vehicle-course-design/yolov7_plate_UI_camera/detect_rec_plate.py#L24-L118)
+- [字符识别：图像预处理、解码与权重初始化](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/main/intelligent-connected-vehicle-course-design/yolov7_plate_UI_camera/plate_recognition/plate_rec.py#L23-L73)
+- [桌面入口：文件检测、摄像头回调与输出处理](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/main/intelligent-connected-vehicle-course-design/yolov7_plate_UI_camera/detect_ui.py#L151-L267)
+- [FSD 演示入口：幻灯片列表、iframe 装载与翻页逻辑](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/main/intelligent-connected-vehicle-course-design/fsd_presentation_website_html/index.html#L323-L405)
+- [FSD 方案资料：仿真实现说明页，非可执行仿真](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/main/intelligent-connected-vehicle-course-design/fsd_presentation_website_html/simulation_implementation.html)

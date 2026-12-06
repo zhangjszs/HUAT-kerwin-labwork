@@ -1,135 +1,156 @@
 ---
 title: 'Operating Systems Labs'
-description: '操作系统课程实验合集，涵盖进程管理、内存分配、进程同步、文件系统和银行家算法等核心 OS 概念的编程实现。'
+description: '操作系统课程实验合集，涵盖进程管理、内存分配、进程同步、文件系统与 CPU 调度等核心 OS 概念的编程实现。'
 repoPath: 'operating-system'
 tags: ['C', 'C++', 'Operating System', 'Coursework']
-keywords: ['Process', 'Memory Management', 'Semaphore', 'Mutex', 'Banker Algorithm', 'File System', 'Linux']
+keywords: ['Process', 'Memory Management', 'Semaphore', 'Mutex', 'CPU Scheduling', 'File System', 'Linux']
 techStack: ['C', 'C++', 'Linux System Calls', 'GCC']
 screenshotsDir: 'operating-system'
 codeSnippets: ['operating-system/labwork6.cpp']
-domain: 'systems'
-courseType: 'lab-series'
 featured: false
 date: '2023-09'
+domain: 'systems'
+courseType: 'lab-series'
+term: '2024-04 至 2024-06（据实验报告，学期未核实）'
+assignmentBrief:
+  summary: '六组独立的操作系统实验：用 Linux 的进程、线程和 IPC 接口观察并发行为，再用用户态程序比较调度、分区分配和页置换，最后实现文件管理菜单。'
+  requirements:
+    - '用 fork 创建两个子进程，记录父子输出顺序；用互斥锁和信号量分别纠正并发售票，并验证信号和管道程序。'
+    - '模拟 FCFS 等调度，列出到达、服务、完成、周转与平均带权周转等指标；模拟分区分配、回收和页面置换。'
+    - '练习查看文件内容及文件字节变换；提交编译、运行和结果记录，区分模拟结果与 Linux 内核行为。'
+  constraints:
+    - '进程、线程与管道实验依赖 Linux/POSIX；线程示例编译需加 -pthread。'
+    - '文件实验使用 C++17 的 std::filesystem；仅在临时目录操作测试文件。'
+  sourceNote: '依据仓库《操作系统原理实验指导书（普教用2023版）》、六份实验报告与源码交叉整理；此处是要求摘要，不是原题或评分表。'
+subLabs:
+  - id: 'lab-1'
+    title: 'Lab 1 · 进程创建与等待'
+    summary: '比较 fork 后的父子分支、阻塞等待、非阻塞轮询和 exec 执行外部程序。'
+    codePath: 'operating-system/labwork1/labwork1.1.cpp'
+  - id: 'lab-2'
+    title: 'Lab 2 · 线程与同步'
+    summary: '四线程售票分别使用互斥锁和信号量，另有司机与售票员及生产者–消费者同步。'
+    codePath: 'operating-system/labwork2/labwork2.3.c'
+  - id: 'lab-3'
+    title: 'Lab 3 · 信号与管道通信'
+    summary: '用信号协调父子进程，再用两条单向管道完成一次消息往返。'
+    codePath: 'operating-system/labwork3/labwork3.7.cpp'
+  - id: 'lab-4'
+    title: 'Lab 4 · CPU 调度'
+    summary: '按到达时间和服务时间模拟 FCFS、非抢占 SJF 等算法，计算调度指标。'
+    codePath: 'operating-system/labwork4/labwork4.2.cpp'
+  - id: 'lab-5'
+    title: 'Lab 5 · 分区分配与页置换'
+    summary: '用链表描述动态分区的分配与回收；另有 FIFO、LRU、OPT 等页置换模拟。'
+    codePath: 'operating-system/labwork5/labwork5.1.cpp'
+  - id: 'lab-6'
+    title: 'Lab 6 · 文件和目录操作'
+    summary: '用 C++17 实现创建、读取、列目录、复制、重命名等小型文件管理工具。'
+    codePath: 'operating-system/labwork6/labwork6.1.cpp'
 difficulty: '进阶'
 status: 'Completed'
-architecture: '基于 Linux 系统调用的实验体系：从进程创建（fork/exec）到内存管理（分配算法），从同步原语（信号量/互斥锁）到文件操作（系统调用），覆盖操作系统核心模块。'
+architecture: '6 组彼此独立的 C/C++ 程序，覆盖 POSIX 接口、用户态资源分配模拟与 C++17 文件操作。'
 challenges:
-  [
-    'fork/exec 创建子进程与进程间通信（IPC）的实现',
-    '内存分配算法（首次适应/最佳适应/最差适应）的设计与对比',
-    '银行家算法的安全性检测与资源分配策略',
-    '信号量实现生产者-消费者问题的同步控制',
-  ]
+  - '区分 wait 对回收的保证与并发输出中仍然可能发生的重排。'
+  - '区分互斥、计数与通信，并保持资源回收边界明确。'
+  - '在 CPU 调度和内存模拟中用可检查的状态与指标定位实现偏差。'
 lessons:
-  [
-    '深入理解了操作系统的核心抽象：进程、内存、文件、同步',
-    '掌握了 Linux 系统调用的使用方法',
-    '学会了用编程实现经典的 OS 算法和同步机制',
-  ]
+  - '拓扑等待、资源独占与消息方向是三类不同的约束。'
+  - '在调度计算中，只能从已到达的作业中选择下一个任务。'
+  - '不能用一次正常输出来替代对失败分支、链表不变量和输入边界的验证。'
 ---
 
-## 项目背景
+## 一、实验背景与考核要求
 
-操作系统课程要求通过编程实验理解 OS 的核心概念。本项目包含 6 个递进实验，从进程管理到死锁处理，覆盖了操作系统的核心知识点。
+这组六个小程序并不是一个操作系统。前半组直接调用 Linux 的进程、线程和 IPC 接口；后半组把调度、内存与文件操作拆开，用可读的输入和输出解释机制。原始指导书与六份报告均可在仓库核对，报告登记日期落在 2024 年 4 月 3 日至 6 月 5 日。下文将指导书的要求与实际源码分开：例如指导书允许使用 Linux 文件接口或模拟实现，而这里归档的是使用 C++17 标准库的文件工具。
 
-## 核心功能
+- **系统接口**：理解谁创建新进程、谁等待或释放资源；能解释间接共享状态和独立地址空间下的通信差别。
+- **算法模拟**：针对给定样例，说明每次选择的是哪个作业或空闲块，以及为什么选择它；以等待、周转或页面命中等量化结果复核。
+- **可复现性**：把编译命令、输入和输出分开。Linux 系统调用实验归 Linux；文件菜单需要 C++17；报告原文不能核验的要求不外推。
 
-- **Lab 1 — 进程管理**：fork、exec、wait、进程间通信
-- **Lab 2 — 内存管理**：首次适应、最佳适应、最差适应分配算法
-- **Lab 3 — 进程同步**：信号量、互斥锁、生产者-消费者问题
-- **Lab 4 — 文件系统**：文件创建、读写、权限管理
-- **Lab 5 — 设备管理**：设备分配与回收
-- **Lab 6 — 死锁处理**：银行家算法实现
+仓库 README 的实验名称和若干文件不一致。例如 `labwork2` 是线程同步、`labwork4` 是 CPU 调度、`labwork5` 是内存管理；`labwork6.1.cpp` 的入口是文件菜单，不是银行家算法。这里以源码和可读实验报告为准。
 
-## 系统架构
+## 二、核心设计与实现思路
+
+进程题从 `fork` 的返回值区分父子；线程题用 `pthread_mutex_t` 围住共享票数的检查和更新；消息题用两条单向管道隔离请求与回复。调度课题把到达时间、服务时间和当前时刻分开；内存课题另用带地址和长度的链表记录分区。文件实验不模拟磁盘驱动，只封装普通文件与目录操作。
 
 <MermaidDiagram
 	chart={`
-graph TD
-    A[OS Concepts] --> B[Process Management]
-    A --> C[Memory Management]
-    A --> D[Process Synchronization]
-    A --> E[File System]
-    A --> F[Deadlock Handling]
-
-    B --> B1[fork/exec/wait]
-    B --> B2[IPC - pipe/signal]
-    C --> C1[First Fit]
-    C --> C2[Best Fit]
-    C --> C3[Worst Fit]
-    D --> D1[Semaphore]
-    D --> D2[Mutex]
-    F --> F1[Banker Algorithm]
-
+flowchart TD
+    A["建立管道 pipe1 和 pipe2"] --> B["fork 创建子进程"]
+    B --> P["父：保留 pipe1 写端与 pipe2 读端"]
+    B --> C["子：保留 pipe1 读端与 pipe2 写端"]
+    P --> Q["父向 pipe1 发送请求"]
+    Q --> R["子读请求、向 pipe2 写回复"]
+    C --> R
+    R --> S["父读 pipe2 回复"]
+    S --> T["关闭端点并 waitpid 回收子进程"]
 `}
-caption="OS Experiment Modules"
+	caption="Lab 3.7 的父子双管道往返流程"
 />
 
-## 项目结构
+| 机制                | 时间复杂度                             | 对应源码与范围                                                   |
+| ------------------- | -------------------------------------- | ---------------------------------------------------------------- |
+| 非抢占 SJF 候选扫描 | 每轮 `O(n)`；含空闲步总计 `O(n² + nI)` | `labwork4.2.cpp`；`n` 为进程数，`I` 为逐时钟跳过的空闲步数       |
+| 首次适应找空闲块    | 最坏 `O(b)`                            | `labwork5.1.cpp`；`b` 为分区链表节点数，命中后提前退出           |
+| 全扫描最佳/最差适应 | 选块目标为 `O(b)`                      | 理论对照；当前 `labwork5.1.cpp` 会提前停止，不能视为正确比较结果 |
 
-<FileTree
-	tree={`
-operating-system/
-├── labwork1/          # 进程管理（7个C++文件）
-├── labwork2/          # 内存管理（6个C文件）
-├── labwork3/          # 进程同步
-├── labwork4/          # 文件系统
-├── labwork5/          # 设备管理
-├── labwork6/          # 银行家算法（11.6KB）
-├── 实践/              # 综合实践
-└── README.md
-`}
-	caption="Experiment Directory Structure"
-/>
+## 三、关键实现与源码拆解
 
-## 核心代码
+### 双向通信：两条管道各走一个方向
 
-### 银行家算法
+`labwork3.7.cpp` 子进程分支节选。只保留自身使用的端点；成功读取后，在有效字节之后补上字符串结束符，再回复对端。这段代码针对一次短消息，不提供多消息分帧。
+
+```cpp
+close(pipe1[1]);
+close(pipe2[0]);
+
+bytesRead = read(pipe1[0], buf, sizeof(buf) - 1);
+if (bytesRead > 0) {
+    buf[bytesRead] = '\0';
+    std::cout << "Child received: " << buf << std::endl;
+
+    const char *reply = "Message from child";
+    write(pipe2[1], reply, strlen(reply));
+}
+```
+
+### SJF：只选已到达且未完成的任务
+
+`labwork4.2.cpp` 的 `sjfScheduling` 片段。确定候选后让进程运行到完成，中途不抢占。如果某轮没有就绪作业，源码把当前时间推进一格再扫描。等待时间是开始时刻减到达时刻，周转时间是完成时刻减到达时刻。
+
+```cpp
+for (int i = 0; i < totalProcesses; ++i) {
+    if (!completed[i] && processes[i].arrivalTime <= currentTime && processes[i].burstTime < shortestJobBurst) {
+        shortestJobIndex = i;
+        shortestJobBurst = processes[i].burstTime;
+    }
+}
+```
+
+## 四、调试踩坑与验证结果
+
+以下是在 Linux 临时目录用 GCC/G++ 14.2.0 对源文件做的抽样，不等于六组全部验收。
+
+- **进程输出**：`g++ -std=c++17 labwork1.1.cpp -o lab1` 后实际看到 `b / c / a`。父进程先等第一个子进程，所以 `b` 必须在后续输出之前；第二个子进程由父进程输出 `a` 后才被等待，因此源码没有规定 `c` 与 `a` 的顺序。另一个 exec 样例使用原机绝对路径，不能把父进程成功回收子进程当作外部程序成功启动。
+- **同步与通信**：`gcc -std=c11 -pthread labwork2.3.c -o lab2` 的四线程试跑输出 20 条售票记录；互斥锁包住检查、扣减和休眠，正确性示例不等同于吞吐优化。用 `g++ -std=c++17` 编译运行 `labwork3.7.cpp` 后，实际收到 `Child received: Message from parent` 和 `Parent received: Message from child`。
+- **调度与分区**：`labwork4.2.cpp` 自带样例的执行顺序为 `p1 → p4 → p3 → p2`，平均等待、周转、带权周转分别为 `2 / 5.75 / 1.41667`。`labwork5.1.cpp` 的相邻空闲块回收实测未通过：地址检查器在 `Merge_free` 检出释放后读取；分区实现仅作学习样例，不宣称正确合并。另核对到最佳/最差适应分支会在第一个满足局部条件的块停下，结果不保证是全局最优/最差。
+
+`labwork6.1.cpp` 已以 C++17 编译，实测创建临时文件、读取样本文本、重命名和退出成功，未对所有文件选项做完整回归。目录遍历依赖有效路径与权限，演示用字节变换也不等于可靠加密。
+
+## 五、核心源码索引
+
+- **Lab 1**：[进程创建与等待](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/main/operating-system/labwork1/labwork1.1.cpp#L26-L69)、[交互式 execvp](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/main/operating-system/labwork1/labwork1.6.cpp)。
+- **Lab 2**：[互斥售票](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/main/operating-system/labwork2/labwork2.3.c)、[生产者–消费者](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/main/operating-system/labwork2/labwork2.6.c)。
+- **Lab 3**：[双管道往返](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/main/operating-system/labwork3/labwork3.7.cpp#L25-L67)。
+- **Lab 4**：[非抢占 SJF](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/main/operating-system/labwork4/labwork4.2.cpp#L26-L82)、[时间片轮转](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/main/operating-system/labwork4/labwork4.5.cpp)。
+- **Lab 5**：[分区分配与回收](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/main/operating-system/labwork5/labwork5.1.cpp#L35-L147)、[页置换](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/main/operating-system/labwork5/labwork5.3.cpp)。
+- **Lab 6**：[C++17 文件管理程序](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/main/operating-system/labwork6/labwork6.1.cpp)、[完整实验目录与原始指导书](https://github.com/zhangjszs/HUAT-kerwin-labwork/tree/main/operating-system)。
 
 <CodePreview
 	src="/code-snippets/operating-system/labwork6.cpp"
 	lang="cpp"
-	caption="labwork6.cpp - Banker's Algorithm for Deadlock Avoidance"
+	caption="labwork6.1.cpp 节选 · C++17 文件和目录操作"
 />
 
-## 算法对比
-
-| 算法     | 目标       | 时间复杂度  | 适用场景       |
-| -------- | ---------- | ----------- | -------------- |
-| 首次适应 | 速度       | O(n)        | 通用场景       |
-| 最佳适应 | 空间利用率 | O(n)        | 小内存分配频繁 |
-| 最差适应 | 减少碎片   | O(n)        | 大块分配为主   |
-| 银行家   | 死锁避免   | O(n^2 \* m) | 资源竞争激烈   |
-
-## 效果展示
-
 <ScreenshotGallery dir="operating-system" />
-
-## 技术要点
-
-### 进程管理
-
-```c
-pid_t pid = fork();
-if (pid == 0) {
-    // 子进程
-    execlp("ls", "ls", "-l", NULL);
-} else {
-    // 父进程
-    wait(NULL);
-}
-```
-
-### 银行家算法核心逻辑
-
-1. 计算 `Need = Max - Allocation`
-2. 尝试分配，检查 `Need <= Available`
-3. 运行安全性算法，寻找安全序列
-4. 安则分配，不安全则回滚
-
-### 内存分配算法
-
-- **首次适应**：从头扫描，找到第一个够大的空闲块
-- **最佳适应**：遍历所有空闲块，选最小的够用块
-- **最差适应**：遍历所有空闲块，选最大的空闲块

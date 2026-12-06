@@ -1,111 +1,153 @@
 ---
 title: 'Compiler Principles Labs'
-description: '编译原理课程实验，实现词法分析、语法分析和表达式计算器，涵盖编译器前端的核心模块。'
+description: '两条独立的编译原理实验路径：手写扫描器输出记号表，递归下降计算器直接求算术表达式的值。'
 repoPath: 'compiler-principles'
 tags: ['C++', 'Compiler', 'Coursework']
-keywords: ['Lexical Analysis', 'Syntax Analysis', 'Expression Calculator', 'Grammar', 'Parser', 'CMake']
-techStack: ['C++', 'CMake', 'GCC']
+keywords: ['Lexical Analysis', 'Recursive Descent', 'Expression Calculator', 'Token', 'Parser', 'CMake']
+techStack: ['C++20', 'CMake', 'GCC']
 screenshotsDir: 'compiler-principles'
 codeSnippets: ['compiler-principles/ExpressionCalculator.cpp']
 domain: 'systems'
 courseType: 'lab-series'
+term: '2023-09（原档案标注，开课学期未核实）'
 featured: false
 date: '2023-09'
 difficulty: '进阶'
 status: 'Completed'
-architecture: '编译器前端架构：词法分析器将源代码转换为 Token 流，语法分析器基于文法规则构建语法树，表达式计算器实现算术表达式求值。CMake 管理多模块构建。'
+assignmentBrief:
+  summary: '《编译原理实验指导书（修订版）》先要求词法分析，再用递归下降和算符优先两种方法分别分析表达式；本页归档目标可核实前两类实现。'
+  requirements:
+    - '实验一：扫描简单 C 源程序，输出种别码和属性值组成的记号二元组，具备基本查错能力；报告记录程序清单、调试过程和运行结果。'
+    - '实验二：从键盘输入整数四则表达式，用递归下降法求值；括号及优先级按指导书文法处理，非法表达式应有提示。'
+    - '实验三：指导书讲解算符优先矩阵与 OPTR、OPND 双栈；不把该实验算入本目录 CMake 目标的验收。'
+  constraints:
+    - '命令行程序读取当前工作目录中的 b.txt；词法扫描读文件，计算器只读取首行。'
+    - '计算器不接收词法扫描的记号表，不支持小数文字或一元负号，也不生成语法树。'
+  sourceNote: '核对仓库原件 compiler-principles/编译原理实验指导书(修订版).doc（编者前言 2013 年 5 月，Git LFS SHA-256 已校验）、课程 README 和源码；原件所列实验不代表本次开课学期或全部作业已归档。'
+subLabs:
+  - id: 'lexical-scan'
+    title: '手写词法扫描'
+    summary: 'Getsym 按字符类别分支，识别保留字和运算符，并通过单字符前瞻处理复合关系符。'
+    codePath: 'compiler-principles/Code/Grammar_analysis/src/SYMBOL.CPP'
+  - id: 'recursive-descent'
+    title: '递归下降表达式求值'
+    summary: '三个解析层分别处理因子、乘除和加减；括号递归回到表达式层。'
+    codePath: 'compiler-principles/Code/Grammar_analysis/src/ExpressionCalculator.cpp'
+  - id: 'driver'
+    title: '输入驱动与输出对照'
+    summary: '先运行扫描器，将记号表写到终端和 mydata.dat；再独立读取首行进行算术求值。'
+    codePath: 'compiler-principles/Code/Grammar_analysis/src/TESTSYM.CPP'
+architecture: '同一输入文件有两个消费者：Getsym 输出记号表，ExpressionCalculator 直接解析首行原字符串并返回数值。'
 challenges:
-  ['正则表达式到有限自动机的转换实现', '递归下降分析法处理算术表达式的优先级和结合性', '符号表的设计与作用域管理']
-lessons: ['深入理解了编译器前端的工作原理', '掌握了词法分析和语法分析的核心算法', '学会了用 CMake 组织多文件 C++ 项目']
+  - '复合运算符只有读到额外字符才能判定；不属于当前记号时必须退回。'
+  - '按语法层区分运算优先级，同时校验错误括号、零除数和剩余字符。'
+lessons:
+  - '能扫描出减号记号，不代表表达式文法就支持一元负号。'
+  - '直接求值与构建语法树是不同设计，仓库代码采用直接求值。'
 ---
 
-## 项目背景
+## 一、实验背景与考核要求
 
-编译原理课程要求通过编程实践理解编译器的工作机制。本项目包含词法分析、语法分析和表达式计算器三个核心模块，覆盖了编译器前端的关键技术。
+[《编译原理实验指导书（修订版）》原件](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/6ea15deef50c145972da4bda8f2d6669db235122/compiler-principles/%E7%BC%96%E8%AF%91%E5%8E%9F%E7%90%86%E5%AE%9E%E9%AA%8C%E6%8C%87%E5%AF%BC%E4%B9%A6%28%E4%BF%AE%E8%AE%A2%E7%89%88%29.doc)的前言署期 2013 年 5 月。下表将指导书原始要求与 `compiler-principles/Code/Grammar_analysis/` 的 CMake 目标分开；原档案标注 2023-09，开课学期未核实；2026-12-04 的仓库快照只能证明该版本源码当时已归档。
 
-## 核心功能
+| 实验               | 指导书要求                                                                                                            | 现存 CMake 目标                                                              |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| 实验一：词法分析器 | 扫描指导书给出的简单 C 程序，输出「种别码、属性值」二元组，具备基本查错能力。实验报告要记录代码、调试过程与运行结果。 | 归档驱动输出三列 `TOKEN / SYM / NUM`；本轮未用原题 C 样例验收。              |
+| 实验二：递归下降   | 从键盘读入整数四则表达式并求值，输入错误时提示；文法分表达式、项和因子三层。                                          | 计算器直接解析字符串；集成驱动读取 `b.txt` 首行，不从键盘或记号表读取。      |
+| 实验三：算符优先   | 标题和算法提示给出优先关系矩阵及运算符栈 `OPTR`、操作数栈 `OPND`，用分号作为结束标记；要求段沿用了「递归下降」字样。  | 当前目标仅列入扫描器、递归下降计算器及其驱动，未将第三项记作已实现或已验收。 |
 
-- **词法分析**：将源代码字符流转换为 Token 序列
-- **语法分析**：基于文法规则进行递归下降分析
-- **表达式计算器**：支持算术运算符优先级和括号嵌套
-- **符号表管理**：变量声明、查找和作用域处理
+看这组实验时，最值得分清的是三个层次：**字符能否识别成记号、这些字符能否组成合法表达式、合法表达式应该算出什么**。例如，扫描器可以识别 `-`，但求值器不接受位于因子开头的一元负号。
 
-## 系统架构
+## 二、核心设计与实现思路
 
 <MermaidDiagram
 	chart={`
-graph LR
-    A[Source Code] --> B[Lexical Analyzer]
-    B --> C[Token Stream]
-    C --> D[Syntax Analyzer]
-    D --> E[AST]
-    E --> F[Expression Calculator]
-    E --> G[Code Generator]
-
-    subgraph "Lexer"
-        B1[Character Stream] --> B2[State Machine]
-        B2 --> B3[Token Output]
-    end
-
+flowchart TD
+    A["工作目录 b.txt"] --> B["TESTSYM.CPP 的 main 循环调用 Getsym"]
+    B --> C["Getchar / Getbc 读取字符并跳过空白"]
+    C --> D["Reserve 查保留字；运算符前瞻与必要时回退"]
+    D --> E["终端 + mydata.dat：TOKEN / SYM / NUM"]
+    E --> F["重新打开 b.txt，仅 getline 第一行"]
+    F --> G["evaluateExpression 调用 calculate"]
+    G --> H["parseExpression → parseTerm → parseFactor"]
+    H --> I["返回数值，或抛出 runtime_error"]
 `}
-caption="Compiler Frontend Pipeline"
+	caption="先扫描整个输入，再独立解析原文件首行；记号表不作为求值器输入。"
 />
 
-## 项目结构
+- **扫描侧**：`Getsym()` 根据首字符分支。字母开头读取连续字母数字，再由 `Reserve()` 将词素转为大写查保留字表；较长运算符由一次前瞻区分。例如读到 `<` 后，只有紧跟 `=` 才产生 `LEQ`，否则退回下一字符，产生 `LSS`。
+- **求值侧**：`parseExpression()` 读项并循环处理加减；`parseTerm()` 读因子并循环处理乘除；`parseFactor()` 读整数或递归求括号中的表达式。同层运算从左向右累积；例如 `8/4/2` 得到 `1`。最终 `calculate()` 检查是否还有未消费的字符。本实现直接返回 `double`，没有构造 AST 或生成代码。
 
-<FileTree
-	tree={`
-compiler-principles/
-├── Code/
-│   └── Grammar_analysis/
-│       ├── ExpressionCalculator.cpp   # 表达式计算器
-│       ├── ExpressionCalculator.hpp
-│       ├── SYMBOL.CPP                 # 符号表
-│       ├── TESTSYM.CPP               # 测试程序
-│       ├── basedata.h                 # 基础数据结构
-│       ├── symbol.h                   # 符号定义
-│       └── CMakeLists.txt
-├── experiment1/                       # 词法分析实验
-├── experiment2/                       # 语法分析实验
-└── README.md
-`}
-	caption="Project Directory Structure"
-/>
+## 三、关键实现与源码拆解
 
-## 核心代码
+### 运算符需要读一个字符才能确定类别
 
-### 表达式计算器
+以下是 [`Getsym()` 的 `<` 分支](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/6ea15deef50c145972da4bda8f2d6669db235122/compiler-principles/Code/Grammar_analysis/src/SYMBOL.CPP#L165-L175)。`Retract()` 会把文件位置和列号各退一步，让下轮从正确位置继续。
 
-<CodePreview
-	src="/code-snippets/compiler-principles/ExpressionCalculator.cpp"
-	lang="cpp"
-	caption="ExpressionCalculator.cpp - Recursive Descent Expression Parser"
-/>
-
-## 效果展示
-
-<ScreenshotGallery dir="compiler-principles" />
-
-## 技术要点
-
-### 词法分析
-
-- 正则表达式描述 Token 模式
-- 有限自动机（DFA）实现模式匹配
-- 处理空白、注释和关键字识别
-
-### 递归下降分析
-
-```
-Expr   → Term (('+' | '-') Term)*
-Term   → Factor (('*' | '/') Factor)*
-Factor → NUMBER | '(' Expr ')' | '-' Factor
+```cpp
+        case '<':
+            Concat();
+            Getchar();
+            if (ch != '=') {
+                sym = LSS;
+                Retract();
+            } else {
+                Concat();
+                sym = LEQ;
+            }
+            break;
 ```
 
-每个非终结符对应一个解析函数，自然处理运算符优先级。
+### 括号调用表达式层，而不是只读一个数
 
-### 符号表
+在 [`parseFactor()`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/6ea15deef50c145972da4bda8f2d6669db235122/compiler-principles/Code/Grammar_analysis/src/ExpressionCalculator.cpp#L42-L59) 中，括号内可以再包含加减、乘除或嵌套括号。无括号时直接转给 `parseNumber()`；这里没有一元负号分支。
 
-- 哈希表实现快速查找
-- 支持嵌套作用域的链式查找
-- 记录变量类型、值和声明位置
+```cpp
+double ExpressionCalculator::parseFactor() {
+    skipWhitespace();
+    char ch = peek(); // 获取当前字符
+
+    if (ch == '(') {
+        consume(); // 消耗左括号
+        double result = parseExpression(); // 递归解析括号内的表达式
+
+        if (peek() != ')') {
+            throw std::runtime_error("缺少右括号");
+        }
+        consume(); // 消耗右括号
+        return result;
+    }
+
+    return parseNumber();
+}
+```
+
+## 四、调试踩坑与验证结果
+
+用 Linux 上的 GCC 14.2，按 CMake 列出的三个翻译单元编译（本次未运行 CMake）。在临时目录写入带换行的 `b.txt`，运行集成程序。输入 `2+3*4` 时控制台先打印记号表，再输出 `结果是: 14`。三个数字行的 `NUM` 都是 `2`，不是字面值；这是 [`Getsym()` 在返回前用 `num = sym` 覆盖了 `num`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/6ea15deef50c145972da4bda8f2d6669db235122/compiler-principles/Code/Grammar_analysis/src/SYMBOL.CPP#L187-L195)。独立读取原字符串的求值器没有受该列影响。
+
+```sh
+g++ -std=c++20 -Iinclude src/TESTSYM.CPP src/SYMBOL.CPP src/ExpressionCalculator.cpp -o /tmp/Grammar_analysis
+```
+
+临时测试入口直接调用归档的 `ExpressionCalculator::calculate()`，未改写解析逻辑。指导书实验二的样例 `13+5*(4-3)+6` 实测为 `24`；下面是同一入口的边界用例：
+
+| 输入      | 实测结果             | 可定位的原因                                             |
+| --------- | -------------------- | -------------------------------------------------------- |
+| `8/(3-3)` | 抛出「除数不能为零」 | `parseTerm()` 先求右因子，再拒绝零除数。                 |
+| `(2+3`    | 抛出「缺少右括号」   | `parseFactor()` 在子表达式返回后检查右括号。             |
+| `-2+3`    | 抛出「预期是数字」   | 因子只支持以数字或左括号开头；减号仅读作项之间的运算符。 |
+
+**未运行集成扫描器的非法词素分支。** 静态核对发现 `Errorsym()` 所使用的 `fout` 在 `SYMBOL.CPP` 声明为 `std::ofstream`，在 `TESTSYM.CPP` 却定义为 `FILE*`。正常算式能运行，不能据此认定集成错误输出也可靠。
+
+## 五、核心源码索引
+
+下列路径相对 `compiler-principles/Code/Grammar_analysis/`，链接固定到本次核对的源码快照。
+
+| 相对路径                                                                                                                                                                                                | 阅读用途                                           |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| [`CMakeLists.txt`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/6ea15deef50c145972da4bda8f2d6669db235122/compiler-principles/Code/Grammar_analysis/CMakeLists.txt)                             | 确认 C++20、头文件目录和集成可执行目标。           |
+| [`src/TESTSYM.CPP`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/6ea15deef50c145972da4bda8f2d6669db235122/compiler-principles/Code/Grammar_analysis/src/TESTSYM.CPP#L21-L94)                   | 读写文件、输出记号表和独立执行首行求值。           |
+| [`src/SYMBOL.CPP`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/6ea15deef50c145972da4bda8f2d6669db235122/compiler-principles/Code/Grammar_analysis/src/SYMBOL.CPP#L9-L194)                     | 保留字表、单字符前瞻、行列号和记号输出的数据来源。 |
+| [`include/symbol.h`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/6ea15deef50c145972da4bda8f2d6669db235122/compiler-principles/Code/Grammar_analysis/include/symbol.h)                         | 查看记号枚举及扫描器函数接口。                     |
+| [`src/ExpressionCalculator.cpp`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/6ea15deef50c145972da4bda8f2d6669db235122/compiler-principles/Code/Grammar_analysis/src/ExpressionCalculator.cpp) | 阅读求值层次、分支错误及入口完整性校验。           |
