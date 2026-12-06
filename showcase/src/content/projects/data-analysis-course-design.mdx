@@ -1,104 +1,140 @@
 ---
 title: 'Data Analysis & Visualization'
-description: '数据分析与可视化课程设计，包含淘宝电商数据、BOSS 直聘招聘数据分析，以及基于 Python 的舆情分析竞赛项目。'
+description: '三份 Python Notebook 的课程档案：淘宝用户行为统计、招聘样本可视化和 CatBoost 薪资建模；舆情竞赛另有项目索引。'
 repoPath: 'data-analysis-course-design'
 tags: ['Python', 'Data Science', 'Jupyter', 'Visualization', 'Coursework']
-keywords: ['Pandas', 'Matplotlib', 'Seaborn', 'Scikit-learn', 'EDA', 'Taobao', 'Sentiment Analysis']
-techStack: ['Python', 'Jupyter Notebook', 'Pandas', 'NumPy', 'Matplotlib', 'Seaborn', 'Scikit-learn']
+keywords: ['Pandas', 'Matplotlib', 'Seaborn', 'Plotly', 'CatBoost', 'Taobao', 'Salary Analysis']
+techStack: ['Python', 'Jupyter Notebook', 'Pandas', 'NumPy', 'Matplotlib', 'Seaborn', 'Plotly', 'CatBoost']
 screenshotsDir: 'data-analysis-course-design'
 domain: 'data-ai'
 courseType: 'course-design'
+term: '2023-12（原档案标注；报告模板版本与数据时间不代表开课学期）'
 featured: false
 date: '2023-12'
 difficulty: '进阶'
 status: 'Completed'
-architecture: '标准数据分析流程：数据采集 → 清洗 → 探索性分析(EDA) → 可视化 → 建模 → 报告。使用 Jupyter Notebook 进行交互式开发，每个 Notebook 独立完成一个完整的分析主题。'
-challenges: ['电商数据的缺失值处理和异常值检测', '多维度数据的可视化呈现与洞察提取', '舆情数据的文本预处理和情感分类']
+assignmentBrief:
+  summary: '以可复核的数据来源、清洗、指标、图表与验证说明组织这组档案。原目录附报告模板与样例，未见针对两个样本的教师原始任务书。'
+  requirements:
+    - '淘宝行为：说明日和小时的事件数、独立用户数、行为比值与按购买日定义的复购。'
+    - '淘宝扩展：解释按最近行为和购买次数的规则分层、相邻行为路径与首次购买等待时间。'
+    - '招聘样本：分别记录描述图表与 CatBoost 建模两套薪资换算、清洗和验证口径。'
+    - '竞赛舆情：作为报告与外部项目索引，不把报告列出的系统功能算成这三个 Notebook 的交付。'
+  constraints:
+    - '淘宝 user_action.csv 不在当前 Git 树，原路径及列假设需要另行核对；不能凭代码推定采样范围或平台总体指标。'
+    - '招聘 Excel 是归档样本，采集时间窗、抽样框及代表性未独立核实；不展示岗位明细。'
+  sourceNote: '基于仓库 README、三份 Notebook、招聘 Excel、报告模板与样例、竞赛说明及其报告梳理；五份 LFS 文件的 SHA-256 和字节数均已核验。'
+subLabs:
+  - id: 'taobao-actions'
+    title: '淘宝 · 行为统计'
+    summary: '从本地行为日志按日期、小时或行为类型计数；用支付行为统计购买次数与复购天数。'
+    codePath: 'data-analysis-course-design/taobao.ipynb'
+  - id: 'taobao-paths'
+    title: '淘宝 · 用户分层与行为路径'
+    summary: '规则分层按购买次数和最近行为；相邻行为用用户内 shift(-1) 计数，交给 Plotly 桑基图。'
+    codePath: 'data-analysis-course-design/anylize.ipynb'
+  - id: 'boss-salary'
+    title: '招聘 · 薪资换算、图表与模型'
+    summary: '先用 Excel 做描述统计，末格重新读取样本，用另一套换算与清洗训练 CatBoost。'
+    codePath: 'data-analysis-course-design/boos/boss.ipynb'
+  - id: 'contest-index'
+    title: '舆情竞赛 · 项目索引'
+    summary: '目录内有竞赛说明和报告；系统源码不在三份分析 Notebook 中。'
+    codePath: 'data-analysis-course-design/比赛项目.md'
+architecture: '本地淘宝 CSV 读取后按用户、时间和行为统计；招聘 Excel 分描述图表与末格模型两路；舆情竞赛单列为材料索引。'
+challenges:
+  - '区分行为事件占比、独立用户数，以及逐用户满足先后顺序的转化率。'
+  - '区分岗位报价区间的中点、样本中位数与收入或实际发薪。'
+  - '注意描述与建模不是同一套薪资解析，原模型也没有独立的最终测试集。'
 lessons:
-  [
-    '掌握了 Pandas 数据处理的核心 API 和最佳实践',
-    '学会了用 Matplotlib/Seaborn 讲好数据故事',
-    '理解了从原始数据到业务洞察的完整分析链路',
-  ]
+  - '图表名称不能替代指标分子分母；用支付次数不能计算收入。'
+  - '有静态 PNG、报告或训练代码，不等于已重算指标，更不等于模型对市场的预测经过验证。'
 ---
 
-## 项目背景
+## 一、实验背景与考核要求
 
-数据分析与可视化课程设计要求完成多个真实数据集的分析任务。本项目包含三个独立的分析主题：淘宝电商数据分析、BOSS 直聘招聘数据分析，以及一个竞赛级别的舆情分析系统。
+[目录 README](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/dc9a16de60898fe3f62cc54800ba5e73bdd6361f/data-analysis-course-design/README.md) 将课程作业和竞赛一并归档。核对后，实际有两组数据分析：两份淘宝用户行为本，加一份招聘样本本；竞赛说明与报告不是第三份可运行的分析流水线。报告模板提供实训写作框架，样例 PDF 以酒店预订数据为例，不是淘宝或招聘实验的任务书，也不能用来补出缺失的数据来源。
 
-## 核心功能
+| 验收观察点                   | 能从当前仓库确认的输入                                                                                                                                                 |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 淘宝日／小时活动、购买与转移 | 两份本均读取名为 `user_action.csv` 的本地文件，代码预期用户、商品、行为、类别、时间五个字段，编码 1–4 用作浏览、收藏、加购、购买。未定位该 CSV，不声称它由本项目爬取。 |
+| 招聘样本与薪资               | `boos/BOSS_Zhipin_Sample_Data.xlsx` 是实际归档输入；可核对首个工作表及读入字段，不能用文件名推定抓取日期、样本覆盖或全站分布。                                         |
+| 舆情竞赛                     | `比赛项目.md` 指向另一个代码仓，报告材料描述系统。本轮不访问采集平台、不重跑竞赛系统，也不把情感或传播分析算作这三个本的结果。                                         |
 
-- **淘宝电商分析**：商品价格分布、销量趋势、品类对比、用户评价分析
-- **BOSS 直聘分析**：岗位薪资分布、技能需求热力图、城市对比
-- **舆情分析系统**：文本采集、情感分类、趋势可视化（竞赛项目）
-- **数据可视化**：统计图表、热力图、词云、时间序列图
-
-## 分析流程
+## 二、核心设计与实现思路
 
 <MermaidDiagram
 	chart={`
-graph LR
-    A[Raw Data] --> B[Data Cleaning]
-    B --> C[EDA]
-    C --> D[Feature Engineering]
-    D --> E[Visualization]
-    E --> F[Insight Report]
+flowchart TD
+    A["本地 user_action.csv：档案当前缺失"] --> B["taobao.ipynb：拆出日期和小时，类型转换"]
+    B --> C["活动计数、事件占比、购买天数和日期间隔"]
+    A --> D["anylize.ipynb：指定五列，检查时间和行为标签"]
+    D --> E["按用户聚合：购买次数、最近行为及分层"]
+    D --> F["按用户排序后 shift：相邻行为及桑基图"]
 
-    subgraph "Tools"
-        G[Pandas] --> B
-        H[Matplotlib] --> E
-    I[Seaborn] --> E
-    end
+    G["招聘 Excel / Sheet1"] --> H["boss.ipynb：筛选行，拆薪资上限与下限"]
+    H --> I["城市、行业、经验等描述图表和词云"]
+    G --> J["末格重新读 Excel：另一换算法、IQR、log1p"]
+    J --> K["7 个特征 → CatBoost 网格搜索 → expm1 还原"]
 
 `}
-caption="Data Analysis Pipeline"
+caption="三份实际 Notebook 中的输入与数据流；描述统计和模型没有共享同一份清洗后的表。"
 />
 
-## 项目结构
+- **淘宝基础本**：`taobao.ipynb` 检查缺失、拆分时间、转换列类型后画日/小时活动和 2014-12-12 的切片。名为 PV 的系列实际数的是所有非空用户 ID 的事件行，未只统计浏览；UV 对同组用户 ID 去重，不等于整段各日 UV 可以相加。复购按至少两个不同购买日统计，同日多次购买不算多天复购；日期间隔图基于频数顺序，不一定按间隔天数排列。
+- **淘宝扩展本**：`anylize.ipynb` 按无表头 CSV 指定列名，尝试 UTF-8 和 GBK，并检查时间解析，必要时把非法时间置为 `NaT`。独立用户漏斗按行为分别去重，不要求同人依序走过各阶段。分层用购买次数和距样本末次时间的天数，没有订单金额，不能叫完整 RFM。桑基图来自按时间排序后的相邻行为，没有按会话或商品拆分。
+- **招聘本**：描述部分观察重复行但没有实际去重，删面议、按单、按时薪和指定缺失行，映射经验、学历、规模。后续生成柱图、箱线图、占比图、地区地图和基于 `jieba` 的职位描述词云，另比较学历顺序编码与薪资的 Pearson/Spearman 相关。末格从工作簿重新开始，将岗位名称按关键词粗分 AI、按工作地点映射城市等级，再与地区、经验、学历、公司规模、行业组成七个特征。CatBoost 的目标是换算后薪资的 `log1p`，输出端 `expm1` 回到原单位。
 
-<FileTree
-	tree={`
-data-analysis-course-design/
-├── anylize.ipynb          # 数据分析主 Notebook（605KB）
-├── taobao.ipynb           # 淘宝数据分析（519KB）
-├── boos/                  # BOSS 直聘数据分析
-├── 比赛项目.md            # 竞赛项目说明
-├── 报告模板/              # 报告模板
-└── README.md
-`}
-	caption="Project Directory Structure"
-/>
+## 三、关键实现与源码拆解
 
-## 分析内容
+### 淘宝：模型之前先问「分子分母是什么」
 
-| 分析主题  | 数据来源 | 核心指标           | 可视化方式     |
-| --------- | -------- | ------------------ | -------------- |
-| 淘宝电商  | 爬虫采集 | 价格、销量、评分   | 分布图、趋势图 |
-| BOSS 直聘 | 招聘平台 | 薪资、技能、城市   | 热力图、箱线图 |
-| 舆情分析  | 社交媒体 | 情感极性、传播路径 | 词云、时序图   |
+[淘宝行为本](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/dc9a16de60898fe3f62cc54800ba5e73bdd6361f/data-analysis-course-design/taobao.ipynb)第 20–22 格先统计事件类型，再用总事件数做比值。下段是第 21 格的原始代码；收藏、加购和支付没有在这里按用户、商品或发生顺序配对，不能据此说多少浏览者最终购买。第 26、28–29 格所谓 ARPU/ARPPU 的分子是支付次数，分别除以活跃及付费用户数；没有金额字段，不能解释成收入。
 
-## 效果展示
+```python
+click_num, fav_num, add_num, pay_num =  behavior_type[1], behavior_type[2], behavior_type[3], behavior_type[4]
 
-<ScreenshotGallery dir="data-analysis-course-design" />
+fav_add_num = fav_num + add_num
+print('加购/收藏转化率：', 100 * fav_add_num / click_num)
+print('点击 到 购买转化率: ', 100 * pay_num / click_num)
+print('加购/收藏 到 购买转化率: ', 100 * pay_num / fav_add_num)
+```
 
-## 技术要点
+### 招聘：报价格式和聚合层次不能混写
 
-### 数据清洗
+[招聘本](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/dc9a16de60898fe3f62cc54800ba5e73bdd6361f/data-analysis-course-design/boos/boss.ipynb)第 11 格把带薪数的 K 区间折算为年化后平均到每个月。例如 `8-10K·15薪` 变为 `10,000–12,500` 元/月，而非每次发薪都多出这部分。第 11 格的「月薪中值」是单条区间中点，第 29 格才对城市内的这些中点取中位数。以下是第 11 格原解析代码的一段。
 
-- 缺失值：均值/众数/插值填充
-- 异常值：IQR 法检测与处理
-- 数据类型转换与格式统一
+```python
+    match = re.match(r'(\d+)-(\d+)K·(\d+)薪', salary_str)
+    if match:
+        min_s, max_s, n = float(match[1]), float(match[2]), float(match[3])
+        min_month = min_s * 1000 * n / 12
+        max_month = max_s * 1000 * n / 12
+        return round(min_month), round(max_month)
+```
 
-### 可视化技巧
+第 32 格改用 `convert_salary()`，按 K/W/纯数字给点估计，不能解析三数字的多薪区间；它单独使用 1.5 IQR 筛样本。第 13 格的 0.1%/99.9% 截尾只改上、下界，没有重算第 11 格已派生的中点，所以不能说后续描述图表的中点也被截尾。
 
-- Matplotlib：基础图表、子图布局、自定义样式
-- Seaborn：统计图表、热力图、分布图
-- 中文字体配置与图表美化
+## 四、调试踩坑与验证结果
 
-### 舆情分析系统（竞赛项目）
+| 核验项        | 本轮证据与边界                                                                                                                                                                                                                                                                                                                      |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 三份 Notebook | 离线解析 JSON 并用 Python AST 校验 76 个代码格：扩展本 8、淘宝基础本 36、招聘本 32，全通过，三个文件均无保存的 cell 输出。仓库中的招聘 PNG 是另存图表，不是本轮重绘结果。                                                                                                                                                           |
+| 样本和文档    | 五份 LFS 原件校验通过，包括 Excel、实训报告样例、两份模板和舆情报告。只检查工作簿结构：`Sheet1` 声明范围为 `A1:P109987`，这不是清洗后的行数，也不是独立验证的数据来源。淘宝 CSV 缺失，不能恢复原图或原统计值。                                                                                                                      |
+| 纯函数抽测    | 只从 Notebook AST 提取函数，用虚构字符串和小对象运行。描述薪资函数对 `8-10K·15薪` 返回 `(10000,12500)`，模型函数返回空；`300-500元/日` 未识别，但同数字的 `元/天` 返回 `(6600,11000)`。淘宝分层对五次购买且最近 7 天返回高价值，8 天则返回中价值；另覆盖中价值到潜在用户的 15/16 天边界。没有执行分析格、输出图表、训练或联系平台。 |
 
-关联 GitHub 仓库：`zhangjszs/A-_public_opinion_development_system_based_on_Python`
+代码还留下两个复验重点：
 
-- 文本采集与预处理
-- 情感分析模型
-- 舆情趋势可视化
+1. **描述图不要混用修正前后的薪资。** 第 12 格反复从原 `薪资` 覆盖同一列，而不是串接各规则；第 17 格的词云又直接用原始薪资字符串计数。第 18、24 格的中文词云用本机 Windows 字体路径。若复跑，应先固定薪资规则、统一图表所用列并更换可用字体。
+2. **模型没有独立的末端评估。** IQR 在拆分前按全样本算；虽然网格搜索传入的是训练子集，但同时把测试子集传作早停的 `eval_set`，之后又在该子集报告 MSE、R² 和 MAE。因此这些指标即使重算出来也不能当最终独立泛化成绩。应先锁定测试集，只用训练数据拟合清洗阈值，在训练内部另拆早停集或做折内验证；本轮没有跑训练，也不引用任何未复算的得分。
+
+## 五、核心源码索引
+
+| 仓库文件                                                                                                                                                                                                                                                                                                                                                                       | 阅读用途                                                               |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| [`README.md`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/dc9a16de60898fe3f62cc54800ba5e73bdd6361f/data-analysis-course-design/README.md) · [报告样例 PDF](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/dc9a16de60898fe3f62cc54800ba5e73bdd6361f/data-analysis-course-design/%E6%8A%A5%E5%91%8A%E6%A8%A1%E6%9D%BF/%E6%8A%A5%E5%91%8A%E6%A0%B7%E4%BE%8B.pdf) | 课程目录、报告书写结构和另一数据集的示例，不作为本项目数值证据。       |
+| [`taobao.ipynb`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/dc9a16de60898fe3f62cc54800ba5e73bdd6361f/data-analysis-course-design/taobao.ipynb)                                                                                                                                                                                                                      | 活动按日/小时计数、双十二切片、事件比值和购买日复购。                  |
+| [`anylize.ipynb`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/dc9a16de60898fe3f62cc54800ba5e73bdd6361f/data-analysis-course-design/anylize.ipynb)                                                                                                                                                                                                                    | 五字段输入、日期解析、品类柱图、规则分层、首次购买等待时间与行为转移。 |
+| [`boos/boss.ipynb`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/dc9a16de60898fe3f62cc54800ba5e73bdd6361f/data-analysis-course-design/boos/boss.ipynb) · [归档 Excel](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/dc9a16de60898fe3f62cc54800ba5e73bdd6361f/data-analysis-course-design/boos/BOSS_Zhipin_Sample_Data.xlsx)                                   | 对照真实输入文件、招聘描述图表和独立读取数据的模型代码。               |
+| [招聘图表目录](https://github.com/zhangjszs/HUAT-kerwin-labwork/tree/dc9a16de60898fe3f62cc54800ba5e73bdd6361f/data-analysis-course-design/boos)                                                                                                                                                                                                                                | 可对照现有经验、学历、行业、城市和词云 PNG；不是本轮运行产物。         |
+| [`比赛项目.md`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/dc9a16de60898fe3f62cc54800ba5e73bdd6361f/data-analysis-course-design/%E6%AF%94%E8%B5%9B%E9%A1%B9%E7%9B%AE.md)                                                                                                                                                                                            | 舆情项目索引；与本页的电商行为和招聘样本计算分开阅读。                 |

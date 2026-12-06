@@ -1,128 +1,149 @@
 ---
 title: 'Intelligent Connected Vehicle Labs'
-description: '智能网联汽车技术课程实验合集，涵盖 CAN 总线通信、视觉传感器标定、目标识别、GPS 定位导航和 ADAS 仿真。'
+description: '按原指导书归档六组智能网联汽车实验：总线数据、OpenCV 标定、MATLAB 图像示例、GPS 记录与地图、串口建模及单轮制动仿真。'
 repoPath: 'intelligent-connected-vehicle'
-tags: ['Python', 'OpenCV', 'MATLAB', 'Automotive', 'Coursework']
-keywords: ['CAN Bus', 'OpenCV', 'Camera Calibration', 'ADAS', 'GPS', 'Simulink', 'Sensor Fusion']
-techStack: ['Python', 'OpenCV', 'MATLAB', 'Simulink', 'NMEA', 'HTML5']
+tags: ['C++', 'OpenCV', 'MATLAB', 'Automotive', 'Coursework']
+keywords: ['CAN', 'CANdb', 'OpenCV', 'Calibration', 'GPRMC', 'Simulink', 'ADAS']
+techStack: ['C++', 'OpenCV', 'MATLAB', 'Simulink', 'PHP', 'NMEA 0183', 'HTML']
 screenshotsDir: 'intelligent-connected-vehicle'
 domain: 'icv'
 courseType: 'lab-series'
+term: '2023-12（原档案标注，开课学期未核实）'
 featured: false
 date: '2023-12'
 difficulty: '进阶'
 status: 'Completed'
-architecture: '六大实验模块覆盖智能网联汽车技术栈：感知层（视觉传感器标定、目标识别）、定位层（GPS/NMEA 解析）、通信层（CAN 总线、V2X）、决策层（ADAS 建模与仿真）。'
+assignmentBrief:
+  summary: '课程大纲列出六项实验，每项 2 学时。按各实验指导书区分教学要求、配套素材和可读取的源码或模型，不把讲解中的功能写成已交付成果。'
+  requirements:
+    - '实验一：学习用 CANdb Editor 建立 CAN 数据库，按给定雷达协议定义信号，并了解 UDS。'
+    - '实验二：设置标定图案与采集参数，读取相机内参、畸变参数和重投影误差。'
+    - '实验三：用 MATLAB 对样本图像做车辆、行人、交通标志和车道线检测。'
+    - '实验四：至少解析 GPRMC，说明报文格式并在地图上显示定位数据。'
+    - '实验五：用 Simulink 建立串口发送和接收模型，观察通信数据与阻塞方式。'
+    - '实验六：阅读及调试单轮制动模型，观察信号，并说明一个典型 ADAS 例程的输出。'
+  constraints:
+    - '目录是独立教学资料，不是实车固件、融合感知系统或可运行的自动驾驶栈。'
+    - '旧地图和串口工具有外部依赖；本轮仅离线读档、检查数据和文件结构。'
+  sourceNote: '核对 2022 版课程教学大纲、六份实验指导书及六份报告模板，并读取已验证的配套档案。模板不是学生实测报告；旧工具及样例中的历史结果不代表当前运行结果。'
+subLabs:
+  - id: 'can-network'
+    title: '实验一 · 总线协议通讯'
+    summary: '按 CANdb 指导书理解报文和信号定义；素材为四份雷达收发 CSV，不作帧语义解码或实车验证。'
+    codePath: 'intelligent-connected-vehicle/chaoxing/实验/实验一/实验一(4)毫米波雷达数据.rar'
+  - id: 'camera-calibration'
+    title: '实验二 · 视觉传感器标定'
+    summary: 'main.zip 归档了 OpenCV C++ 标定代码、配置及独立输出样例。'
+    codePath: 'intelligent-connected-vehicle/chaoxing/实验/实验二/main.zip'
+  - id: 'object-recognition'
+    title: '实验三 · 传感器目标识别'
+    summary: 'MATLAB 检测步骤在指导书中；素材包由静态图像组成。'
+    codePath: 'intelligent-connected-vehicle/chaoxing/实验/实验三/实验三素材.zip'
+  - id: 'gps-mapping'
+    title: '实验四 · 车辆定位导航'
+    summary: 'map.rar 包含 GPS 记录、PHP 解析及地图页面，另有独立地图初始化示例。'
+    codePath: 'intelligent-connected-vehicle/chaoxing/实验/实验四/map.rar'
+  - id: 'serial-model'
+    title: '实验五 · 通讯建模基础'
+    summary: '串口参考模型 serialTest.mdl 位于指导书的嵌入档案中；独立 RAR 为虚拟串口工具。'
+    codePath: 'intelligent-connected-vehicle/chaoxing/实验/实验五/智能网联汽车技术-实验五--通讯建模基础.docx'
+  - id: 'adas-model'
+    title: '实验六 · ADAS 建模与仿真'
+    summary: '素材包含单轮制动模型和 MATLAB 函数，不等于自动驾驶工具箱例程已运行。'
+    codePath: 'intelligent-connected-vehicle/chaoxing/实验/实验六/实验六素材.zip'
+architecture: '六个独立实验分别读取采样 CSV、标定配置、图像、GPS 记录或 Simulink 模型；不存在把这些输入串成感知融合和控制闭环的统一工程。'
 challenges:
-  [
-    'OpenCV 相机标定的棋盘格检测与内参矩阵计算',
-    'CAN 总线协议的数据帧解析与多传感器数据融合',
-    'ADAS 场景建模与 Simulink 仿真参数调优',
-  ]
+  - '区分标定板内角点、方格物理尺寸、标定配置和已归档的结果参数。'
+  - '区分 NMEA 类型识别、状态与校验、度分格式转换和地图坐标转换。'
+  - '静态读取模型连线能说明教学数据流，不能证明真实工具版本下的运行结果。'
 lessons:
-  [
-    '理解了智能网联汽车的完整技术架构',
-    '掌握了计算机视觉在自动驾驶中的基础应用',
-    '学会了使用 MATLAB/Simulink 进行系统级仿真',
-  ]
+  - 'README 的主题顺序与原指导书不一致，实验编号以原件及素材交叉核实。'
+  - '参考软件、实验数据和可运行源码分别说明；无证据不补写指标。'
 ---
 
-## 项目背景
+## 一、实验背景与考核要求
 
-智能网联汽车技术课程要求通过实验了解自动驾驶的核心技术模块。本项目包含 6 个实验，覆盖了从底层传感器到高层决策的完整技术栈。
+[课程大纲](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/dc9a16de60898fe3f62cc54800ba5e73bdd6361f/intelligent-connected-vehicle/chaoxing/022340%E6%99%BA%E8%83%BD%E7%BD%91%E8%81%94%E6%B1%BD%E8%BD%A6%E6%8A%80%E6%9C%AF_%E6%95%99%E5%AD%A6%E5%A4%A7%E7%BA%B2_2022.docx)将实验安排为总线通讯、视觉标定、目标识别、定位导航、通讯建模和 ADAS 建模；README 的主题排序与之不同。下面以原件及资源实际内容为准。报告模板仅表示课程要求如何记录，并不包含可供本轮独立确认的完成记录。
 
-## 核心功能
+| 实验 | 原件训练内容                                             | 归档可核对的证据                                                                                                            |
+| ---- | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| 一   | 通过 CANdb Editor 学习 DBC 信号矩阵，并了解 UDS。        | 四份毫米波雷达 CSV 有帧 ID、格式、长度、十六进制数据等字段；不等于存在 Python/CANoe 解码器或融合算法。                      |
+| 二   | 按棋盘格内部角点和格长配置相机标定，查看内参与误差。     | `main.zip` 含 `main.cpp`、`camera_calibration.cpp/.h`、`default.xml` 和 `out_camera_data.xml`；不是旧页的 Python 9×6 示例。 |
+| 三   | 按指导书运行 MATLAB 的车辆、行人、交通标志及车道线示例。 | 素材 ZIP 内是 8 张 PNG/JPG；检测示例来自指导书，未找到独立训练工程或结果指标。                                              |
+| 四   | 解析 GPRMC 并做地图展示。                                | `1.html` 仅初始化固定中心的地图；`map.rar` 另有原始记录、PHP 转换与轨迹显示页面。                                           |
+| 五   | 用 Simulink 构建并调试串口收发。                         | `serialTest.mdl` 存在于指导书嵌入的 `serialTest.rar`；独立虚拟串口 RAR 是工具，不是参考模型。                               |
+| 六   | 学习单轮制动建模与输出信号，认识典型 ADAS 例程。         | `实验六素材.zip` 含 `ysw15_1.slx`、`hylv.m`。不把大纲列出的辅助驾驶例程写成仓库自主实现。                                   |
 
-- **实验 1**：CAN 总线通信 — 车辆总线协议解析、毫米波雷达数据读取
-- **实验 2**：视觉传感器标定 — OpenCV 相机标定、畸变矫正
-- **实验 3**：目标识别 — 传感器目标检测与分类
-- **实验 4**：GPS 定位导航 — NMEA 协议解析、地图可视化
-- **实验 5**：通信建模 — Simulink 虚拟串口通信仿真
-- **实验 6**：ADAS 仿真 — 高级驾驶辅助系统建模
-
-## 技术架构
+## 二、核心设计与实现思路
 
 <MermaidDiagram
 	chart={`
-graph TD
-    A[Sensor Layer] --> B[Perception Layer]
-    B --> C[Localization Layer]
-    C --> D[Communication Layer]
-    D --> E[Decision Layer]
-
-    A --> A1[Camera]
-    A --> A2[LiDAR]
-    A --> A3[Radar]
-    A --> A4[GPS]
-    B --> B1[Calibration]
-    B --> B2[Object Detection]
-    C --> C1[NMEA Parsing]
-    C --> C2[Map Matching]
-    D --> D1[CAN Bus]
-    D --> D2[V2X]
-    E --> E1[ADAS Simulation]
-
+flowchart TD
+    A["实验二 main.cpp 读取 default.xml"] --> B["Settings 决定输入和标定图案"]
+    B --> C["检测角点，棋盘格分支做亚像素细化"]
+    C --> D["积累二维观测，生成板上三维点"]
+    D --> E["calibrateCameraRO 或 fisheye::calibrate"]
+    E --> F["重投影误差与相机参数写入 XML"]
+    G["实验四 map.rar 内的 GPS 文件"] --> H["getPosition.php 筛选 GPRMC"]
+    H --> I["MMToDD 拆出度和分"]
+    I --> J["代码请求地图坐标转换"]
+    J --> K["carMessageNav.html 由返回点构造折线"]
+    L["实验五 serialTest.mdl：uint8 Constant"] --> M["Serial Send"]
+    N["Serial Receive：uint8 向量"] --> O["Demux → Display"]
 `}
-caption="ICV Technology Stack"
+	caption="从实际文件还原三个独立数据流；地图网络步骤和串口执行未在本轮启动。"
 />
 
-## 项目结构
+- **标定程序区分配置、输入和结果。** `Settings` 判断输入是摄像头、视频还是图像列表；棋盘格分支收集每帧角点，普通模型与鱼眼模型用不同标定函数。输出 XML 中保存的相机矩阵、畸变系数和重投影误差来自历史样例，不等同于重新运行默认配置所得。
+- **定位示例有两个入口，不应互相替代。** 独立 `1.html` 调用 `BMap.Map` 和 `centerAndZoom`，没有读取 GPS。压缩包中的 `getPosition.php` 才从记录取 GPRMC 的纬度、经度字段，用 `MMToDD` 做度分转换，按源码意图提交到地图服务转换坐标，再由 `carMessageNav.html` 画折线。静态可追踪数据流，不证明旧接口能响应。
+- **串口收发和单轮模型各有真实工件。** 实验五参考模型实际配置 9600、8 数据位、无校验、1 停止位。发送端接 `uint8` 常量，接收端设阻塞并把输出拆给显示。实验六 SLX 的 XML 可读到 `MATLABFcn` 块引用 `hylv(u)`；这里只把它识别为独立教学仿真，不连接车辆、控制器或传感器。
 
-<FileTree
-	tree={`
-intelligent-connected-vehicle/
-├── experiment1/           # CAN 总线通信
-├── experiment2/           # 视觉传感器标定
-│   └── calibration main.zip
-├── experiment3/           # 目标识别
-├── experiment4/           # GPS 定位导航
-│   ├── GPS-NMEA/
-│   └── map.html
-├── experiment5/           # 通信建模（Simulink）
-├── experiment6/           # ADAS 仿真
-├── 资料/                  # 参考资料
-└── README.md
-`}
-	caption="Experiment Directory Structure"
-/>
+## 三、关键实现与源码拆解
 
-## 实验内容
+### 棋盘格的世界点按内角点顺序生成
 
-| 实验   | 主题      | 工具            | 核心技术              |
-| ------ | --------- | --------------- | --------------------- |
-| 实验 1 | CAN 总线  | CANoe / Python  | 协议解析、数据帧      |
-| 实验 2 | 相机标定  | OpenCV          | 棋盘格检测、内参计算  |
-| 实验 3 | 目标识别  | OpenCV / ML     | 特征提取、分类器      |
-| 实验 4 | GPS 导航  | Python / HTML   | NMEA 解析、地图可视化 |
-| 实验 5 | 通信仿真  | MATLAB Simulink | 虚拟串口、信号处理    |
-| 实验 6 | ADAS 仿真 | MATLAB Simulink | 场景建模、控制算法    |
+[`main.zip`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/dc9a16de60898fe3f62cc54800ba5e73bdd6361f/intelligent-connected-vehicle/chaoxing/%E5%AE%9E%E9%AA%8C/%E5%AE%9E%E9%AA%8C%E4%BA%8C/main.zip) 内 `camera_calibration.cpp` 的 `calcBoardCornerPositions`（棋盘和对称圆点分支节选）：
 
-## 效果展示
-
-<ScreenshotGallery dir="intelligent-connected-vehicle" />
-
-## 技术要点
-
-### 相机标定
-
-```python
-import cv2
-# 棋盘格角点检测
-ret, corners = cv2.findChessboardCorners(gray, (9, 6), None)
-# 标定
-ret, mtx, dist, rvecs, tvecs = cv2.calibrateCamera(
-    obj_points, img_points, gray.shape[::-1], None, None
-)
+```cpp
+case Settings::CHESSBOARD:
+case Settings::CIRCLES_GRID:
+    for( int i = 0; i < boardSize.height; ++i )
+        for( int j = 0; j < boardSize.width; ++j )
+            corners.push_back(Point3f(j*squareSize, i*squareSize, 0));
+    break;
 ```
 
-### NMEA 协议解析
+代码用板平面上的 `z=0` 和格长建立三维点。行列顺序要与每张图像中检测出的二维点一致。压缩包内默认配置是 11×8 个**内角点**，格长为 30；归档结果 XML 的 `square_size` 却是 50，不能把那个结果冒充这份配置的复跑，也不能从标定结果反推已有目标测距功能。
 
-- `$GPGGA`：定位信息（经纬度、海拔、卫星数）
-- `$GPRMC`：推荐最小定位信息（速度、方向）
-- 校验和验证：异或校验
+### GPRMC 识别不是完整的 NMEA 验证
 
-### CAN 总线数据帧
+[`map.rar`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/dc9a16de60898fe3f62cc54800ba5e73bdd6361f/intelligent-connected-vehicle/chaoxing/%E5%AE%9E%E9%AA%8C/%E5%AE%9E%E9%AA%8C%E5%9B%9B/map.rar) 内 `map/php/getPosition.php` 的读取分支（省去行尾注释）：
 
+```php
+$str = explode(',', fgets($fp));
+if($str[0] == '$GPRMC'){
+    $lat = MMToDD($str[3]);
+    $lon = MMToDD($str[5]);
+    $array = array('lat'=>$lat, 'lon'=>$lon);
+    array_push($gpsArray, $array);
+}
 ```
-| SOF | ID (11bit) | RTR | DLC (4bit) | Data (0-8 bytes) | CRC | ACK | EOF |
-```
+
+`MMToDD` 将小数点前末两位当成分，其余当成度，再把分除以 60。此分支未检查 GPRMC 的 A/V 状态、N/S 和 E/W 半球字段、校验和或字段长度。它可以说明教学样例如何取经纬度，但不是通用 NMEA 解码器；地图服务的坐标转换也不等于定位融合。
+
+## 四、调试踩坑与验证结果
+
+1. **CAN 帧字段可读，不等于已解出物理量。** 离线解包后用 CSV 解析器检查四份记录：按文件序号分别有 3,890、32,898、6,421、54,082 条数据行，所有数据行均有 9 个字段。未把帧 ID 与特定目标的距离、速度或信号值强行配对，未用 CANdb/CANoe 连接设备。
+2. **先验证标定工件，再谈复现。** XML 静态读取通过。已归档的结果包含 25 帧、640×480、3×3 内参矩阵和 5 个畸变系数；25 项逐帧误差的均方根约 0.41946 像素，与 XML 总值一致。默认格长和结果格长不同；本轮未运行附带 EXE、未接相机，也未用 OpenCV 重新拟合参数。
+3. **报文校验、地图渲染和模型执行是三项不同验证。** 对 GPS 归档只输出汇总：识别到 2,779 条 GPRMC，独立计算的 XOR 校验全部相符，其中 8 条状态为 `V`。这恰好表明示例不能只按报文类型接收。独立 `1.html` 的内联 JS 通过 `node --check`，未加载任何地图服务。串口 MDL 与制动 SLX 仅读了配置、连线与函数引用；未安装驱动、未启动 MATLAB、未运行仿真或实车执行链。
+
+## 五、核心源码索引
+
+| 归档入口                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 建议读法                                                                                                           |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| [课程大纲](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/dc9a16de60898fe3f62cc54800ba5e73bdd6361f/intelligent-connected-vehicle/chaoxing/022340%E6%99%BA%E8%83%BD%E7%BD%91%E8%81%94%E6%B1%BD%E8%BD%A6%E6%8A%80%E6%9C%AF_%E6%95%99%E5%AD%A6%E5%A4%A7%E7%BA%B2_2022.docx)、[总线实验指导书](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/dc9a16de60898fe3f62cc54800ba5e73bdd6361f/intelligent-connected-vehicle/chaoxing/%E5%AE%9E%E9%AA%8C/%E5%AE%9E%E9%AA%8C%E4%B8%80/%E6%99%BA%E8%83%BD%E7%BD%91%E8%81%94%E6%B1%BD%E8%BD%A6%E6%8A%80%E6%9C%AF-%E5%AE%9E%E9%AA%8C%E4%B8%80--%E6%80%BB%E7%BA%BF%E5%8D%8F%E8%AE%AE%E9%80%9A%E8%AE%AF.docx)、[雷达数据 RAR](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/dc9a16de60898fe3f62cc54800ba5e73bdd6361f/intelligent-connected-vehicle/chaoxing/%E5%AE%9E%E9%AA%8C/%E5%AE%9E%E9%AA%8C%E4%B8%80/%E5%AE%9E%E9%AA%8C%E4%B8%80%284%29%E6%AF%AB%E7%B1%B3%E6%B3%A2%E9%9B%B7%E8%BE%BE%E6%95%B0%E6%8D%AE.rar) | 先分清教师给出的协议练习与四份实际 CSV 记录。                                                                      |
+| [相机标定 C++ 与 XML](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/dc9a16de60898fe3f62cc54800ba5e73bdd6361f/intelligent-connected-vehicle/chaoxing/%E5%AE%9E%E9%AA%8C/%E5%AE%9E%E9%AA%8C%E4%BA%8C/main.zip)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 压缩包内先读 `default.xml`，再沿 `main.cpp` 与 `camera_calibration.cpp` 查收集、标定和保存，最后独立核对结果 XML。 |
+| [识别实验指导书](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/dc9a16de60898fe3f62cc54800ba5e73bdd6361f/intelligent-connected-vehicle/chaoxing/%E5%AE%9E%E9%AA%8C/%E5%AE%9E%E9%AA%8C%E4%B8%89/%E6%99%BA%E8%83%BD%E7%BD%91%E8%81%94%E6%B1%BD%E8%BD%A6%E6%8A%80%E6%9C%AF-%E5%AE%9E%E9%AA%8C%E4%B8%89--%E4%BC%A0%E6%84%9F%E5%99%A8%E7%9B%AE%E6%A0%87%E8%AF%86%E5%88%AB.docx)、[静态图像素材](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/dc9a16de60898fe3f62cc54800ba5e73bdd6361f/intelligent-connected-vehicle/chaoxing/%E5%AE%9E%E9%AA%8C/%E5%AE%9E%E9%AA%8C%E4%B8%89/%E5%AE%9E%E9%AA%8C%E4%B8%89%E7%B4%A0%E6%9D%90.zip)                                                                                                                                                                                                                                                                                                                             | 指导书提供 MATLAB 示例步骤；压缩包不是可独立训练的项目。                                                           |
+| [最小地图示例 `1.html`](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/dc9a16de60898fe3f62cc54800ba5e73bdd6361f/intelligent-connected-vehicle/chaoxing/%E5%AE%9E%E9%AA%8C/%E5%AE%9E%E9%AA%8C%E5%9B%9B/1.html)、[GPS 与地图示例](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/dc9a16de60898fe3f62cc54800ba5e73bdd6361f/intelligent-connected-vehicle/chaoxing/%E5%AE%9E%E9%AA%8C/%E5%AE%9E%E9%AA%8C%E5%9B%9B/map.rar)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 区分固定点地图，与压缩包中 `getPosition.php`、`configs.php`、`carMessageNav.html` 的批量数据流。                   |
+| [串口实验指导书及其嵌入参考模型](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/dc9a16de60898fe3f62cc54800ba5e73bdd6361f/intelligent-connected-vehicle/chaoxing/%E5%AE%9E%E9%AA%8C/%E5%AE%9E%E9%AA%8C%E4%BA%94/%E6%99%BA%E8%83%BD%E7%BD%91%E8%81%94%E6%B1%BD%E8%BD%A6%E6%8A%80%E6%9C%AF-%E5%AE%9E%E9%AA%8C%E4%BA%94--%E9%80%9A%E8%AE%AF%E5%BB%BA%E6%A8%A1%E5%9F%BA%E7%A1%80.docx)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 以嵌入的 `serialTest.mdl` 查看串口配置和块连接，不要执行旧工具安装包。                                             |
+| [ADAS 指导书](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/dc9a16de60898fe3f62cc54800ba5e73bdd6361f/intelligent-connected-vehicle/chaoxing/%E5%AE%9E%E9%AA%8C/%E5%AE%9E%E9%AA%8C%E5%85%AD/%E6%99%BA%E8%83%BD%E7%BD%91%E8%81%94%E6%B1%BD%E8%BD%A6%E6%8A%80%E6%9C%AF-%E5%AE%9E%E9%AA%8C%E5%85%AD--ADAS%E5%BB%BA%E6%A8%A1%E4%B8%8E%E4%BB%BF%E7%9C%9F%E5%AE%9E%E9%AA%8C.docx)、[单轮模型与函数](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/dc9a16de60898fe3f62cc54800ba5e73bdd6361f/intelligent-connected-vehicle/chaoxing/%E5%AE%9E%E9%AA%8C/%E5%AE%9E%E9%AA%8C%E5%85%AD/%E5%AE%9E%E9%AA%8C%E5%85%AD%E7%B4%A0%E6%9D%90.zip)                                                                                                                                                                                                                                                                                                                          | 对照 `ysw15_1.slx` 的模型结构与 `hylv.m`，不要把原题提到的例程算作仓库结果。                                       |

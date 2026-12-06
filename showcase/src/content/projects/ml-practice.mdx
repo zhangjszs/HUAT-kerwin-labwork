@@ -1,136 +1,149 @@
 ---
 title: 'Titanic Survival Prediction'
-description: '基于 Titanic 数据集的完整机器学习项目，涵盖数据清洗、特征工程、多模型对比和模型解释的端到端流程。'
+description: '一份 Titanic 二分类 Notebook：探索 seaborn 数据、构造九个输入特征、比较三类模型，并分别用随机森林特征重要性和 XGBoost 混淆矩阵观察结果。'
 repoPath: 'ml-practice'
 tags: ['Python', 'Machine Learning', 'Data Science', 'Classification']
-keywords: ['Titanic', 'EDA', 'Feature Engineering', 'Random Forest', 'XGBoost', 'Cross Validation']
-techStack: ['Python', 'Pandas', 'NumPy', 'Scikit-learn', 'XGBoost', 'Matplotlib', 'Seaborn']
+keywords: ['Titanic', 'F1', 'ROC-AUC', 'Logistic Regression', 'Random Forest', 'XGBoost', 'Preprocessing Leakage']
+techStack: ['Python', 'Jupyter', 'Pandas', 'NumPy', 'Scikit-learn', 'XGBoost', 'Matplotlib', 'Seaborn']
 screenshotsDir: 'ml-practice'
 codeSnippets: ['ml-practice/data_exploration.py', 'ml-practice/feature_engineering.py']
 domain: 'data-ai'
 courseType: 'case-study'
+term: '2023-12（沿用原档案标注，项目日期与开课学期未核实）'
 featured: false
 date: '2023-12'
 difficulty: '入门'
 status: 'Completed'
-architecture: '标准数据科学流程：数据获取 → 探索性数据分析(EDA) → 数据清洗 → 特征工程 → 模型训练 → 评估优化 → 结果解释。使用 Jupyter Notebook 进行交互式开发。'
+assignmentBrief:
+  summary: '理解从数据选择到模型评估的路径，并明确训练折 F1、留出集 AUC 与分类报告回答的是不同问题。'
+  requirements:
+    - '核查数据来源、缺失值及标注字段，从船舱等级和性别分组查看样本里的生存比例。'
+    - '以年龄中位数、登船港众数填充缺失值，生成家庭规模和独行标记，选取九列输入。'
+    - '在分层训练集内以 5 折 F1 比较逻辑回归、随机森林及 XGBoost；留出集另算 AUC，并查看选定模型的分类报告。'
+  constraints:
+    - '仓库不自带训练／测试 CSV；Notebook 经 seaborn 加载数据，离线运行需已有数据缓存。'
+    - '现有源码在切分前拟合填充值和编码，不做特征缩放；Notebook 没有保存输出，勿引用未复现的分数作验收。'
+  sourceNote: '未见原始任务书、独立报告或锁定的训练数据版本；基于仓库 Notebook 与两级 README 梳理，考核点不代表教师原文。'
+subLabs:
+  - id: 'eda'
+    title: '数据读取与缺失值探索'
+    summary: '由 seaborn 加载 Titanic，探索缺失比例及生存分布；原图表代码存在一处字符串语法错误。'
+    codePath: 'ml-practice/titanic-survival-prediction/titanic_analysis.ipynb'
+  - id: 'features'
+    title: '全表填充与九列输入'
+    summary: '用年龄中位数、登船港众数、家庭规模与独行标记准备输入，未在各训练折单独拟合。'
+    codePath: 'ml-practice/titanic-survival-prediction/titanic_analysis.ipynb'
+  - id: 'evaluation'
+    title: '三模型交叉验证与留出评估'
+    summary: '80/20 分层切分；训练折算 F1，留出集用生存概率算 ROC-AUC；没有调参或融合。'
+    codePath: 'ml-practice/titanic-survival-prediction/titanic_analysis.ipynb'
+  - id: 'interpretation'
+    title: '特征重要性与混淆矩阵'
+    summary: '读取随机森林的 feature_importances_，另用固定指定的 XGBoost 输出混淆矩阵和分类报告。'
+    codePath: 'ml-practice/titanic-survival-prediction/titanic_analysis.ipynb'
+architecture: '单份 Notebook 从 seaborn 获取数据，生成九列特征后分层切分，分别计算训练折 F1 和留出集 AUC，再读取两种模型的解释输出。'
 challenges:
-  [
-    '缺失值处理策略：Age 使用 Title 分组中位数填充，Cabin 转换为二进制特征',
-    '特征工程：从 Name 提取 Title、从 Ticket 提取前缀、FamilySize 组合特征',
-    '模型融合：Stacking 整合 Random Forest、XGBoost、SVM 的预测结果',
-  ]
+  - '全表做缺失值填充和类别编码时，训练折借用了验证折与留出集的分布信息。'
+  - '绘图字符串的实际换行导致语法错误；链式 inplace 填充也受 Pandas Copy-on-Write 影响。'
 lessons:
-  [
-    '理解了特征工程对模型性能的决定性影响',
-    '掌握了交叉验证和超参数调优的系统方法',
-    '学会了使用 SHAP/LIME 解释模型预测原因',
-  ]
+  - '交叉验证均值、未触碰留出结果和正文中的旧结论分别需要各自的证据。'
+  - '模型特征重要性不是因果解释，也不能代替移除某特征后的对照实验。'
 ---
 
-## 项目背景
+## 一、实验背景与考核要求
 
-Titanic 生存预测是机器学习领域的经典入门项目。本项目的目标不仅是获得高准确率，更重要的是展示完整的数据科学工作流：从原始数据到可解释的最终模型。
+这份案例要回答三个问题：在样本里哪些特征与生存相关；不同模型能否在相同划分下比较；分数背后有哪些误报和漏报。仓库只有[单份 Notebook](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/dc9a16de60898fe3f62cc54800ba5e73bdd6361f/ml-practice/titanic-survival-prediction/titanic_analysis.ipynb)与两级 README，未归档任务书、独立报告、`train.csv`／`test.csv` 或脚本训练工程。Notebook 实际从 `sns.load_dataset('titanic')` 取得数据，而不是读取仓库本地 Kaggle 文件；没有本地缓存时该调用可能联网，仓库没有锁定下载快照或 Python 依赖。本次未加载该真实数据。
 
-## 核心流程
+| 核对点       | 实际可在 Notebook 找到的证据                                                                                 |
+| ------------ | ------------------------------------------------------------------------------------------------------------ |
+| 认识样本     | 缺失量与比例；生存人数分布；分别按 `sex`、`pclass` 分组计算平均 `survived`。分组均值是描述统计，不证明因果。 |
+| 缺失值与输入 | `age` 用全表中位数、`embarked` 用全表众数；没有按称谓或舱位分组、没有填充票价。最终输入固定为九列。          |
+| 评价模型     | 训练集 5 折 F1，留出集 ROC-AUC；随机森林重要性图、XGBoost 混淆矩阵与分类报告。                               |
+
+旧页面中的称谓、票号前缀、HasCabin、年龄／票价分箱、SVM、调参、Stacking、SHAP／LIME 都不在实现中。Notebook 最后把称谓、调参、Stacking 和更细的年龄填充列为改进方向，而不是完成项。
+
+## 二、核心设计与实现思路
 
 <MermaidDiagram
 	chart={`
-graph LR
-    A[Raw Data] --> B[EDA & Cleaning]
-    B --> C[Feature Engineering]
-    C --> D[Model Training]
-    D --> E[Cross Validation]
-    E --> F[Hyperparameter Tuning]
-    F --> G[Model Ensemble]
-    G --> H[Interpretation]
+flowchart TD
+    A["sns.load_dataset：df"] --> B["缺失值、按 sex / pclass 分组观察"]
+    A --> C["df.copy：全表中位数、众数与 LabelEncoder"]
+    C --> D["family_size / is_alone；选九列 X 和 survived"]
+    D --> E["train_test_split：80/20，分层，种子 42"]
+    E --> F["X_train：三模型 5 折 CV F1"]
+    E --> G["各模型在全训练集 fit"]
+    G --> H["测试集概率 → ROC-AUC"]
+    G --> I["读取随机森林 feature_importances_"]
+    G --> J["固定取 XGBoost → 测试集分类 → 混淆矩阵与分类报告"]
 `}
-	caption="ML Pipeline Workflow"
+	caption="EDA 和训练都来自同一份 Notebook。特征变换发生在切分之前；重要性和混淆矩阵是两条不同的分析。"
 />
 
-## 核心功能
+- **九列输入**：`pclass`、`age`、`sibsp`、`parch`、`fare`、`family_size`、`is_alone`、`sex_encoded`、`embarked_encoded`。`family_size = sibsp + parch + 1` 把乘客本人算进去，等于 1 则标为独行；`sibsp` 和 `parch` 仍保留。甲板列 `deck` 只是没被选入输入，而非转成舱位缺失标志并使用。没有缩放数值或对类别做独热编码，特别是登船港会作为整数码直接进入逻辑回归。
+- **划分与训练**：用 `test_size=0.2, random_state=42, stratify=y` 留出 20%。三模型各以 `cross_val_score(..., cv=5, scoring="f1")` 在训练部分比较，并用整个训练集重新拟合；在本机 scikit-learn 的分类器默认规则下，5 折是分层且不额外打乱。代码报告交叉验证 F1 的均值和标准差，留出集则用 `predict_proba(X_test)[:, 1]` 算 AUC，未对三者另做留出集 F1 排名。
+- **查看结果**：随机森林的重要性是这次树模型内部的分裂重要性，既不是特征移除实验，也不能据此比较三种模型对特征的利用。后续单元直接指定 XGBoost 作混淆矩阵，并不从结果表挑选胜出者。
 
-- **数据清洗**：缺失值处理、异常值检测、数据类型转换
-- **EDA**：统计分布、相关性热力图、生存率分析
-- **特征工程**：Title 提取、FamilySize、FareBin、AgeBin、Embarked 编码
-- **模型对比**：Logistic Regression、Random Forest、XGBoost、SVM
-- **超参数调优**：Grid Search + Random Search
-- **模型解释**：特征重要性、SHAP 值分析
+## 三、关键实现与源码拆解
 
-## 关键特征
+### 填充与编码先于切分
 
-| 特征          | 原始形式 | 工程后                  |
-| ------------- | -------- | ----------------------- |
-| Name          | 字符串   | Title (Mr/Mrs/Miss)     |
-| Age           | 数值     | AgeBin + Title 分组填充 |
-| SibSp + Parch | 两个字段 | FamilySize (组合)       |
-| Ticket        | 字符串   | TicketPrefix + 数值     |
-| Cabin         | 字符串   | HasCabin (布尔)         |
+[Notebook 特征工程单元](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/dc9a16de60898fe3f62cc54800ba5e73bdd6361f/ml-practice/titanic-survival-prediction/titanic_analysis.ipynb#L168-L186)直接对 `df` 的副本计算填充值并拟合编码器。下面是原代码节选；这里没有 `Pipeline` 或训练折内重新拟合，且 `is_alone` 从家庭规模衍生，不是读取现成的 `alone` 列。
 
-## 项目结构
+```python
+df_model['age'].fillna(df_model['age'].median(), inplace=True)
+df_model['embarked'].fillna(df_model['embarked'].mode()[0], inplace=True)
+```
 
-<FileTree
-	tree={`
-ml-practice/
-└── titanic-survival-prediction/
-    ├── data/
-    │   ├── train.csv
-    │   └── test.csv
-    ├── notebooks/
-    │   ├── 01-eda.ipynb
-    │   ├── 02-feature-engineering.ipynb
-    │   └── 03-modeling.ipynb
-    ├── src/
-    │   ├── preprocess.py
-    │   ├── features.py
-    │   └── model.py
-    └── README.md
-`}
-	caption="Project Directory Structure"
-/>
+```python
+df_model['family_size'] = df_model['sibsp'] + df_model['parch'] + 1
+df_model['is_alone'] = (df_model['family_size'] == 1).astype(int)
+```
 
-## 核心代码
+这段填充没有取用留出集的标签，但使用了其中的特征分布，属于预处理信息泄漏。若要做新的指标对比，需要先切分，且在交叉验证的每个训练折以该折数据拟合填充和编码；只把拟合搬到整个训练集还无法隔离验证折。
 
-### 数据探索
+### F1 和 AUC 来自两个不同的评价环节
 
-<CodePreview
-	src="/code-snippets/ml-practice/data_exploration.py"
-	lang="python"
-	caption="Data Exploration - Loading, EDA & Visualization"
-/>
+[Notebook 模型对比单元](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/dc9a16de60898fe3f62cc54800ba5e73bdd6361f/ml-practice/titanic-survival-prediction/titanic_analysis.ipynb#L241-L266)中，每个模型先克隆并做训练集交叉验证，之后才对这个模型实例拟合整个训练集。下列是循环节选；`y_pred` 在这里未被评分，AUC 用的是连续概率而非离散类别。
 
-### 特征工程
+```python
+for name, model in models.items():
+    cv_scores = cross_val_score(model, X_train, y_train, cv=5, scoring="f1")
+    model.fit(X_train, y_train)
+    y_pred = model.predict(X_test)
+    auc = roc_auc_score(y_test, model.predict_proba(X_test)[:, 1])
+    results[name] = {
+        'CV F1 (mean)': cv_scores.mean().round(4),
+        'CV F1 (std)': cv_scores.std().round(4),
+        'Test AUC': auc.round(4)
+    }
+```
 
-<CodePreview
-	src="/code-snippets/ml-practice/feature_engineering.py"
-	lang="python"
-	caption="Feature Engineering - Title Extraction & Family Size"
-/>
+## 四、调试踩坑与验证结果
 
-## 效果展示
+| 项目                 | 本轮验证结果                                                                                                                                                                                                                                               |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Notebook 静态检查    | 逐一用 Python `ast.parse()` 检查 9 个代码单元，8 个通过。按 Notebook 全部单元编号，第 6 个单元第 5 行的 `set_title()` 单引号字符串中有实际换行，报 `unterminated string literal`。只在临时内存副本将它替换成转义换行，其余不变，解析通过；未修改历史文件。 |
+| 填充、家庭规模和划分 | 用 20 行合成数据离线执行第 9 单元，以及第 13 单元的切分语句。Pandas 2.2.3 在关闭 Copy-on-Write 时，合成年龄缺失按中位数补为 40，港口补为 S，前 4 行家庭规模为 `1, 3, 2, 1`。scikit-learn 1.8.0 切分为 16/4 条，类比例分别为 8:8 和 2:2。                   |
+| Pandas 写入语义      | 同一份 20 行输入改为开启 Copy-on-Write，两条链式 `inplace=True` 填充未改变原 DataFrame，`age` 和 `embarked` 各仍有 5 个空值。若未来修复 Notebook，应直接赋值给完整 DataFrame 列，并做训练折内的拟合，不依赖 Series 的链式就地修改。                        |
+| 真实训练与排名       | 9 个代码单元均无已保存输出。README 的 F1 约 0.76、AUC 约 0.86，以及 XGBoost 最优或家庭规模的重要性排名，都只当作历史文字描述。本轮没有下载真实数据、重跑三模型、复核排名或对外发布训练指标。                                                               |
 
-<ScreenshotGallery dir="ml-practice" />
+要复现静态检查，将 `titanic_analysis.ipynb` 用 Python `json.load()` 读为字典，遍历 `cell_type == "code"` 的单元，并把 `"".join(cell["source"])` 传给 `ast.parse()`。合成验证重复五次如下四行输入，取第 9 单元原代码以及第 13 单元第一条 `train_test_split` 语句，避免执行数据加载、制图及训练：
 
-## 技术要点
+| age | embarked | sibsp | parch | sex    | fare | pclass | survived |
+| --: | -------- | ----: | ----: | ------ | ---: | -----: | -------: |
+|  20 | S        |     0 |     0 | female |   10 |      3 |        0 |
+|  空 | 空       |     1 |     1 | male   |   20 |      2 |        1 |
+|  40 | C        |     0 |     1 | female |   30 |      2 |        1 |
+|  60 | S        |     0 |     0 | male   |   40 |      1 |        0 |
 
-### 缺失值处理策略
+## 五、核心源码索引
 
-- **Age**: 按 Title (Mr/Mrs/Miss/Master) 分组计算中位数填充
-- **Embarked**: 使用众数填充
-- **Fare**: 按 Pclass 分组中位数填充
-- **Cabin**: 转换为 HasCabin 布尔特征（有无 cabin 信息本身就是信号）
+课程仓只有这一份 Notebook，各子实验入口指向同一文件。以下是固定提交的具体入口，不以展示页代码摘录代替源码：
 
-### 模型融合
-
-使用 Stacking（堆叠集成）：
-
-- Level-0: Random Forest + XGBoost + Gradient Boosting
-- Level-1: Logistic Regression 作为元学习器
-- 通过 out-of-fold 预测避免数据泄露
-
-### 评估指标
-
-- **Accuracy**: 总体准确率
-- **Precision/Recall**: 关注生存者的识别能力
-- **ROC-AUC**: 模型区分能力
-- **Cross-Validation**: 5-Fold Stratified K-Fold
+- [数据来源及依赖导入](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/dc9a16de60898fe3f62cc54800ba5e73bdd6361f/ml-practice/titanic-survival-prediction/titanic_analysis.ipynb#L43-L66)：声明 Python 库，通过 seaborn 取样本表。
+- [缺失比例及 EDA](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/dc9a16de60898fe3f62cc54800ba5e73bdd6361f/ml-practice/titanic-survival-prediction/titanic_analysis.ipynb#L85-L130)：缺失值比例、类别分布以及分组生存率图代码。
+- [构造特征](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/dc9a16de60898fe3f62cc54800ba5e73bdd6361f/ml-practice/titanic-survival-prediction/titanic_analysis.ipynb#L168-L188)：中位数和众数、家庭规模、独行标记、类别编码与 `X/y`。
+- [训练与评估](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/dc9a16de60898fe3f62cc54800ba5e73bdd6361f/ml-practice/titanic-survival-prediction/titanic_analysis.ipynb#L241-L266)：分层切分、三种分类器、训练折 F1 和留出 AUC。
+- [随机森林重要性](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/dc9a16de60898fe3f62cc54800ba5e73bdd6361f/ml-practice/titanic-survival-prediction/titanic_analysis.ipynb#L310-L324)、[XGBoost 混淆矩阵](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/dc9a16de60898fe3f62cc54800ba5e73bdd6361f/ml-practice/titanic-survival-prediction/titanic_analysis.ipynb#L339-L352)：分别观察输入特征与分类误差。
+- [案例 README](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/dc9a16de60898fe3f62cc54800ba5e73bdd6361f/ml-practice/titanic-survival-prediction/README.md) 与 [ML Practice 总览](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/dc9a16de60898fe3f62cc54800ba5e73bdd6361f/ml-practice/README.md)：归档任务背景、旧指标和运行设想，指标不能替代实际输出。
