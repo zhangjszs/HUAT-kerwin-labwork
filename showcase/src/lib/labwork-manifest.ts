@@ -18,16 +18,24 @@ const summaries: Record<string, string> = {
 	'c-course-design': 'Course projects implemented in C.',
 	'compiler-principles': 'Compiler principles and language-processing labs.',
 	'computer-network': 'Computer networking experiments and protocol exercises.',
+	'computer-organization':
+		'Four TEC-4 labs covering the ALU, dual-port SRAM, register-file datapath, and microprogram control.',
 	'data-analysis-course-design': 'Course design in data processing, analysis and presentation.',
 	'data-structures-course-design': 'Data structures course design with a visual maze and pathfinding.',
 	'data-structures': 'Implementations and experiments for fundamental data structures.',
 	database: 'Database coursework with SQL and data modeling.',
+	'embedded-systems':
+		'Embedded Linux labs covering cross-compilation, a virtual character device, and a Qt calculator.',
 	'forestblog-master': 'A web application case study based on ForestBlog.',
 	huatjavaweblab: 'Java Web coursework and implementation notes.',
 	'intelligent-connected-vehicle-course-design': 'Course design for intelligent and connected vehicles.',
 	'intelligent-connected-vehicle': 'Course labs and notes on intelligent and connected vehicles.',
 	'java-course-design': 'Java application course design and implementation.',
+	'linux-system-application':
+		'Six Linux labs covering command-line tools, vi, Bash scripting, multi-file C builds, and system administration.',
 	'microcomputer-course-design': 'Microcomputer and interface course design.',
+	'microcomputer-principles':
+		'Six 8086 assembly labs on DOS strings, decimal addition, I/O, timer interrupts, seven-segment displays, and sampled audio.',
 	'ml-practice': 'Machine learning experiments and practice.',
 	'operating-system': 'Process management, memory allocation, synchronization, files and deadlock avoidance.',
 	'school-java-homework': 'Java programming assignments.',

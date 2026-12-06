@@ -1,0 +1,118 @@
+---
+title: 'Linux 系统应用实验'
+description: '从 Bash 和 vi 到多文件 C 构建：六份 Linux 原始实验报告，以及菜单脚本、批量求和、Make 教学示例的源码与验证记录。'
+repoPath: 'linux-system-application'
+tags: ['Linux', 'Bash', 'C', 'Coursework']
+keywords: ['Linux', 'Bash', 'vi', 'GCC', 'Make', 'C', 'System Administration']
+techStack: ['Linux', 'Bash', 'GCC', 'Make']
+screenshotsDir: 'linux-system-application'
+domain: 'systems'
+courseType: 'lab-series'
+term: '2024-10（实验二报告上机日期，未推断整门课学期）'
+assignmentBrief:
+  summary: '六组 Linux 实验：熟悉系统命令和 vi，再练习 Bash 控制流、多文件 C 构建和基本系统管理。'
+  requirements:
+    - '认识 Linux 命令格式，使用文件、目录和进程相关命令及 man 手册；使用 vi 建立、编辑和处理文本。'
+    - '编写并阅读 Bash 脚本，将输入、分支、循环和算术操作组合为可读的小程序。'
+    - '理解 GCC 的多文件编译与链接和 Makefile 的依赖规则；根据报告完成系统管理练习。'
+  constraints:
+    - '脚本以 Bash 为目标，不把 Bash 数组、花括号展开或 select 当作 POSIX sh 的通用语法。'
+    - '当前提交只对课程脚本做语法检查；未执行系统管理命令、修改账号权限或运行归档二进制。'
+  sourceNote: '依据仓库中六份经过 Git LFS SHA-256 与大小核验的实验报告、课程 README 和实际 Shell/C 源码整理；不是原题或评分表。'
+subLabs:
+  - id: 'command-line'
+    title: '实验一 · Linux 命令'
+    summary: '报告记录文件、目录、进程与 man 手册的命令练习；该组未单独归档脚本。'
+    codePath: 'linux-system-application/Chaoxing/homework1/实验一 Linux命令使用.docx'
+  - id: 'vi'
+    title: '实验二 · vi 文本编辑'
+    summary: '报告记录文本编辑任务；用 C 源文件作为编辑样例。'
+    codePath: 'linux-system-application/Chaoxing/homework2/vimdemo/file.c'
+  - id: 'shell-1'
+    title: '实验三 · Shell 脚本（一）'
+    summary: '用数组保存输入，并以循环和算术展开累加数据。'
+    codePath: 'linux-system-application/Chaoxing/homework3/bashdemo/sum_of_numbers.sh'
+  - id: 'shell-2'
+    title: '实验四 · Shell 脚本（二）'
+    summary: '使用 select/case 分发计算器操作；源码与实验三共用存档目录。'
+    codePath: 'linux-system-application/Chaoxing/homework3/bashdemo/calculate.sh'
+  - id: 'gcc-make'
+    title: '实验五 · Linux 开发工具'
+    summary: '主程序通过头文件引用独立的工具函数；报告保存 Makefile 范例。'
+    codePath: 'linux-system-application/Chaoxing/homework4/makefiledemo/demo1/main.c'
+  - id: 'sysadmin'
+    title: '实验六 · Linux 系统管理'
+    summary: '以报告留存账户及权限相关实验记录；未归档独立脚本，也未重新执行。'
+    codePath: 'linux-system-application/Chaoxing/homework5/实验六  Linux系统管理实验.docx'
+difficulty: '入门'
+status: 'Completed'
+architecture: '相互独立的 Bash 脚本与 C 编译示例，辅以六份实验报告；无统一运行服务或主程序。'
+---
+
+## 一、实验背景与考核要求
+
+这门课从日常命令行进入 Linux 开发环境：先认识文件、目录和进程的基本操作，用 vi 编写文本；再把单条命令组合成 Bash 程序，最后用 C 示例理解头文件、源文件和构建规则的分工。六份报告对应实验一到六，其中实验三、四共用 `Chaoxing/homework3`，因此目录名不是实验号。实验六是管理练习报告，不是可以无差别执行的初始化脚本。
+
+本页把报告中的目标与源码证据分开。实验一、六以报告为主；实验二、三、四、五有可定位的编辑样例、Bash 或 C 源码。上机日期只采用实验二报告登记的 2024 年 10 月，不从命令输出中举例的文件时间推断课程学期。
+
+## 二、核心设计与实现思路
+
+Bash 示例分成三种：累加输入、通过菜单调度运算，以及循环查询系统信息。它们没有互相调用，数据通常从标准输入进入，结果回到标准输出。C 示例解决另一层问题：主程序仅通过头文件知道函数接口，实现由各自翻译单元提供。演示目录不包含名为 `Makefile` 的跟踪文件；报告里的构建配方和源码、生成件不能互相替代。
+
+<MermaidDiagram
+	chart={`
+flowchart TD
+    A["calculate.sh：select 显示操作菜单"] --> B["case 分派选项"]
+    B --> C["加减乘除：读入两个数"]
+    C --> D["Bash 整数算术展开并打印"]
+    D --> A
+    B --> E["quit：退出循环"]
+    B --> F["无效选项：提示后返回菜单"]
+    F --> A
+`}
+	caption="Shell 计算器的选项分派与循环"
+/>
+
+## 三、关键实现与源码拆解
+
+### Bash：按数组元素累计整数和
+
+`Chaoxing/homework3/bashdemo/sum_of_numbers.sh` 的累计循环逐项处理数组。双引号包住的 `numbers[@]` 保持数组元素边界；算术展开完成计算。这个教学脚本假设输入符合约定，不是数据格式校验器。
+
+```bash
+sum=0
+for num in "${numbers[@]}"
+do
+    sum=$((sum + num))
+done
+```
+
+### C：把主入口与工具实现拆到不同文件
+
+`Chaoxing/homework4/makefiledemo/demo1/main.c` 只引用声明并调用函数；同目录的 `mytool1.c`、`mytool2.c` 提供定义。语法通过验证的是每个源文件的编译前端，不等于已经链接并运行归档程序。
+
+```c
+#include "mytool1.h"
+#include "mytool2.h"
+int main()
+{
+    mytool1_print("hello mytool1!");
+    mytool2_print("hello mytool2!");
+    return 0;
+}
+```
+
+## 四、调试踩坑与验证结果
+
+- **脚本语法与输入边界是两件事。** 对 Bash 存档内 13 个 `.sh` / `.bash` 文件逐个运行 `bash -n`，全部退出 0。未执行这些脚本。源码可见 `calculate.sh` 的除法分支没有判断除数是否为零，文件求和样例也没有在读取不足时提前结束；语法通过不表示这类输入已处理。
+- **C 语法和 Make 构建分别核验。** 针对 vi 样例和开发工具两个 demo 的源文件运行 `gcc -std=c17 -Wall -Wextra -fsyntax-only`，三组均退出 0。两处目录含生成物或 Windows 区域元数据，但不是可用的 `Makefile`；本轮没有拿仓库中的可执行文件作运行证据。
+- **系统管理只按报告归档。** 不复跑涉及账号和权限的练习，不把文档里记录的操作当作当前系统已配置或已验收。
+
+## 五、核心源码索引
+
+- [课程目录与 README](https://github.com/zhangjszs/HUAT-kerwin-labwork/tree/main/linux-system-application)
+- [vi 的 C 编辑样例：file.c](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/main/linux-system-application/Chaoxing/homework2/vimdemo/file.c)
+- [数组输入与求和：sum_of_numbers.sh](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/main/linux-system-application/Chaoxing/homework3/bashdemo/sum_of_numbers.sh)
+- [菜单计算器：calculate.sh](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/main/linux-system-application/Chaoxing/homework3/bashdemo/calculate.sh)
+- [C 入口与工具模块：makefiledemo/demo1](https://github.com/zhangjszs/HUAT-kerwin-labwork/tree/main/linux-system-application/Chaoxing/homework4/makefiledemo/demo1)
+- [六份实验的报告与分组目录](https://github.com/zhangjszs/HUAT-kerwin-labwork/tree/main/linux-system-application/Chaoxing)

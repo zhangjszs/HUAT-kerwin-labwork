@@ -1,0 +1,152 @@
+---
+title: 'Embedded Linux Labs'
+description: '从 Ubuntu 与实验箱的交叉编译，到 Linux 虚拟字符设备与 Qt 计算器。以指导书、报告、接口代码和留存 ELF 区分题目目标与归档实现。'
+repoPath: 'embedded-systems'
+tags: ['Embedded Linux', 'C', 'C++', 'Qt', 'Coursework']
+keywords: ['Embedded Linux', 'Cross Compilation', 'Linux Character Device', 'NFS', 'Qt', 'Signal and Slot', 'QRegExp']
+techStack: ['C', 'Linux Kernel API', 'GCC', 'C++', 'Qt 4', 'qmake']
+screenshotsDir: 'embedded-systems'
+domain: 'systems'
+courseType: 'lab-series'
+term: '2025-05（Qt 工程文件生成时间，开课学期未核实）'
+featured: false
+date: '2025-05'
+difficulty: '进阶'
+status: 'Archived'
+assignmentBrief:
+  summary: '三次实验涵盖开发环境、内核与用户态接口，以及 Qt GUI。指导书包括 Ubuntu 虚拟机和实验箱两条路径，现存独立源码仅覆盖实验二、三的核心实现。'
+  requirements:
+    - '实验一：连接实验箱、挂载 Ubuntu 共享目录；用 Vim 编写 1 至 100 累加程序，分别做主机编译与交叉编译，并练习 Makefile。'
+    - '实验二：实现虚拟字符设备、注册和注销模块；编写 Makefile 与用户态测试程序，验证打开、读写及关闭。'
+    - '实验三：理解 Qt 信号与槽，按样例实现两个数的加减对话框，并用指导书给出的两套环境分别生成虚拟机与实验箱可执行文件。'
+  constraints:
+    - '实验一未归档独立 C 文件或 Makefile；实验二未归档 Makefile 或内核模块，不以宿主机用户态编译代替模块验收。'
+    - '实验三留有 Qt 4 动态链接的 32 位 x86 ELF，未见 ARM 产物；计算器按输入顺序求值，不支持括号或算符优先级。'
+  sourceNote: '对照仓库三份实验指导材料、三份实验报告 PDF、实验一与二的 DOCX 版、README 和真实源码；八份 LFS 文档均核对 SHA-256 与大小。实验三的 DOC 同时包含指导和填写示例，区分原任务与报告结论。'
+subLabs:
+  - id: 'toolchain'
+    title: '实验一：开发环境与交叉编译'
+    summary: '用同一个累加任务对照宿主机和实验箱的编译及运行路径。归档只有指导书和报告，此入口不是可执行源码。'
+    codePath: 'embedded-systems/chaoxing/Experiment 1/实验一 嵌入式系统开发环境熟悉 - new.doc'
+  - id: 'char-driver'
+    title: '实验二：虚拟字符设备模块'
+    summary: 'Dev_frame.c 动态注册主设备号，将用户态文件操作分派给设备回调。'
+    codePath: 'embedded-systems/chaoxing/Experiment 2/Dev_frame.c'
+  - id: 'user-test'
+    title: '实验二：用户态读写入口'
+    summary: 'm_test.c 从设备读入矩阵并打印，再构造另一组字节写回设备；跟内核模块相互独立。'
+    codePath: 'embedded-systems/chaoxing/Experiment 2/m_test.c'
+  - id: 'qt-calculator'
+    title: '实验三：Qt 信号槽与计算器'
+    summary: 'QDialog 中的数字、运算符、清除及等号通过槽更新表达式和只读显示框。'
+    codePath: 'embedded-systems/chaoxing/Experiment 3/coding/calculator.cpp'
+  - id: 'qt-build'
+    title: '实验三：qmake 项目与程序入口'
+    summary: '2.pro 声明 calculator.h、calculator.cpp、main.cpp；目录保留一份 32 位 x86 构建产物。'
+    codePath: 'embedded-systems/chaoxing/Experiment 3/coding/2.pro'
+architecture: '三个独立实验：开发环境报告记录主机／目标机；用户程序借标准文件操作访问字符设备；Qt 窗口由按钮事件驱动表达式求值，与设备实验不相连。'
+challenges:
+  - '区分主机编译、目标机交叉编译和最终 ELF 的架构及动态依赖。'
+  - '区分字符设备回调是否已注册、内核是否加载，以及用户态程序是否构建成功。'
+  - '按钮出现在布局中不等于绑定了槽，数值分割也不等于构造了逆波兰表达式。'
+lessons:
+  - '指导书要求、报告描述、源码行为与留存产物是不同层次的证据。'
+  - '内核模块与用户程序需要独立验收；桌面 Qt 构建也不能代表实验箱版本。'
+---
+
+## 一、实验背景与考核要求
+
+这个目录是三次课堂实验的档案，不是一个统一交付的嵌入式产品。旧 [README](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/e048180f128e20fadefd131d7b3831af088f9b56/embedded-systems/README.md) 举了 STM32、Keil、`arm-none-eabi-gcc main.c` 和 `大作业/` 的泛用示例。固定快照没有那套源码或固件工程；实际内容都在 `chaoxing/Experiment 1` 至 `Experiment 3`。2025 年 5 月仅来自留存的 qmake 工程生成注释，不代表开课学期。
+
+| 实验           | 指导材料的考核点                                                                                              | 归档证据边界                                                                                                          |
+| -------------- | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| 一、开发环境   | 连接 DYV-1 实验箱并挂载 Ubuntu 的共享目录；用 Vim 编写 1 至 100 累加，在主机和实验箱上运行，再练习 Makefile。 | 有指导书和报告，未归档独立的 `hello.c` 或 Makefile。报告写的 5050 是预期值，本轮没有跑原程序。                        |
+| 二、Linux 驱动 | 注册、注销虚拟字符设备、实现文件操作接口；构建内核模块并通过用户程序观察交互。                                | 有 `Dev_frame.c` 和 `m_test.c`；未见可直接复用的内核 Makefile、内核配置或 `.ko`。它演示内存数据交互，不控制真实外设。 |
+| 三、Qt GUI     | 用按钮与槽实现两个数的加减，分别为虚拟机、实验箱编译。                                                        | 提交的是多键计算器和一个 x86 ELF。报告说使用逆波兰表达式，实际 C++ 既没有后缀转化也没有求值栈；未见 ARM 构建产物。    |
+
+## 二、核心设计与实现思路
+
+<MermaidDiagram
+	chart={`
+flowchart TD
+    A["Dev_frame：device_init"] --> B["register_chrdev → device_fops"]
+    C["m_test：打开 /dev/Dev_frame"] --> D["device_open：准备 core_data0"]
+    B --> D
+    D --> E["device_read：读矩阵，m_test 打印"]
+    E --> F["m_test 构造 app_data1 → device_write"]
+    F --> G["core_data1 → 内核日志，关闭时 device_release"]
+    H["main.cpp：QApplication → Calculator"] --> I["数字、运算符、清除、等号按钮"]
+    I --> J["各自槽处理 expression 和 newNumber"]
+    J --> K["equalClicked：正则分词，顺序累算"]
+    K --> L["显示表达式与结果，结果留作下一轮状态"]
+`}
+	caption="驱动示例和计算器分别运行；没有从 Qt 界面读写 Dev_frame 的路径。"
+/>
+
+- **模块一端**：`device_init()` 以 `register_chrdev(0, DEVICE_NAME, &device_fops)` 申请主设备号，退出时以保存的设备号调用 `unregister_chrdev()`。打开设备时填充 `core_data0`，同一行按列递增；读返回这张矩阵。写入则放到另一缓冲 `core_data1` 并输出日志，因此不能理解为「写进去以后再读出原内容」。
+- **用户态一端**：`m_test.c` 读出矩阵后逐项打印，并用行号生成要写回的数据，和驱动原先按列生成的模式不同。示例不含硬件寄存器访问，也未调用 `ioctl()`。
+- **窗口一端**：`2.pro` 只声明 `calculator.h` 及两个 C++ 源文件。`main.cpp` 启动 `QApplication`，`Calculator` 用网格摆放按键，把操作分配到 `digitClicked()`、`operatorClicked()`、`equalClicked()` 和 `clearClicked()`。屏幕是只读的 `QLineEdit`，表达式与新输入状态分别保存在 `expression`、`newNumber`。
+
+## 三、关键实现与源码拆解
+
+### 有函数定义，不等于设备操作已接线
+
+[Dev_frame.c 的 file_operations](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/e048180f128e20fadefd131d7b3831af088f9b56/embedded-systems/chaoxing/Experiment%202/Dev_frame.c#L81-L88)是文件操作入口表。下面是有效配置的节选，省略了注释。虽然源码定义 `device_ioctl()`，这里的注册项被注释掉，故报告不能据该函数存在就说应用已能调用它。
+
+```c
+struct file_operations device_fops = {
+    .owner = THIS_MODULE,
+    .read = device_read,
+    .open = device_open,
+    .write = device_write,
+    .release = device_release,
+};
+```
+
+### 按输入顺序累算，不按数学优先级
+
+[calculator.cpp 的 equalClicked()](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/e048180f128e20fadefd131d7b3831af088f9b56/embedded-systems/chaoxing/Experiment%203/coding/calculator.cpp#L100-L137)先裁掉末尾运算符，再分别切出数值和运算符。下面节选的是核心求值循环：下一步使用的是前一步的 `result`，所以 `2+3*4` 按 `(2+3)*4` 解释。除零单独显示 `Error`，没有解析树或逆波兰表达式。
+
+```cpp
+double result = numbers[0].toDouble();
+for (int i = 1; i < numbers.size(); ++i) {
+    QString op = ops[i-1];
+    double num = numbers[i].toDouble();
+
+    if (op == "+") result += num;
+    else if (op == "-") result -= num;
+    else if (op == "*") result *= num;
+    else if (op == "/") {
+        if (num == 0) {
+            display->setText("Error");
+            return;
+        }
+        result /= num;
+    }
+}
+```
+
+## 四、调试踩坑与验证结果
+
+| 检查         | 本轮证据与局限                                                                                                                                                                                                                                               |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 用户态构建   | GCC 14.2.0 以 C11、`-Wall -Wextra -Werror` 编译原始 `m_test.c` 成功，产物为本机 x86-64 ELF。未执行该程序，未打开真实设备文件，也未编译或加载内核模块。读写契约及失败返回缺少充分检查，不能当作可部署驱动。                                                   |
+| Qt 产物      | 用 `file` 和 `readelf` 只读检查归档的 `coding/2`：ELF32、Intel 80386，依赖 `libQtGui.so.4` 和 `libQtCore.so.4`，加载器是 `/lib/ld-linux.so.2`。未执行旧二进制。当前 qmake 包装器找不到底层 Qt 开发工具，未重建 GUI。                                         |
+| Qt 行为      | 从原源码提取两条分词正则并离线模拟顺序累算，`2+3*4` 得到 20、`8/0` 为 `Error`、`2+3+` 得到 5。仅验证源代码路径，不代表 Qt 实跑。布局虽然画出括号，但没有为它们连接输入槽；小数点检查扫描整个表达式，因而不能可靠地支持每个操作数各带小数点，例如 `1.2+3.4`。 |
+| 实验箱与报告 | 指导书、报告的八个 LFS 对象均完成校验并读取文本；没有连接实验箱、挂载 NFS、刷写固件或独立验证板端产物。报告里描述的现场过程与本轮结果分开。                                                                                                                  |
+
+复查本机编译和二进制元数据时，可在仓库根目录运行以下命令。它们不运行设备程序，不加载内核模块，也不启动历史二进制：
+
+```sh
+out="$(mktemp -d)"
+gcc -std=c11 -Wall -Wextra -Werror \
+  "embedded-systems/chaoxing/Experiment 2/m_test.c" -o "$out/m_test"
+file "$out/m_test"
+readelf -h -d "embedded-systems/chaoxing/Experiment 3/coding/2"
+```
+
+## 五、核心源码索引
+
+- **实验一**：[开发环境指导书](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/e048180f128e20fadefd131d7b3831af088f9b56/embedded-systems/chaoxing/Experiment%201/%E5%AE%9E%E9%AA%8C%E4%B8%80%20%E5%B5%8C%E5%85%A5%E5%BC%8F%E7%B3%BB%E7%BB%9F%E5%BC%80%E5%8F%91%E7%8E%AF%E5%A2%83%E7%86%9F%E6%82%89%20-%20new.doc)说明实验箱、共享目录、Vim、主机与目标机编译及 Makefile；目录没有可直达的 C 源文件。
+- **实验二**：[Linux 驱动实验指导书](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/e048180f128e20fadefd131d7b3831af088f9b56/embedded-systems/chaoxing/Experiment%202/%E5%AE%9E%E9%AA%8C%E4%BA%8C%20%E5%B5%8C%E5%85%A5%E5%BC%8FLinux%E9%A9%B1%E5%8A%A8%E7%BC%96%E7%A8%8B%E5%AE%9E%E9%AA%8C.doc)给出验证步骤，[Dev_frame.c](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/e048180f128e20fadefd131d7b3831af088f9b56/embedded-systems/chaoxing/Experiment%202/Dev_frame.c) 注册字符设备与读写回调，[m_test.c](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/e048180f128e20fadefd131d7b3831af088f9b56/embedded-systems/chaoxing/Experiment%202/m_test.c) 是用户态入口。
+- **实验三**：[GUI 实验材料](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/e048180f128e20fadefd131d7b3831af088f9b56/embedded-systems/chaoxing/Experiment%203/%E5%AE%9E%E9%AA%8C%E4%B8%89%E3%80%81%E5%B5%8C%E5%85%A5%E5%BC%8FLinux%20GUI%E7%BC%96%E7%A8%8B%E5%AE%9E%E9%AA%8C.doc)说明信号与槽；[2.pro](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/e048180f128e20fadefd131d7b3831af088f9b56/embedded-systems/chaoxing/Experiment%203/coding/2.pro) 定义项目输入，[main.cpp](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/e048180f128e20fadefd131d7b3831af088f9b56/embedded-systems/chaoxing/Experiment%203/coding/main.cpp) 启动窗口，[calculator.h](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/e048180f128e20fadefd131d7b3831af088f9b56/embedded-systems/chaoxing/Experiment%203/coding/calculator.h) 声明状态和槽，[calculator.cpp](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/e048180f128e20fadefd131d7b3831af088f9b56/embedded-systems/chaoxing/Experiment%203/coding/calculator.cpp) 实现按键和求值。

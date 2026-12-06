@@ -1,0 +1,158 @@
+---
+title: 'Microcomputer Principles & Interface Labs'
+description: '六组 8086 汇编课堂实验：DOS 字符串、五位十进制加法、I/O 译码、定时与中断、数码管以及 ADC/DAC 录放音。'
+repoPath: 'microcomputer-principles'
+tags: ['Assembly', '8086', 'DOS', 'Coursework']
+keywords: ['8253', '8259A', '8255', 'ADC0809', 'DAC0832', '74LS138', 'TPC-ZK', 'BCD']
+techStack: ['8086 Assembly', 'DOS', 'TPC-ZK', '8253', '8255', '8259A']
+screenshotsDir: 'microcomputer-principles'
+domain: 'systems'
+courseType: 'lab-series'
+term: '2024-04（部分汇编文件头标注，开课学期未核实）'
+date: '2024-04'
+difficulty: '进阶'
+status: 'Archived'
+assignmentBrief:
+  summary: '从 DOS 交互和汇编控制流入手，再通过 TPC-ZK 实验平台练习总线译码、定时、中断、并行显示与模数转换。'
+  requirements:
+    - '实验一按长度和对应字符判断两个字符串是否完全相同；实验二将两个固定 5 位十进制数相加，显示表达式并保留最高进位。'
+    - '实验三观察地址译码脉冲使 LED 交替亮灭；实验四配置 8253 和 8259A，响应实验箱的外部中断并能按键退出。'
+    - '实验五分别实现七段数码管的静态输出与动态扫描；实验六按名义每秒 5000 次采样、采集 60000 点并等速回放。'
+  constraints:
+    - '实验一和二使用 DOS 输入/显示服务；实验三至六还依赖相应实验平台、端口映射和线路，不适用于裸跑原程序验证。'
+    - '报告中的目标、程序注释和源码行为不总一致；计时、显示及采样指标未上板确认。'
+  sourceNote: '依据目录 README、六份含题目要求与电路或程序段的课堂实验报告（Git LFS 大小和 SHA-256 已校验）及七份独立汇编程序梳理；未发现独立评分任务书或 Proteus 工程。已与 microcomputer-course-design 的倒计时器/点歌系统分开归档。'
+subLabs:
+  - id: 'string-match'
+    title: '实验一 · 字符串匹配'
+    summary: 'DOS 缓冲输入两行，先比长度，再逐字节比较；等长空串没有提前处理。'
+    codePath: 'microcomputer-principles/experiment1/experiment1.asm'
+  - id: 'decimal-addition'
+    title: '实验二 · 五位十进制加法'
+    summary: '从个位往高位用 ADC、AAA 传播十进制进位，额外显示第六位。'
+    codePath: 'microcomputer-principles/experiment2/experiment2.asm'
+  - id: 'io-decoding'
+    title: '实验三 · I/O 地址译码'
+    summary: '向两组译码端口依次写入，以软件延时分开 LED 亮灭信号。'
+    codePath: 'microcomputer-principles/experiment3/experiment3.asm'
+  - id: 'timer-interrupt'
+    title: '实验四 · 8253 与 8259A'
+    summary: '保存并设置 DOS 中断向量、开放 IRQ3，处理后发 EOI；归档退出路径的屏蔽恢复存在缺口。'
+    codePath: 'microcomputer-principles/experiment4/experiment4.asm'
+  - id: 'led-static'
+    title: '实验五 A · 七段数码管静态显示'
+    summary: '从键盘读取数字、用 XLAT 查段码，再从 8255 A 口输出。'
+    codePath: 'microcomputer-principles/experiment5/experiment5.1.asm'
+  - id: 'led-scan'
+    title: '实验五 B · 七段数码管动态扫描'
+    summary: '固定显示 5 和 6，先消隐再切换段码与位选。'
+    codePath: 'microcomputer-principles/experiment5/experiment5.2.asm'
+  - id: 'audio-sampling'
+    title: '实验六 · 数字录放音'
+    summary: 'ADC0809 采集 60000 个字节到缓冲区，随后经 DAC0832 回放；8253/8255 为两条循环提供等待。'
+    codePath: 'microcomputer-principles/experiment6/experiment6.1.asm'
+architecture: '六项独立练习；两项用 DOS 做软件交互，四项读写板级接口。外部中断练习使用 IRQ 和 ISR，录放音练习则在主循环轮询定时信号。'
+challenges:
+  - '在 ASCII 转换和移动地址时保留十进制进位，区分数字输入与任意按键。'
+  - '同时核对控制字位字段、板卡地址映射、退出状态与报告里的硬件目标。'
+lessons:
+  - 'DOS 软件中断、8259A 外部中断和 8255 状态轮询是不同机制。'
+  - '标称定时可从计数器初值推算，但不是包括 I/O 开销和接线影响的实测值。'
+---
+
+## 一、实验背景与考核要求
+
+这份是《微机原理与接口技术》的**课堂实验**，与[课程设计的倒计时器和点歌程序](/projects/microcomputer-course-design/)是两项档案。课堂六题由简单输入输出逐步过渡到真实外设；源码是七份独立汇编，不是单个程序的七个模块。
+
+| 实验               | 报告要求                                                        | 源码中的对应行为                                                                                |
+| ------------------ | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| 一：字符串匹配     | 长度与所有字符均相同才认为匹配。                                | DOS `INT 21h/AH=0Ah` 读取缓冲，比较长度字节后再比较内容；输出实际为小写 `match` 或 `no match`。 |
+| 二：多位十进制加法 | 两个 5 位数相加，按表达式显示，考虑第六位进位。                 | `input` 读入两组各 5 个字符，`output` 从低位运算，有最高进位则先输出字符 `1`。                  |
+| 三：I/O 地址译码   | 用 74LS138 与 74LS74 观察地址产生的译码脉冲及 LED 亮灭。        | 对 `2A0h`、`2A8h` 交替执行 `OUT`；由外部电路解释脉冲，程序没有直接写 LED 图案。                 |
+| 四：定时与中断     | 用实验箱 8253 触发 PC 8259A 的 IRQ3，响应后显示提示，按键退出。 | 使用向量 `0Bh`，注册 `INT_PROC`，ISR 发送 EOI；通道 1 控制字与报告要求不符，退出清理也不完整。  |
+| 五：数码管         | 单位静态显示与两位动态扫描。                                    | `5.1` 将输入数字查表输出；`5.2` 交替扫描数字 5、6，不是两位数的任意键入显示。                   |
+| 六：数字录音机     | ADC/DAC 录放音，目标每秒 5000 点，12 秒共 60000 点。            | 按 `R` 采集、`P` 回放、`T` 再播；保存的是内存原始字节，不是 WAV 文件。                          |
+
+完成日期未能从六份报告的日期栏确认。部分汇编头有 2024-04-02 标注，这里只用作档案时间参考。
+
+## 二、核心设计与实现思路
+
+<MermaidDiagram
+	chart={`
+flowchart TD
+    A["实验二 DOS 键盘输入两组字符"] --> B["input 保存 data1、data2"]
+    B --> C["output：由低位向高位 ADC、AAA"]
+    C --> D["data3 与最高进位送 DOS 显示"]
+    E["实验四：实验箱 8253 OUT1"] --> F["外部线路接 8259A IRQ3"]
+    F --> G["0Bh 向量指向 INT_PROC"]
+    G --> H["显示提示 → 写 EOI → IRET"]
+    I["实验六：ADC0809 端口"] --> J["DELAY 等待 8253 输出经 8255 PA0 反馈"]
+    J --> K["读 8 位结果存入 BUF"]
+    K --> L["PLAY 逐字节送 DAC0832"]
+    L --> M["每次输出后再次调用 DELAY"]
+`}
+	caption="按报告与原汇编对照的三个独立数据流。中断配送及录放音时序未上板确认。"
+/>
+
+- **输入视图和算术状态不同。** 实验一按 DOS 缓冲区的第 2 个字节取得长度，从偏移 `+2` 开始比较字符，不把回车纳入逐字符循环。实验二保留字符形式的两个操作数供输出，运算时从个位向高位访问，结果再写回 ASCII 字符数组。
+- **把数据和外设选通信号分开。** 实验三的两个端口是译码线的触发入口；实验五把段码写到 8255 A 口，动态版清 C 口后写段码、再送 `02h` 或 `01h` 作位选，最后用软件循环做驻留延时。
+- **实验四靠外部中断，实验六靠轮询。** 实验四在键盘等待期间可响应新的 IRQ；实验六每采一字节或播放一字节都调用 `DELAY`，通过 8255 A 口 bit 0 等周期结束。后者不安装音频中断处理程序，也不做后台连续录音。
+
+## 三、关键实现与源码拆解
+
+### 让十进制进位穿过 ASCII 转换
+
+[`experiment2.asm` 的 `output` 循环](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/e048180f128e20fadefd131d7b3831af088f9b56/microcomputer-principles/experiment2/experiment2.asm#L82-L111)（去掉行末注释）：
+
+```asm
+x3:
+           mov    al,[si]
+           adc    al,[di]
+           aaa
+           pushf
+           add    al,30h
+           popf
+           mov    [bx],al
+           dec    si
+           dec    di
+           dec    bx
+           loop   x3
+```
+
+`AAA` 调整到单个十进制位并设置进位；`ADD AL,30h` 会改动标志，所以先保存再恢复。`DEC` 不改进位标志，下一次 `ADC` 能接上原来的十进制进位；循环结束后的 `JNC` 决定是否另输出第六位。
+
+### 把录音字节和等待周期分开
+
+[`experiment6.1.asm` 的采集循环](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/e048180f128e20fadefd131d7b3831af088f9b56/microcomputer-principles/experiment6/experiment6.1.asm#L29-L41)（去掉行末注释）：
+
+```asm
+              MOV    DI,OFFSET BUF
+              MOV    CX,60000
+       BEGIN1:MOV    DX, IO0809A
+              OUT    DX,AL
+              CALL   DELAY
+              IN     AL,DX
+              MOV    [DI],AL
+              INC    DI
+              LOOP   BEGIN1
+```
+
+`DELAY` 暂存并恢复 `DX`，主循环才能在定时返回后继续读同一个 ADC 端口。它写入 `10h` 给 8253 通道 0，表示低字节装载、方式 0，然后装入 200 并轮询 PA0；轮询的是接入 8255 的计时信号，采集循环没有独立检查 ADC 转换结束信号。回放路径遍历同一缓冲区，字节写入 DAC 后调用同一等待子程序。
+
+## 四、调试踩坑与验证结果
+
+1. **DOS 输入的边界条件。** 用独立 Python 脚本按 `ADC/AAA` 的低位和进位语义穷举 200 组数字与来进位组合，均与十进制算术一致；对照 `12345+00055→12400`、`99999+00001→100000`、`99999+99999→199998`。这不是执行原汇编。源码的 `input` 不检查字符是否为数字。实验一两个输入都为空时直接进入比较体，若首字节相等，`CL` 从 0 减为 255，后续会越过有效输入范围，不能把空串当成已通过的匹配用例。
+2. **位字段比注释可靠。** 静态拆解实验四的控制字，`36h` 为通道 0、低后高字节、方式 3；`76h` 为通道 1、低后高字节、**同样是方式 3**，不是报告及注释说的方式 2。代码在 `INT 21h/AH=4Ch` 终止前恢复旧向量，但写回 IRQ 屏蔽位的段落位于终止调用之后，正常路径不可达；处理程序内部还直接调用 DOS 显示，不应视作有通用重入保证。
+3. **软件延时和采样速度都不能按注释验收。** 实验三的 `delay` 将 `BX` 用作内部计数并返回 0，`delay_long` 又用同一寄存器做外层计数；返回后 `DEC BX` 得到 `FFFFh`，不能按正常路径完成外层倒计数，初次进入它后不会如注释所说约 5 秒返回。实验六按报告的 1 MHz 输入和 200 计数推得名义 0.2 ms、60000 点约 12 秒，未计每次重新编程、读写和循环开销；若 PA0 始终为低则会阻塞等待。本轮未汇编、启动 DOS/Proteus、接板、测波形或验证收音。
+
+## 五、核心源码索引
+
+| 归档入口                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | 建议读法                                                    |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| [实验一：字符串汇编](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/e048180f128e20fadefd131d7b3831af088f9b56/microcomputer-principles/experiment1/experiment1.asm) · [报告](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/e048180f128e20fadefd131d7b3831af088f9b56/microcomputer-principles/experiment1/%E5%BE%AE%E6%9C%BA%E5%8E%9F%E7%90%86%E4%B8%8E%E6%8E%A5%E5%8F%A3%E6%8A%80%E6%9C%AF%E5%AE%9E%E9%AA%8C%E4%B8%80.docx)                                                                                                                                                      | 对照两个 DOS 缓冲区的长度字段和逐字节分支，读完再看空输入。 |
+| [实验二：五位十进制运算](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/e048180f128e20fadefd131d7b3831af088f9b56/microcomputer-principles/experiment2/experiment2.asm) · [报告](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/e048180f128e20fadefd131d7b3831af088f9b56/microcomputer-principles/experiment2/%E5%BE%AE%E6%9C%BA%E5%8E%9F%E7%90%86%E4%B8%8E%E6%8E%A5%E5%8F%A3%E6%8A%80%E6%9C%AF2.docx)                                                                                                                                                                            | 从 `input` 读到 `output`，观察 `AAA` 之后哪里保留进位。     |
+| [实验三：译码与等待](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/e048180f128e20fadefd131d7b3831af088f9b56/microcomputer-principles/experiment3/experiment3.asm) · [报告](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/e048180f128e20fadefd131d7b3831af088f9b56/microcomputer-principles/experiment3/%E5%BE%AE%E6%9C%BA%E5%8E%9F%E7%90%86%E4%B8%8E%E6%8E%A5%E5%8F%A3%E6%8A%80%E6%9C%AF3.docx)                                                                                                                                                                                | 对照报告接线读 `OUT` 和两个子程序对 `BX` 的使用。           |
+| [实验四：定时器、IRQ 与退出](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/e048180f128e20fadefd131d7b3831af088f9b56/microcomputer-principles/experiment4/experiment4.asm) · [报告](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/e048180f128e20fadefd131d7b3831af088f9b56/microcomputer-principles/experiment4/%E5%BE%AE%E6%9C%BA%E5%8E%9F%E7%90%86%E4%B8%8E%E6%8E%A5%E5%8F%A3%E6%8A%80%E6%9C%AF4.docx)                                                                                                                                                                        | 分别核对向量的保存恢复、控制字和 EOI；不要只看程序注释。    |
+| [实验五 A：静态输出](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/e048180f128e20fadefd131d7b3831af088f9b56/microcomputer-principles/experiment5/experiment5.1.asm)、[实验五 B：动态扫描](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/e048180f128e20fadefd131d7b3831af088f9b56/microcomputer-principles/experiment5/experiment5.2.asm) · [报告](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/e048180f128e20fadefd131d7b3831af088f9b56/microcomputer-principles/experiment5/%E5%BE%AE%E6%9C%BA%E5%8E%9F%E7%90%86%E4%B8%8E%E6%8E%A5%E5%8F%A3%E6%8A%80%E6%9C%AF5.docx) | 共同点是 `XLAT` 查段码，区别在是否由程序循环切换位选。      |
+| [实验六：采样与回放](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/e048180f128e20fadefd131d7b3831af088f9b56/microcomputer-principles/experiment6/experiment6.1.asm) · [报告](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/e048180f128e20fadefd131d7b3831af088f9b56/microcomputer-principles/experiment6/%E5%BE%AE%E6%9C%BA%E5%8E%9F%E7%90%86%E4%B8%8E%E6%8E%A5%E5%8F%A3%E6%8A%80%E6%9C%AF6.docx)                                                                                                                                                                              | 对照 ADC、DAC 和 8255 反馈端口，看两条循环如何复用等待。    |
+| [目录 README](https://github.com/zhangjszs/HUAT-kerwin-labwork/blob/e048180f128e20fadefd131d7b3831af088f9b56/microcomputer-principles/README.md)                                                                                                                                                                                                                                                                                                                                                                                                                                               | 其余是入门与课堂示例，不计入这六个实验。                    |
