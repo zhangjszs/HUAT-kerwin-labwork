@@ -7,6 +7,7 @@ import MermaidDiagram from '../../components/MermaidDiagram.astro';
 import FileTree from '../../components/FileTree.astro';
 import ContentTable from '../../components/ContentTable.astro';
 import Icon from '../../components/Icon.astro';
+import ProjectArchiveNotes from '../../components/ProjectArchiveNotes.astro';
 
 export async function getStaticPaths() {
 	const projects = await getCollection('projects');
@@ -35,6 +36,8 @@ const {
 	architecture,
 	challenges,
 	lessons,
+	assignmentBrief,
+	subLabs,
 } = project.data;
 ---
 
@@ -96,6 +99,8 @@ const {
 				</div>
 			</div>
 		</header>
+
+		{(assignmentBrief || subLabs?.length) && <ProjectArchiveNotes brief={assignmentBrief} labs={subLabs} />}
 
 		<!-- Overview -->
 		<section class="section section-alt reveal">
