@@ -28,18 +28,6 @@ jobs:
           node-version-file: showcase/.node-version
           cache: npm
           cache-dependency-path: showcase/package-lock.json
-      - name: Temporary lockfile bootstrap
-        run: | # zizmor: ignore[adhoc-packages] one-time lockfile generation; the committed lock will replace this step
-          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-          node --input-type=module - <<'JS'
-          import { readFileSync } from 'node:fs';
-          for (const path of ['package.json', 'package-lock.json']) {
-            const data = readFileSync(path).toString('base64');
-            console.log('LOCK_FILE ' + JSON.stringify({ path, length: data.length }));
-            for (let i = 0; i < data.length; i += 2000) console.log('LOCK_CHUNK ' + data.slice(i, i + 2000));
-            console.log('LOCK_END');
-          }
-          JS
       - id: install
         run: npm ci --no-audit --no-fund
       - name: Formatting

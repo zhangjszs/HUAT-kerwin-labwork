@@ -22,4 +22,4 @@
 
 ## Security audit follow-up
 
-The first PR security audit found one low-severity `adhoc-packages` issue because Playwright was installed into a temporary directory without a committed lockfile. The browser runner is being moved into `showcase` devDependencies at an exact version; a one-run lockfile bootstrap captures the registry-resolved lockfile, after which the bootstrap is removed and CI uses only `npm ci` plus the locally locked Playwright CLI.
+The first PR security audit found one low-severity `adhoc-packages` issue because Playwright was installed into a temporary directory without a committed lockfile. The browser runner is now a locked `showcase` devDependency (`playwright@1.66.0`) with its full npm dependency graph committed in `package-lock.json`. CI installs it only through `npm ci` and invokes the local Playwright CLI; no ad-hoc package installation remains.
