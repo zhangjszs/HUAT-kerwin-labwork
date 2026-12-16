@@ -26,3 +26,12 @@ assert.ok(graphNeighbors(graph,'concept:page-replacement').some(r=>r.node.id==='
 const bad=structuredClone(graph);bad.edges.push({from:'concept:page-replacement',to:'concept:paging',type:'prerequisite',note:''});assert.throws(()=>validateKnowledgeGraph(bad),/cycle/);
 const dangling=structuredClone(graph);dangling.edges[0].to='missing';assert.throws(()=>validateKnowledgeGraph(dangling),/Invalid edge/);
 console.log('Knowledge graph:',graph.nodes.length,'nodes,',graph.edges.length,'edges');
+
+const duplicateNode=structuredClone(graph);duplicateNode.nodes.push(duplicateNode.nodes[0]);assert.throws(()=>validateKnowledgeGraph(duplicateNode),/Duplicate node/);
+const duplicateEdge=structuredClone(graph);duplicateEdge.edges.push(duplicateEdge.edges[0]);assert.throws(()=>validateKnowledgeGraph(duplicateEdge),/Invalid edge/);
+const wrongType=structuredClone(graph);wrongType.edges.push({from:'course:operating-system',to:'concept:paging',type:'teaches',note:''});assert.throws(()=>validateKnowledgeGraph(wrongType),/Invalid edge/);
+const missingProof=structuredClone(graph);missingProof.nodes.find(n=>n.id==='engineering:ros2').evidence='';assert.throws(()=>validateKnowledgeGraph(missingProof),/provenance/);
+for(const node of graph.nodes.filter(n=>n.kind==='course')){
+	const html=readFileSync(new URL('../dist'+node.url+'index.html',import.meta.url),'utf8');
+	assert.ok(html.includes('/knowledge/#'+encodeURIComponent(node.id)), 'Missing reverse link: '+node.id);
+}

@@ -72,6 +72,7 @@ function ExperimentPanel({ experiment, active, t }: { experiment: CoreExperiment
 				<dl>{Object.entries(frame.state).map(([key, value]) => <div key={key}><dt>{key}</dt><dd><ValueView value={value} /></dd></div>)}</dl>
 				{replay.cursor === run.frames.length - 1 && <><h4>{t('最终结果', 'Final result')}</h4><dl>{Object.entries(run.result).map(([key,value]) => <div key={key}><dt>{key}</dt><dd><ValueView value={value} /></dd></div>)}</dl></>}
 			</section>
+			<a href={'/knowledge/#' + encodeURIComponent('simulation:' + experiment.id)}>{t('查看知识关联', 'Knowledge links')}</a>
 			<a href={'/projects/' + experiment.course + '/' + (experiment.anchor ? '#lab-' + experiment.anchor : '')} target="_blank" rel="noopener noreferrer">{t('查看相关课程档案', 'Related course archive')}</a>
 		</>
 	);
