@@ -42,7 +42,7 @@ export const collections = {
 			featured: z.boolean().default(false),
 			date: z.string().optional(),
 			domain: z.enum(['cs-fundamentals', 'systems', 'software-web', 'data-ai', 'icv']).optional(),
-			courseType: z.enum(['course-design', 'lab-series', 'case-study']).optional(),
+			courseType: z.enum(['course-design', 'lab-series', 'case-study', 'materials']).optional(),
 			term: z.string().min(1).optional(),
 			assignmentBrief: assignmentBrief.optional(),
 			subLabs: z

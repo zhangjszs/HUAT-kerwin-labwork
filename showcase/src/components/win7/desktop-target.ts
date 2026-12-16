@@ -101,7 +101,7 @@ export function desktopSearchIndex(manifest: LabworkManifest, t: Translate) {
 			target: { id: 'explorer' as const, slug: p.slug },
 			text: p.title,
 			category: t('课程项目', 'Course project'),
-			keywords: [p.slug, ...p.tags, ...p.tech, p.description.zh, p.description.en],
+			keywords: [p.slug, p.courseTitle.zh, p.courseTitle.en, ...p.keywords, ...p.tags, ...p.tech, p.description.zh, p.description.en],
 		})),
 		...manifest.articles.map((a) => ({
 			target: { id: 'reader' as const, slug: a.slug },

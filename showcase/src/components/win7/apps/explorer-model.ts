@@ -14,6 +14,7 @@ const types = [
 	['lab-series', '实验合集', 'Lab series'],
 	['case-study', '综合案例', 'Case study'],
 	['deep-dive', '深入解析', 'Deep dive'],
+	['materials', '课程资料', 'Course materials'],
 ] as const;
 
 export const modes = [
