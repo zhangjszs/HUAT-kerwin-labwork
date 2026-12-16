@@ -12,3 +12,23 @@ export function makeLabEntries(
 	projects: readonly SearchLabProject[],
 	t: (zh: string, en: string) => string
 ): (SearchText & { target: { id: 'explorer'; slug: string; lab: string }; category: string })[];
+
+type SearchArchive = {
+	slug: string;
+	title: string;
+	description: { zh: string; en: string };
+	tags: string[];
+};
+type SearchProject = SearchLabProject & SearchArchive & { keywords: string[]; tech: string[] };
+type ArchiveTarget = { id: 'explorer' | 'reader'; slug: string; lab?: string };
+export function makeContentEntries(
+	projects: readonly SearchProject[],
+	articles: readonly SearchArchive[],
+	t: (zh: string, en: string) => string
+): (SearchText & { target: ArchiveTarget; category: string })[];
+export function resolveArchiveTarget(
+	projects: readonly { slug: string; subLabs?: readonly { id: string }[] }[],
+	articles: readonly { slug: string }[],
+	slug: string,
+	lab: string | null
+): ArchiveTarget | null;

@@ -1,4 +1,4 @@
-import { makeLabEntries, rankSearch } from '../../lib/knowledge-search.mjs';
+import { makeContentEntries, rankSearch, resolveArchiveTarget } from '../../lib/knowledge-search.mjs';
 import type { LabworkManifest } from '../../lib/labwork-manifest';
 import { apps, gameIds, gameLabels, labels, type App, type GameId, type Translate } from './model';
 
@@ -25,14 +25,8 @@ export function desktopTarget(params: URLSearchParams, manifest: LabworkManifest
 	if (params.get('mode') === 'classic') return null;
 	const slug = params.get('open');
 	if (slug) {
-		const project = manifest.projects.find((p) => p.slug === slug);
-		if (project) {
-			const lab = params.get('lab');
-			return lab && project.subLabs?.some((item) => item.id === lab)
-				? { id: 'explorer', slug, lab }
-				: { id: 'explorer', slug };
-		}
-		if (manifest.articles.some((a) => a.slug === slug)) return { id: 'reader', slug };
+		const target = resolveArchiveTarget(manifest.projects, manifest.articles, slug, params.get('lab'));
+		if (target) return target;
 	}
 	const id = desktopApps.find((app) => app === params.get('app'));
 	if (!id) return null;
@@ -97,28 +91,7 @@ export function desktopSearchIndex(manifest: LabworkManifest, t: Translate) {
 			category: experiment,
 			keywords,
 		})),
-		...manifest.projects.map((p) => ({
-			target: { id: 'explorer' as const, slug: p.slug },
-			text: p.title,
-			category: t('课程项目', 'Course project'),
-			keywords: [
-			p.slug,
-			p.courseTitle.zh,
-			p.courseTitle.en,
-			...p.keywords,
-			...p.tags,
-			...p.tech,
-			p.description.zh,
-			p.description.en,
-		],
-		})),
-		...makeLabEntries(manifest.projects, t),
-		...manifest.articles.map((a) => ({
-			target: { id: 'reader' as const, slug: a.slug },
-			text: a.title,
-			category: t('深入解析', 'Deep dive'),
-			keywords: [a.slug, ...a.tags, a.description.zh, a.description.en],
-		})),
+		...makeContentEntries(manifest.projects, manifest.articles, t),
 	];
 	return entries;
 }

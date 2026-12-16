@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { makeLabEntries, normalizeSearch, rankSearch } from '../src/lib/knowledge-search.mjs';
+import { makeLabEntries, normalizeSearch, rankSearch, resolveArchiveTarget } from '../src/lib/knowledge-search.mjs';
 
 const projects = [
 	{
@@ -40,4 +40,32 @@ test('exact titles rank ahead of matches only in keywords; result limit is stabl
 test('sub-lab result carries legacy slug and local lab ID', () => {
 	assert.deepEqual(entries[0].target, { id: 'explorer', slug: 'operating-system', lab: 'lab-5' });
 	assert.match(entries[0].category, /操作系统/);
+});
+
+test('handles mixed Han/ASCII queries without requiring spaces', () => {
+	assert.equal(rankSearch(entries, '操作系统ＬＲＵ')[0].target.lab, 'lab-5');
+	assert.equal(rankSearch(entries, 'TCP三次握手')[0].target.lab, 'tcp');
+});
+
+test('preserves incremental program lookup while rejecting acronym substrings', () => {
+	assert.equal(rankSearch([{ text: 'Calculator', keywords: ['calc'] }], 'ca')[0].text, 'Calculator');
+	assert.deepEqual(rankSearch([{ text: 'redesign', keywords: [] }], 'RED'), []);
+});
+
+test('validates sub-lab routes and falls back without changing legacy slugs', () => {
+	const articles = [{ slug: 'maze-algorithms' }];
+	assert.deepEqual(resolveArchiveTarget(projects, articles, 'operating-system', 'lab-5'), {
+		id: 'explorer',
+		slug: 'operating-system',
+		lab: 'lab-5',
+	});
+	assert.deepEqual(resolveArchiveTarget(projects, articles, 'operating-system', 'missing'), {
+		id: 'explorer',
+		slug: 'operating-system',
+	});
+	assert.deepEqual(resolveArchiveTarget(projects, articles, 'maze-algorithms', 'lab-5'), {
+		id: 'reader',
+		slug: 'maze-algorithms',
+	});
+	assert.equal(resolveArchiveTarget(projects, articles, 'missing', null), null);
 });
