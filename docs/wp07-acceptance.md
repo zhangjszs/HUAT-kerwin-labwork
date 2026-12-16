@@ -18,3 +18,8 @@
 - 主分支 push 也执行完整验收，PR 到 main 同时触发 CodeQL 与 zizmor 安全审计。
 - Dependabot 同时维护 npm 与 GitHub Actions 依赖，仍不自动合并。
 - CD 使用 Cloudflare Pages Git 集成，生产分支为 main；未添加第二套 Wrangler 自动部署，避免与现有 Git 集成重复发布。
+
+
+## Security audit follow-up
+
+The first PR security audit found one low-severity `adhoc-packages` issue because Playwright was installed into a temporary directory without a committed lockfile. The browser runner is being moved into `showcase` devDependencies at an exact version; a one-run lockfile bootstrap captures the registry-resolved lockfile, after which the bootstrap is removed and CI uses only `npm ci` plus the locally locked Playwright CLI.
