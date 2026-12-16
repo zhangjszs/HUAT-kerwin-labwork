@@ -16,6 +16,8 @@ npm run dev
 
 ## Cloudflare Pages
 
+生产发布采用 Cloudflare Pages Git 集成，避免与 Wrangler 手动发布重复。生产分支应设为 `main`；GitHub Actions 在 PR 阶段执行格式、单测、类型、构建、静态资源与 Chromium 验收，合入后 Cloudflare Pages 从 `showcase` 执行 `npm run build` 并发布 `dist`。在仓库设置中将 Labwork acceptance、CodeQL showcase、GitHub Actions security audit 设为 main 的必需检查，并禁止绕过检查直接推送。该分支保护配置需要在 GitHub Settings 中由仓库管理员确认；本仓库文件无法代替账户级保护规则。
+
 现有项目名为 `huat-kerwin-labwork`。如果使用 Git 集成，在 Pages 项目的构建设置中将根目录设为 `showcase`、构建命令设为 `npm run build`、输出目录设为 `dist`。项目根目录中的 `.node-version` 指定 Node.js 22.23.4；如控制台已有 `NODE_VERSION` 覆盖，需确认不低于 22.23.4。
 
 对于已授权的 Wrangler 会话，可在 `showcase` 目录构建后部署静态产物和 Pages Functions：

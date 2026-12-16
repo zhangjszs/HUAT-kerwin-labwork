@@ -1,7 +1,7 @@
 name: Labwork acceptance
 on:
   push:
-    branches: ['wp07/**']
+    branches: ['main', 'wp07/**']
   pull_request:
     branches: [main]
     paths: ['showcase/**', 'README.md', '.github/workflows/labwork-acceptance.yml']
@@ -25,8 +25,9 @@ jobs:
           lfs: false
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
         with:
-          node-version: '24'
-          package-manager-cache: false
+          node-version-file: showcase/.node-version
+          cache: npm
+          cache-dependency-path: showcase/package-lock.json
       - id: install
         run: npm ci --no-audit --no-fund
       - name: Formatting
@@ -57,6 +58,7 @@ jobs:
         if: always() && steps.build.outcome == 'success' && !cancelled()
         run: |
           npm run check-content
+          npm run check-assets
           npm run check-course-catalog
           npm run check-knowledge-search
           npm run check-knowledge-graph
