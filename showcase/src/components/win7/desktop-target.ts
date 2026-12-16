@@ -1,3 +1,4 @@
+import { makeLabEntries, rankSearch } from '../../lib/knowledge-search.mjs';
 import type { LabworkManifest } from '../../lib/labwork-manifest';
 import { apps, gameIds, gameLabels, labels, type App, type GameId, type Translate } from './model';
 
@@ -15,7 +16,7 @@ export const desktopApps = [
 export const labTabs = ['maze', 'red', 'schedule'] as const;
 export type LabTab = (typeof labTabs)[number];
 export type DesktopTarget =
-	| { id: 'explorer' | 'reader'; slug?: string }
+	| { id: 'explorer' | 'reader'; slug?: string; lab?: string }
 	| { id: 'labs'; tab?: LabTab }
 	| { id: 'games'; game?: GameId }
 	| { id: 'about' | 'traffic' | 'system' | 'cmd' | 'paint' | 'editor' | 'calc' | 'recycle' };
@@ -24,7 +25,13 @@ export function desktopTarget(params: URLSearchParams, manifest: LabworkManifest
 	if (params.get('mode') === 'classic') return null;
 	const slug = params.get('open');
 	if (slug) {
-		if (manifest.projects.some((p) => p.slug === slug)) return { id: 'explorer', slug };
+		const project = manifest.projects.find((p) => p.slug === slug);
+		if (project) {
+			const lab = params.get('lab');
+			return lab && project.subLabs?.some((item) => item.id === lab)
+				? { id: 'explorer', slug, lab }
+				: { id: 'explorer', slug };
+		}
 		if (manifest.articles.some((a) => a.slug === slug)) return { id: 'reader', slug };
 	}
 	const id = desktopApps.find((app) => app === params.get('app'));
@@ -49,13 +56,6 @@ const appAliases: Record<App, string[]> = {
 	paint: ['画图', 'paint', '画板'],
 	traffic: ['流量', '统计', '访客', '联网', 'traffic', 'network', 'stats'],
 };
-
-const normalize = (text: string) =>
-	text
-		.normalize('NFKD')
-		.toLowerCase()
-		.replace(/\p{M}+/gu, '')
-		.trim();
 
 export function desktopSearchIndex(manifest: LabworkManifest, t: Translate) {
 	const program = t('程序', 'Program');
@@ -112,6 +112,7 @@ export function desktopSearchIndex(manifest: LabworkManifest, t: Translate) {
 			p.description.en,
 		],
 		})),
+		...makeLabEntries(manifest.projects, t),
 		...manifest.articles.map((a) => ({
 			target: { id: 'reader' as const, slug: a.slug },
 			text: a.title,
@@ -119,40 +120,9 @@ export function desktopSearchIndex(manifest: LabworkManifest, t: Translate) {
 			keywords: [a.slug, ...a.tags, a.description.zh, a.description.en],
 		})),
 	];
-	return entries.map((entry) => ({
-		...entry,
-		fields: [entry.text, ...entry.keywords].map(normalize),
-	}));
-}
-
-function matchScore(word: string, field: string, title: boolean) {
-	if (field === word) return title ? 12 : 10;
-	// Match short ASCII acronyms as token prefixes, so RED does not match "prepared".
-	if (/^[a-z]{1,3}$/.test(word))
-		return field.split(/[^a-z0-9]+/).some((token) => token.startsWith(word)) ? (title ? 8 : 4) : 0;
-	if (field.startsWith(word)) return title ? 8 : 5;
-	if (field.includes(word)) return title ? 6 : 3;
-	// Permit abbreviated program/file names, but not single-character fuzzy hits.
-	if (title && word.length >= 3) {
-		let start = 0;
-		for (const char of word) {
-			start = field.indexOf(char, start) + 1;
-			if (!start) return 0;
-		}
-		return 1;
-	}
-	return 0;
+	return entries;
 }
 
 export function searchDesktop(index: ReturnType<typeof desktopSearchIndex>, query: string) {
-	const words = normalize(query).split(/\s+/).filter(Boolean);
-	if (!words.length) return [];
-	return index
-		.flatMap((entry) => {
-			const scores = words.map((word) => Math.max(...entry.fields.map((f, i) => matchScore(word, f, i === 0))));
-			return scores.every(Boolean) ? [{ entry, score: scores.reduce((sum, value) => sum + value, 0) }] : [];
-		})
-		.sort((left, right) => right.score - left.score)
-		.slice(0, 8)
-		.map(({ entry }) => entry);
+	return rankSearch(index, query);
 }
