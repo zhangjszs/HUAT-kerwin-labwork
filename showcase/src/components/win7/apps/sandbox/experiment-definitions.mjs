@@ -55,7 +55,12 @@ export function solveMaze(walls, method, emit = () => {}) {
 		}
 		const r = row(current);
 		const c = column(current);
-		for (const [y, x] of [[r, c + 1], [r + 1, c], [r, c - 1], [r - 1, c]]) {
+		for (const [y, x] of [
+			[r, c + 1],
+			[r + 1, c],
+			[r, c - 1],
+			[r - 1, c],
+		]) {
 			const next = y * mazeWidth + x;
 			if (x < 0 || x >= mazeWidth || y < 0 || next >= mazeSize || walls.has(next) || explored.has(next)) continue;
 			const length = distance.get(current) + 1;
@@ -91,7 +96,9 @@ export function advanceRed(state, settings, random = Math.random) {
 }
 
 export function schedule(method, quantum, jobs = processes, emit = () => {}) {
-	const future = jobs.map((p, index) => ({ ...p, index, remaining: p.burst })).sort((a,b) => a.arrival - b.arrival || a.index - b.index);
+	const future = jobs
+		.map((p, index) => ({ ...p, index, remaining: p.burst }))
+		.sort((a, b) => a.arrival - b.arrival || a.index - b.index);
 	const queue = [];
 	const segments = [];
 	let time = 0;
@@ -101,14 +108,15 @@ export function schedule(method, quantum, jobs = processes, emit = () => {}) {
 	const enqueue = () => {
 		while (future[0]?.arrival <= time) queue.push(future.shift());
 	};
-	const frame = (label) => emit(label, {
-		time,
-		segments: segments.map((segment) => ({ ...segment })),
-		ready: queue.map((p) => p.id),
-		completed,
-		waiting: completed ? waiting / completed : 0,
-		turnaround: completed ? turnaround / completed : 0,
-	});
+	const frame = (label) =>
+		emit(label, {
+			time,
+			segments: segments.map((segment) => ({ ...segment })),
+			ready: queue.map((p) => p.id),
+			completed,
+			waiting: completed ? waiting / completed : 0,
+			turnaround: completed ? turnaround / completed : 0,
+		});
 	enqueue();
 	frame('initial');
 	while (future.length || queue.length) {
@@ -144,7 +152,7 @@ export const mazeDefinition = {
 	normalize(raw) {
 		if (!raw || !Array.isArray(raw.walls) || raw.walls.length > mazeSize - 2) throw new Error('Invalid walls');
 		return {
-			walls: [...new Set(raw.walls.map((i) => integer(i, 1, mazeSize - 2, 'wall')))].sort((a,b) => a-b),
+			walls: [...new Set(raw.walls.map((i) => integer(i, 1, mazeSize - 2, 'wall')))].sort((a, b) => a - b),
 			method: choice(raw.method, ['BFS', 'DFS', 'A*'], 'search method'),
 		};
 	},
@@ -185,10 +193,12 @@ export const scheduleDefinition = {
 	id: 'schedule',
 	version: '1.0.0',
 	normalize(raw) {
-		if (!raw || !Array.isArray(raw.jobs) || raw.jobs.length < 1 || raw.jobs.length > 8) throw new Error('Invalid process count');
+		if (!raw || !Array.isArray(raw.jobs) || raw.jobs.length < 1 || raw.jobs.length > 8)
+			throw new Error('Invalid process count');
 		const ids = new Set();
 		const jobs = raw.jobs.map((p) => {
-			if (!p || typeof p.id !== 'string' || !/^P[1-8]$/.test(p.id) || ids.has(p.id)) throw new Error('Invalid process ID');
+			if (!p || typeof p.id !== 'string' || !/^P[1-8]$/.test(p.id) || ids.has(p.id))
+				throw new Error('Invalid process ID');
 			ids.add(p.id);
 			return { id: p.id, arrival: integer(p.arrival, 0, 50, 'arrival'), burst: integer(p.burst, 1, 20, 'burst') };
 		});
@@ -203,9 +213,15 @@ export const scheduleDefinition = {
 	},
 };
 
-export function runMaze(input) { return runExperiment(mazeDefinition, input); }
-export function runRed(input) { return runExperiment(redDefinition, input); }
-export function runSchedule(input) { return runExperiment(scheduleDefinition, input); }
+export function runMaze(input) {
+	return runExperiment(mazeDefinition, input);
+}
+export function runRed(input) {
+	return runExperiment(redDefinition, input);
+}
+export function runSchedule(input) {
+	return runExperiment(scheduleDefinition, input);
+}
 
 export function parseJobs(text) {
 	const rows = text.trim().split(/\n+/);
@@ -213,6 +229,10 @@ export function parseJobs(text) {
 	return rows.map((row, i) => {
 		const match = row.trim().match(/^(\d+)\s*[,， ]\s*(\d+)$/);
 		if (!match) throw new Error('Expected arrival, burst');
-		return { id: 'P' + (i + 1), arrival: integer(Number(match[1]), 0, 50, 'arrival'), burst: integer(Number(match[2]), 1, 20, 'burst') };
+		return {
+			id: 'P' + (i + 1),
+			arrival: integer(Number(match[1]), 0, 50, 'arrival'),
+			burst: integer(Number(match[2]), 1, 20, 'burst'),
+		};
 	});
 }

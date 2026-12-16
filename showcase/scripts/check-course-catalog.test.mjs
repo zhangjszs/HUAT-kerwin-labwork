@@ -18,8 +18,14 @@ test('matches all 28 course roots and preserves catalog order independent of arc
 	const courses = groups.flatMap((group) => group.courses);
 	assert.equal(groups.length, 6);
 	assert.equal(courses.length, 28);
-	assert.deepEqual(courses.map((course) => course.id), roots);
-	assert.equal(courses.reduce((sum, course) => sum + course.labCount, 0), 127);
+	assert.deepEqual(
+		courses.map((course) => course.id),
+		roots
+	);
+	assert.equal(
+		courses.reduce((sum, course) => sum + course.labCount, 0),
+		127
+	);
 });
 
 test('uses repository root, not archive slug, for stable identity and legacy routes', () => {

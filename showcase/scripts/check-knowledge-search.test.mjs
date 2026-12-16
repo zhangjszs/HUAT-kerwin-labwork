@@ -31,7 +31,10 @@ test('does not match short ASCII acronyms inside unrelated words', () => {
 	assert.deepEqual(rankSearch([{ text: 'startup', keywords: [] }], 'ARP'), []);
 });
 test('exact titles rank ahead of matches only in keywords; result limit is stable', () => {
-	const corpus = [{ text: 'other', keywords: ['TCP'] }, { text: 'TCP', keywords: [] }];
+	const corpus = [
+		{ text: 'other', keywords: ['TCP'] },
+		{ text: 'TCP', keywords: [] },
+	];
 	assert.equal(rankSearch(corpus, 'tcp', 1)[0].text, 'TCP');
 	assert.deepEqual(rankSearch(corpus, ''), []);
 	assert.deepEqual(rankSearch(corpus, 'unrelated nonsense'), []);

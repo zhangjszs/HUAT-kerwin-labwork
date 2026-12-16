@@ -8,4 +8,7 @@ export type CoreExperiment = {
 	anchor: string;
 };
 export const coreExperiments: readonly CoreExperiment[];
-export function runCoreExperiment(id: string, input: unknown): ExperimentRun<unknown, Record<string, unknown>, Record<string, unknown>>;
+export function runCoreExperiment(
+	id: string,
+	input: unknown
+): ExperimentRun<unknown, Record<string, unknown>, Record<string, unknown>>;

@@ -53,18 +53,41 @@ export function ReplayControls({
 	return (
 		<section className="aero-lab-replay" aria-label={t('实验回放', 'Experiment replay')}>
 			<div className="aero-links">
-				<button type="button" onClick={() => seek(0)} disabled={cursor === 0 && !playing}>{t('回到起点', 'First')}</button>
-				<button type="button" onClick={() => seek(cursor - 1)} disabled={cursor === 0}>{t('上一步', 'Previous')}</button>
-				<button type="button" onClick={toggle} disabled={count < 2}>{playing ? t('暂停', 'Pause') : t('播放', 'Play')}</button>
-				<button type="button" onClick={() => seek(cursor + 1)} disabled={cursor >= count - 1}>{t('下一步', 'Next')}</button>
-				<button type="button" onClick={() => seek(count - 1)} disabled={cursor >= count - 1}>{t('最后一步', 'Last')}</button>
-				<button type="button" onClick={download}>{t('导出完整实验 JSON', 'Export full run JSON')}</button>
+				<button type="button" onClick={() => seek(0)} disabled={cursor === 0 && !playing}>
+					{t('回到起点', 'First')}
+				</button>
+				<button type="button" onClick={() => seek(cursor - 1)} disabled={cursor === 0}>
+					{t('上一步', 'Previous')}
+				</button>
+				<button type="button" onClick={toggle} disabled={count < 2}>
+					{playing ? t('暂停', 'Pause') : t('播放', 'Play')}
+				</button>
+				<button type="button" onClick={() => seek(cursor + 1)} disabled={cursor >= count - 1}>
+					{t('下一步', 'Next')}
+				</button>
+				<button type="button" onClick={() => seek(count - 1)} disabled={cursor >= count - 1}>
+					{t('最后一步', 'Last')}
+				</button>
+				<button type="button" onClick={download}>
+					{t('导出完整实验 JSON', 'Export full run JSON')}
+				</button>
 			</div>
 			<label>
-				{t('回放进度', 'Replay progress')} <output>{cursor}/{count - 1}</output>
-				<input type="range" min="0" max={count - 1} value={cursor} onChange={(event) => seek(event.target.valueAsNumber)} />
+				{t('回放进度', 'Replay progress')}{' '}
+				<output>
+					{cursor}/{count - 1}
+				</output>
+				<input
+					type="range"
+					min="0"
+					max={count - 1}
+					value={cursor}
+					onChange={(event) => seek(event.target.valueAsNumber)}
+				/>
 			</label>
-			<small>{t('事件', 'Event')}: {run.frames[cursor]?.label}</small>
+			<small>
+				{t('事件', 'Event')}: {run.frames[cursor]?.label}
+			</small>
 		</section>
 	);
 }

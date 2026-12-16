@@ -52,7 +52,13 @@ export const knowledgeAliases = {
 };
 
 export function normalizeSearch(value) {
-	return value.normalize('NFKC').normalize('NFKD').toLowerCase().replace(/\p{M}+/gu, '').trim().replace(/\s+/g, ' ');
+	return value
+		.normalize('NFKC')
+		.normalize('NFKD')
+		.toLowerCase()
+		.replace(/\p{M}+/gu, '')
+		.trim()
+		.replace(/\s+/g, ' ');
 }
 
 function fieldScore(word, field, title) {

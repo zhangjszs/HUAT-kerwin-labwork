@@ -133,14 +133,10 @@ export function filterEntry(entry: Entry, query: string, tech: string, lang: Loc
 		entry.item.description.en,
 		...entry.item.tags,
 		...entryTech(entry),
-		...(entry.kind === 'project'
-			? [entry.item.courseTitle.zh, entry.item.courseTitle.en, ...entry.item.keywords]
-			: []),
+		...(entry.kind === 'project' ? [entry.item.courseTitle.zh, entry.item.courseTitle.en, ...entry.item.keywords] : []),
 	];
 	if (!query.trim()) return true;
 	const course = { text: entry.item.title, keywords };
-	const labs = entry.kind === 'project'
-		? makeLabEntries([entry.item], (zh, en) => (lang === 'zh' ? zh : en))
-		: [];
+	const labs = entry.kind === 'project' ? makeLabEntries([entry.item], (zh, en) => (lang === 'zh' ? zh : en)) : [];
 	return rankSearch([course, ...labs], query, 1).length > 0;
 }

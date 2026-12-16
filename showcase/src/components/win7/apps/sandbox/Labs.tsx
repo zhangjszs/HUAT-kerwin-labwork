@@ -1,9 +1,19 @@
 import { useMemo, useState } from 'react';
 import type { Translate } from '../../model';
 import {
-	capacity, defaultWalls, initialRed, mazeSize, mazeWidth, processes, service,
-	runMaze, runRed, runSchedule, parseJobs,
-	type Scheduling, type Search,
+	capacity,
+	defaultWalls,
+	initialRed,
+	mazeSize,
+	mazeWidth,
+	processes,
+	service,
+	runMaze,
+	runRed,
+	runSchedule,
+	parseJobs,
+	type Scheduling,
+	type Search,
 } from './experiment-definitions.mjs';
 import { ReplayControls, useReplay } from './ReplayControls';
 
@@ -82,8 +92,8 @@ export function MazeLab({ t, active }: { t: Translate; active: boolean }) {
 						{replay.cursor < (run?.frames.length ?? 1) - 1
 							? t('搜索进行中', 'Search in progress')
 							: result.path.length
-							? t(`路径：${result.path.length - 1} 步`, `Path: ${result.path.length - 1} steps`)
-							: t('无可达路径', 'No path found')}
+								? t(`路径：${result.path.length - 1} 步`, `Path: ${result.path.length - 1} steps`)
+								: t('无可达路径', 'No path found')}
 						{' · '}
 						{t(`探索节点：${result.explored.length}`, `Explored nodes: ${result.explored.length}`)}
 					</>
@@ -136,12 +146,28 @@ export function RedLab({ t, active }: { t: Translate; active: boolean }) {
 				))}
 			</div>
 			<div className="aero-lab-sliders">
-				<label>{t('随机种子', 'Random seed')}
-					<input type="number" min="0" max="4294967295" value={seed}
-						onChange={(event) => { const n = event.target.valueAsNumber; if (Number.isInteger(n) && n >= 0 && n <= 4294967295) setSeed(n); }} />
+				<label>
+					{t('随机种子', 'Random seed')}
+					<input
+						type="number"
+						min="0"
+						max="4294967295"
+						value={seed}
+						onChange={(event) => {
+							const n = event.target.valueAsNumber;
+							if (Number.isInteger(n) && n >= 0 && n <= 4294967295) setSeed(n);
+						}}
+					/>
 				</label>
-				<label>{t('模拟步数', 'Simulation steps')} <output>{steps}</output>
-					<input type="range" min="1" max="200" value={steps} onChange={(event) => setSteps(event.target.valueAsNumber)} />
+				<label>
+					{t('模拟步数', 'Simulation steps')} <output>{steps}</output>
+					<input
+						type="range"
+						min="1"
+						max="200"
+						value={steps}
+						onChange={(event) => setSteps(event.target.valueAsNumber)}
+					/>
 				</label>
 			</div>
 			<div className="aero-lab-queue">
@@ -232,15 +258,28 @@ export function SchedulerLab({ t, active }: { t: Translate; active: boolean }) {
 					'Compare completion order and waiting times for the same processes.'
 				)}
 			</p>
-			<form className="aero-lab-input" onSubmit={(event) => {
-				event.preventDefault();
-				try { setJobs(parseJobs(draft)); setError(false); } catch { setError(true); }
-			}}>
-				<label>{t('每行：到达时间, 运行时间（1–8 个进程）', 'One row: arrival, burst (1–8 processes)')}
+			<form
+				className="aero-lab-input"
+				onSubmit={(event) => {
+					event.preventDefault();
+					try {
+						setJobs(parseJobs(draft));
+						setError(false);
+					} catch {
+						setError(true);
+					}
+				}}
+			>
+				<label>
+					{t('每行：到达时间, 运行时间（1–8 个进程）', 'One row: arrival, burst (1–8 processes)')}
 					<textarea rows={4} value={draft} maxLength={200} onChange={(event) => setDraft(event.target.value)} />
 				</label>
 				<button type="submit">{t('应用进程参数', 'Apply processes')}</button>
-				{error && <p role="alert">{t('输入无效：到达 0–50，运行 1–20，均为整数。', 'Invalid input: integer arrival 0–50, burst 1–20.')}</p>}
+				{error && (
+					<p role="alert">
+						{t('输入无效：到达 0–50，运行 1–20，均为整数。', 'Invalid input: integer arrival 0–50, burst 1–20.')}
+					</p>
+				)}
 			</form>
 			<ul className="aero-lab-processes" aria-label={t('进程（到达/运行）', 'Processes (arrival/burst)')}>
 				{jobs.map((p, i) => (
@@ -264,7 +303,11 @@ export function SchedulerLab({ t, active }: { t: Translate; active: boolean }) {
 				</label>
 			)}
 			<div className="aero-lab-timeline">
-				<svg viewBox={`0 0 ${totalTime * 28 + 12} 57`} role="img" aria-label={t('进程调度甘特图', 'Scheduling Gantt chart')}>
+				<svg
+					viewBox={`0 0 ${totalTime * 28 + 12} 57`}
+					role="img"
+					aria-label={t('进程调度甘特图', 'Scheduling Gantt chart')}
+				>
 					{segments.map(({ id, start, end }) => (
 						<g key={start}>
 							<title>
@@ -296,7 +339,8 @@ export function SchedulerLab({ t, active }: { t: Translate; active: boolean }) {
 				</svg>
 			</div>
 			<p role="status">
-				{t('已完成', 'Completed')}: {completed}/{jobs.length} · {t('时刻', 'Time')}: {time} · {t('已完成进程平均等待时间', 'Completed jobs mean waiting time')}: <strong>{waiting.toFixed(2)}</strong>
+				{t('已完成', 'Completed')}: {completed}/{jobs.length} · {t('时刻', 'Time')}: {time} ·{' '}
+				{t('已完成进程平均等待时间', 'Completed jobs mean waiting time')}: <strong>{waiting.toFixed(2)}</strong>
 				{' · '}
 				{t('已完成进程平均周转时间', 'Completed jobs mean turnaround time')}: <strong>{turnaround.toFixed(2)}</strong>
 			</p>

@@ -19,5 +19,9 @@ export function runExperiment<I, S, R>(
 	rawInput: unknown
 ): ExperimentRun<I, S, R>;
 export function serializeRun(run: ExperimentRun<unknown, unknown, unknown>): string;
-export function replayCursor(cursor: number, count: number, action: 'first' | 'previous' | 'next' | 'last' | 'clamp'): number;
+export function replayCursor(
+	cursor: number,
+	count: number,
+	action: 'first' | 'previous' | 'next' | 'last' | 'clamp'
+): number;
 export function seededRandom(seed: number): () => number;

@@ -6,119 +6,280 @@ import { coreExperiments } from '../../components/win7/apps/sandbox/core408.mjs'
 
 const graph = buildKnowledgeGraph(await buildLabworkManifest(), coreExperiments);
 const kinds: Record<GraphKind, string> = {
-	course: '课程 / Course', archive: '归档子实验 / Archive', concept: '知识点 / Concept',
-	simulation: '互动模拟 / Simulation', article: '专题 / Article', engineering: '工程项目 / Engineering',
+	course: '课程 / Course',
+	archive: '归档子实验 / Archive',
+	concept: '知识点 / Concept',
+	simulation: '互动模拟 / Simulation',
+	article: '专题 / Article',
+	engineering: '工程项目 / Engineering',
 };
-const labels: Record<string,string> = {
-	contains: '包含', teaches: '教学模拟', covers: '覆盖知识点', documents: '专题记录',
-	'demonstrated-by': '互动演示', 'documented-by': '档案证据',
-	prerequisite: '先修关系', related: '相关概念', 'learning-transfer': '学习迁移（非实现证明）',
+const labels: Record<string, string> = {
+	contains: '包含',
+	teaches: '教学模拟',
+	covers: '覆盖知识点',
+	documents: '专题记录',
+	'demonstrated-by': '互动演示',
+	'documented-by': '档案证据',
+	prerequisite: '先修关系',
+	related: '相关概念',
+	'learning-transfer': '学习迁移（非实现证明）',
 };
-const courses = graph.nodes.filter(n=>n.kind==='course');
-const ordered = ['concept','course','simulation','archive','article','engineering'] as GraphKind[];
+const courses = graph.nodes.filter((n) => n.kind === 'course');
+const ordered = ['concept', 'course', 'simulation', 'archive', 'article', 'engineering'] as GraphKind[];
 ---
+
 <BaseLayout title="知识图谱 | HUAT Labwork" description="课程、知识点、互动实验、历史档案与工程项目的可导航关系。">
 	<main class="wrapper knowledge-page">
 		<header>
 			<h1>计算机知识图谱 / Knowledge graph</h1>
-			<p>选择节点查看一跳关系，沿先修关系复习，进入互动模拟或原始档案。工程项目关联表示学习迁移，不等同于源码实现或运行验收。</p>
-			<p>{graph.nodes.length} nodes · {graph.edges.length} relations · <a href="/knowledge/graph.json">JSON 数据 / Graph JSON</a></p>
+			<p>
+				选择节点查看一跳关系，沿先修关系复习，进入互动模拟或原始档案。工程项目关联表示学习迁移，不等同于源码实现或运行验收。
+			</p>
+			<p>
+				{graph.nodes.length} nodes · {graph.edges.length} relations · <a href="/knowledge/graph.json"
+					>JSON 数据 / Graph JSON</a>
+			</p>
 		</header>
 		<nav aria-label="节点类型 / Node types" class="knowledge-stats">
-			{ordered.map(kind=><a href={'#group-'+kind}>{kinds[kind]} <strong>{graph.nodes.filter(n=>n.kind===kind).length}</strong></a>)}
+			{
+				ordered.map((kind) => (
+					<a href={'#group-' + kind}>
+						{kinds[kind]} <strong>{graph.nodes.filter((n) => n.kind === kind).length}</strong>
+					</a>
+				))
+			}
 		</nav>
 		<div class="knowledge-filter">
 			<label>关键词 / Search <input id="kg-query" type="search" placeholder="LRU / 页面置换" /></label>
-			<label>课程 / Course <select id="kg-course"><option value="">全部 / All</option>{courses.map(c=><option value={c.course}>{c.title}</option>)}</select></label>
+			<label
+				>课程 / Course <select id="kg-course"
+					><option value="">全部 / All</option>{courses.map((c) => <option value={c.course}>{c.title}</option>)}</select
+				></label
+			>
 			<button id="kg-reset" type="button">清除 / Clear</button>
 			<output id="kg-count" aria-live="polite">{graph.nodes.length} nodes</output>
 		</div>
-		{ordered.map(kind=>(
-			<section id={'group-'+kind} class="knowledge-group">
-				<h2>{kinds[kind]}</h2>
-				{graph.nodes.filter(n=>n.kind===kind).map(node=>{
-					const neighbors=graphNeighbors(graph,node.id);
-					return (
-						<details id={node.id} class="knowledge-node" data-course={node.course} data-search={[node.title,node.en,node.id,...node.aliases].join(' ')}>
-							<summary><strong>{node.title}</strong>{node.en && <small lang="en">{node.en}</small>}<span>{neighbors.length} links</span></summary>
-							{node.aliases.length>0&&<p class="knowledge-alias">{node.aliases.join(' · ')}</p>}
-							{node.kind!=='concept'&&<p><a href={node.url}>打开资源 / Open resource</a>{node.evidence&&<> · <a href={node.evidence}>公开出处 / Provenance</a></>}</p>}
-							<div class="knowledge-neighborhood">
-								<div class="knowledge-center">{node.title}</div>
-								<ul>{neighbors.map(({edge,node:other,direction})=>(
-									<li>
-										<span class="knowledge-relation">{direction==='in'?'←':'→'} {labels[edge.type]??edge.type}</span>
-										<a href={'#'+encodeURIComponent(other.id)}>{other.title}</a>
-										<small>{kinds[other.kind]}</small>
-										{edge.note&&<p>{edge.note}</p>}
-									</li>
-								))}</ul>
-							</div>
-						</details>
-					);
-				})}
-			</section>
-		))}
+		{
+			ordered.map((kind) => (
+				<section id={'group-' + kind} class="knowledge-group">
+					<h2>{kinds[kind]}</h2>
+					{graph.nodes
+						.filter((n) => n.kind === kind)
+						.map((node) => {
+							const neighbors = graphNeighbors(graph, node.id);
+							return (
+								<details
+									id={node.id}
+									class="knowledge-node"
+									data-course={node.course}
+									data-search={[node.title, node.en, node.id, ...node.aliases].join(' ')}
+								>
+									<summary>
+										<strong>{node.title}</strong>
+										{node.en && <small lang="en">{node.en}</small>}
+										<span>{neighbors.length} links</span>
+									</summary>
+									{node.aliases.length > 0 && <p class="knowledge-alias">{node.aliases.join(' · ')}</p>}
+									{node.kind !== 'concept' && (
+										<p>
+											<a href={node.url}>打开资源 / Open resource</a>
+											{node.evidence && (
+												<>
+													{' '}
+													· <a href={node.evidence}>公开出处 / Provenance</a>
+												</>
+											)}
+										</p>
+									)}
+									<div class="knowledge-neighborhood">
+										<div class="knowledge-center">{node.title}</div>
+										<ul>
+											{neighbors.map(({ edge, node: other, direction }) => (
+												<li>
+													<span class="knowledge-relation">
+														{direction === 'in' ? '←' : '→'} {labels[edge.type] ?? edge.type}
+													</span>
+													<a href={'#' + encodeURIComponent(other.id)}>{other.title}</a>
+													<small>{kinds[other.kind]}</small>
+													{edge.note && <p>{edge.note}</p>}
+												</li>
+											))}
+										</ul>
+									</div>
+								</details>
+							);
+						})}
+				</section>
+			))
+		}
 	</main>
 </BaseLayout>
 <script>
 	import { normalizeSearch } from '../../lib/knowledge-search.mjs';
-	const query=document.querySelector<HTMLInputElement>('#kg-query');
-	const course=document.querySelector<HTMLSelectElement>('#kg-course');
-	const count=document.querySelector<HTMLOutputElement>('#kg-count');
-	const nodes=[...document.querySelectorAll<HTMLDetailsElement>('.knowledge-node')];
+	const query = document.querySelector<HTMLInputElement>('#kg-query');
+	const course = document.querySelector<HTMLSelectElement>('#kg-course');
+	const count = document.querySelector<HTMLOutputElement>('#kg-count');
+	const nodes = [...document.querySelectorAll<HTMLDetailsElement>('.knowledge-node')];
 	function filter() {
-		const words=normalizeSearch(query?.value??'').split(/\s+/).filter(Boolean);
-		let visible=0;
-		for(const node of nodes) {
-			const text=normalizeSearch(node.dataset.search??'');
-			node.hidden=!(words.every(word=>text.includes(word))&&(!course?.value||node.dataset.course===course.value));
-			if(!node.hidden)visible++;
+		const words = normalizeSearch(query?.value ?? '')
+			.split(/\s+/)
+			.filter(Boolean);
+		let visible = 0;
+		for (const node of nodes) {
+			const text = normalizeSearch(node.dataset.search ?? '');
+			node.hidden = !(
+				words.every((word) => text.includes(word)) &&
+				(!course?.value || node.dataset.course === course.value)
+			);
+			if (!node.hidden) visible++;
 		}
-		if(count)count.value=visible+' nodes';
+		if (count) count.value = visible + ' nodes';
 	}
 	function reveal() {
-		let id:string;
-		try{id=decodeURIComponent(location.hash.slice(1));}catch{return;}
-		const target=document.getElementById(id);
-		if(!(target instanceof HTMLDetailsElement))return;
-		if(target.hidden){if(query)query.value='';if(course)course.value='';filter();}
-		target.open=true;
-		target.scrollIntoView({block:'start'});
+		let id: string;
+		try {
+			id = decodeURIComponent(location.hash.slice(1));
+		} catch {
+			return;
+		}
+		const target = document.getElementById(id);
+		if (!(target instanceof HTMLDetailsElement)) return;
+		if (target.hidden) {
+			if (query) query.value = '';
+			if (course) course.value = '';
+			filter();
+		}
+		target.open = true;
+		target.scrollIntoView({ block: 'start' });
 	}
-	query?.addEventListener('input',filter);
-	course?.addEventListener('change',filter);
-	document.querySelector('#kg-reset')?.addEventListener('click',()=>{if(query)query.value='';if(course)course.value='';filter();});
-	window.addEventListener('hashchange',reveal);
-	document.querySelector('.knowledge-page')?.addEventListener('click',event=>{
-		const link=event.target instanceof Element?event.target.closest('a'):null;
-		if(link?.hash && link.pathname===location.pathname && link.hash===location.hash)reveal();
+	query?.addEventListener('input', filter);
+	course?.addEventListener('change', filter);
+	document.querySelector('#kg-reset')?.addEventListener('click', () => {
+		if (query) query.value = '';
+		if (course) course.value = '';
+		filter();
+	});
+	window.addEventListener('hashchange', reveal);
+	document.querySelector('.knowledge-page')?.addEventListener('click', (event) => {
+		const link = event.target instanceof Element ? event.target.closest('a') : null;
+		if (link?.hash && link.pathname === location.pathname && link.hash === location.hash) reveal();
 	});
 	reveal();
 </script>
 <style>
-	.knowledge-page{padding-block:2rem 5rem;}
-	.knowledge-page header p{max-width:70ch;line-height:1.7;}
-	.knowledge-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.5rem;margin-block:1.5rem;}
-	.knowledge-stats a,.knowledge-node,.knowledge-filter{border:1px solid var(--lab-line);background:var(--lab-surface);padding:.75rem;}
-	.knowledge-stats a{display:grid;gap:.3rem;}
-	.knowledge-stats strong{font-size:1.5rem;}
-	.knowledge-filter{display:flex;flex-wrap:wrap;gap:.75rem;align-items:end;}
-	.knowledge-filter label{display:grid;gap:.2rem;min-width:0;}
-	.knowledge-filter input,.knowledge-filter select{max-width:100%;min-height:2rem;}
-	.knowledge-group{margin-block:2rem;scroll-margin-top:5rem;}
-	.knowledge-node{margin-block:.35rem;scroll-margin-top:5rem;}
-	.knowledge-node summary{cursor:pointer;line-height:1.6;}
-	.knowledge-node summary small{margin-inline:.5rem;color:var(--lab-muted);}
-	.knowledge-node summary span{margin-inline:.5rem;font-size:.8rem;color:var(--lab-muted);}
-	.knowledge-alias{color:var(--lab-muted);overflow-wrap:anywhere;}
-	.knowledge-neighborhood{display:grid;grid-template-columns:minmax(8rem,1fr) minmax(0,3fr);gap:1rem;align-items:center;margin-block:.8rem;}
-	.knowledge-center{padding:.75rem;border:2px solid var(--lab-accent);overflow-wrap:anywhere;}
-	.knowledge-neighborhood ul{list-style:none;padding-inline-start:1rem;border-inline-start:1px solid var(--lab-line);display:grid;gap:.45rem;}
-	.knowledge-neighborhood li{padding:.5rem;border:1px solid var(--lab-line);overflow-wrap:anywhere;}
-	.knowledge-neighborhood li a,.knowledge-neighborhood li small{display:block;}
-	.knowledge-relation{font-size:.8rem;color:var(--lab-muted);}
-	.knowledge-neighborhood li p{font-size:.85rem;margin:.25rem 0;}
-	.knowledge-node[hidden]{display:none;}
-	@media(max-width:40rem){.knowledge-neighborhood{grid-template-columns:1fr;}.knowledge-filter{display:grid;}}
+	.knowledge-page {
+		padding-block: 2rem 5rem;
+	}
+	.knowledge-page header p {
+		max-width: 70ch;
+		line-height: 1.7;
+	}
+	.knowledge-stats {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+		gap: 0.5rem;
+		margin-block: 1.5rem;
+	}
+	.knowledge-stats a,
+	.knowledge-node,
+	.knowledge-filter {
+		border: 1px solid var(--lab-line);
+		background: var(--lab-surface);
+		padding: 0.75rem;
+	}
+	.knowledge-stats a {
+		display: grid;
+		gap: 0.3rem;
+	}
+	.knowledge-stats strong {
+		font-size: 1.5rem;
+	}
+	.knowledge-filter {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		align-items: end;
+	}
+	.knowledge-filter label {
+		display: grid;
+		gap: 0.2rem;
+		min-width: 0;
+	}
+	.knowledge-filter input,
+	.knowledge-filter select {
+		max-width: 100%;
+		min-height: 2rem;
+	}
+	.knowledge-group {
+		margin-block: 2rem;
+		scroll-margin-top: 5rem;
+	}
+	.knowledge-node {
+		margin-block: 0.35rem;
+		scroll-margin-top: 5rem;
+	}
+	.knowledge-node summary {
+		cursor: pointer;
+		line-height: 1.6;
+	}
+	.knowledge-node summary small {
+		margin-inline: 0.5rem;
+		color: var(--lab-muted);
+	}
+	.knowledge-node summary span {
+		margin-inline: 0.5rem;
+		font-size: 0.8rem;
+		color: var(--lab-muted);
+	}
+	.knowledge-alias {
+		color: var(--lab-muted);
+		overflow-wrap: anywhere;
+	}
+	.knowledge-neighborhood {
+		display: grid;
+		grid-template-columns: minmax(8rem, 1fr) minmax(0, 3fr);
+		gap: 1rem;
+		align-items: center;
+		margin-block: 0.8rem;
+	}
+	.knowledge-center {
+		padding: 0.75rem;
+		border: 2px solid var(--lab-accent);
+		overflow-wrap: anywhere;
+	}
+	.knowledge-neighborhood ul {
+		list-style: none;
+		padding-inline-start: 1rem;
+		border-inline-start: 1px solid var(--lab-line);
+		display: grid;
+		gap: 0.45rem;
+	}
+	.knowledge-neighborhood li {
+		padding: 0.5rem;
+		border: 1px solid var(--lab-line);
+		overflow-wrap: anywhere;
+	}
+	.knowledge-neighborhood li a,
+	.knowledge-neighborhood li small {
+		display: block;
+	}
+	.knowledge-relation {
+		font-size: 0.8rem;
+		color: var(--lab-muted);
+	}
+	.knowledge-neighborhood li p {
+		font-size: 0.85rem;
+		margin: 0.25rem 0;
+	}
+	.knowledge-node[hidden] {
+		display: none;
+	}
+	@media (max-width: 40rem) {
+		.knowledge-neighborhood {
+			grid-template-columns: 1fr;
+		}
+		.knowledge-filter {
+			display: grid;
+		}
+	}
 </style>

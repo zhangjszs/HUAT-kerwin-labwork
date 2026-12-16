@@ -110,11 +110,16 @@ export default function SandboxApp({
 							) : i === 2 ? (
 								<SchedulerLab t={t} active={visible && i === tab && !reader} />
 							) : (
-								<Core408Lab t={t} active={visible && i === tab && !reader} selection={selection?.tab === 'core408' ? selection : null} />
+								<Core408Lab
+									t={t}
+									active={visible && i === tab && !reader}
+									selection={selection?.tab === 'core408' ? selection : null}
+								/>
 							)}
 						</div>
 					)}
-					{i === tab && i !== 3 &&
+					{i === tab &&
+						i !== 3 &&
 						(reader ? (
 							<div className="aero-lab-reader">
 								<div className="aero-links">

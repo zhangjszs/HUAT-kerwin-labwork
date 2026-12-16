@@ -8,7 +8,14 @@ export type MazeState = { current: number | null; explored: number[]; frontier: 
 export type MazeResult = { path: number[]; explored: number[] };
 export type RedSettings = { rate: number; min: number; max: number; probability: number };
 export type RedInput = RedSettings & { seed: number; steps: number };
-export type RedState = { depth: number; avg: number; accepted: number; early: number; congestion: number; tail: number };
+export type RedState = {
+	depth: number;
+	avg: number;
+	accepted: number;
+	early: number;
+	congestion: number;
+	tail: number;
+};
 export type ScheduleInput = { method: Scheduling; quantum: number; jobs: Job[] };
 export type ScheduleResult = { segments: Segment[]; time: number; waiting: number; turnaround: number };
 export type ScheduleState = ScheduleResult & { ready: string[]; completed: number };
@@ -20,9 +27,18 @@ export const service: number;
 export const initialQueue: RedState;
 export const initialRed: RedSettings;
 export const processes: Job[];
-export function solveMaze(walls: ReadonlySet<number>, method: Search, emit?: (label: string, state: MazeState) => void): { path: number[]; explored: Set<number> };
+export function solveMaze(
+	walls: ReadonlySet<number>,
+	method: Search,
+	emit?: (label: string, state: MazeState) => void
+): { path: number[]; explored: Set<number> };
 export function advanceRed(state: RedState, settings: RedSettings, random?: () => number): RedState;
-export function schedule(method: Scheduling, quantum: number, jobs?: readonly Job[], emit?: (label: string, state: ScheduleState) => void): ScheduleResult;
+export function schedule(
+	method: Scheduling,
+	quantum: number,
+	jobs?: readonly Job[],
+	emit?: (label: string, state: ScheduleState) => void
+): ScheduleResult;
 export const mazeDefinition: ExperimentDefinition<MazeInput, MazeState, MazeResult>;
 export const redDefinition: ExperimentDefinition<RedInput, RedState, RedState>;
 export const scheduleDefinition: ExperimentDefinition<ScheduleInput, ScheduleState, ScheduleResult>;

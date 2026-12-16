@@ -23,7 +23,10 @@ for (const project of manifest.projects) {
 		const expected = project.slug + ':' + lab.id;
 		assert.ok(html.includes('id="lab-' + lab.id + '"'), 'Missing anchor: ' + expected);
 		const query = project.courseTitle.zh + ' ' + lab.title;
-		assert.ok(rankSearch(entries, query).some((entry) => key(entry) === expected), query + ' → ' + expected);
+		assert.ok(
+			rankSearch(entries, query).some((entry) => key(entry) === expected),
+			query + ' → ' + expected
+		);
 		count++;
 	}
 }
@@ -32,10 +35,16 @@ for (const [id, aliases] of Object.entries(knowledgeAliases)) {
 	const project = manifest.projects.find((item) => id.startsWith(item.courseId + ':'));
 	assert.ok(project, id);
 	const lab = id.slice(project.courseId.length + 1);
-	assert.ok(project.subLabs?.some((item) => item.id === lab), id);
+	assert.ok(
+		project.subLabs?.some((item) => item.id === lab),
+		id
+	);
 	for (const alias of aliases) {
 		const query = project.courseTitle.zh + ' ' + alias;
-		assert.ok(rankSearch(entries, query).some((entry) => key(entry) === project.slug + ':' + lab), query);
+		assert.ok(
+			rankSearch(entries, query).some((entry) => key(entry) === project.slug + ':' + lab),
+			query
+		);
 		aliasCases++;
 	}
 }
@@ -55,7 +64,10 @@ const independentCases = [
 	['会话管理', 'huatjavaweblab:session-cart'],
 ];
 for (const [query, expected] of independentCases) {
-	assert.ok(rankSearch(entries, query).some((entry) => key(entry) === expected), query + ' → ' + expected);
+	assert.ok(
+		rankSearch(entries, query).some((entry) => key(entry) === expected),
+		query + ' → ' + expected
+	);
 }
 assert.deepEqual(rankSearch(entries, 'zzzz-not-a-real-course-823719'), []);
 console.log(`额外非限定查询 ${independentCases.length} 条，空结果回归 1 条。`);

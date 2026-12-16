@@ -17,7 +17,10 @@ function ValueView({ value }: { value: unknown }) {
 			return (
 				<div className="aero-core408-cells">
 					{value.map((item, index) => (
-						<span key={index}><small>{index}</small><code>{JSON.stringify(item)}</code></span>
+						<span key={index}>
+							<small>{index}</small>
+							<code>{JSON.stringify(item)}</code>
+						</span>
 					))}
 				</div>
 			);
@@ -25,7 +28,10 @@ function ValueView({ value }: { value: unknown }) {
 		return (
 			<div className="aero-core408-rows">
 				{value.map((item, index) => (
-					<div key={index}><small>{index}</small><ValueView value={item} /></div>
+					<div key={index}>
+						<small>{index}</small>
+						<ValueView value={item} />
+					</div>
 				))}
 			</div>
 		);
@@ -34,7 +40,12 @@ function ValueView({ value }: { value: unknown }) {
 		return (
 			<dl>
 				{Object.entries(value).map(([key, item]) => (
-					<div key={key}><dt>{key}</dt><dd><ValueView value={item} /></dd></div>
+					<div key={key}>
+						<dt>{key}</dt>
+						<dd>
+							<ValueView value={item} />
+						</dd>
+					</div>
 				))}
 			</dl>
 		);
@@ -51,29 +62,92 @@ function ExperimentPanel({ experiment, active, t }: { experiment: CoreExperiment
 	return (
 		<>
 			<h3>{t(experiment.zh, experiment.en)}</h3>
-			<p>{t('教学算法模拟，不代表原始课程程序已复现。修改 JSON 参数后执行；结果与轨迹可导出。', 'Teaching simulation, not a reproduction of archived code. Edit JSON input, run, and export the trace.')}</p>
-			<form className="aero-lab-input" onSubmit={(event) => {
-				event.preventDefault();
-				try { setRun(runCoreExperiment(experiment.id, JSON.parse(input))); setError(''); }
-				catch (err) { setError(err instanceof Error ? err.message : 'Invalid input'); }
-			}}>
-				<label>{t('输入参数（JSON）', 'Input parameters (JSON)')}
-					<textarea rows={8} maxLength={12000} spellCheck={false} value={input} onChange={(event) => setInput(event.target.value)} />
+			<p>
+				{t(
+					'教学算法模拟，不代表原始课程程序已复现。修改 JSON 参数后执行；结果与轨迹可导出。',
+					'Teaching simulation, not a reproduction of archived code. Edit JSON input, run, and export the trace.'
+				)}
+			</p>
+			<form
+				className="aero-lab-input"
+				onSubmit={(event) => {
+					event.preventDefault();
+					try {
+						setRun(runCoreExperiment(experiment.id, JSON.parse(input)));
+						setError('');
+					} catch (err) {
+						setError(err instanceof Error ? err.message : 'Invalid input');
+					}
+				}}
+			>
+				<label>
+					{t('输入参数（JSON）', 'Input parameters (JSON)')}
+					<textarea
+						rows={8}
+						maxLength={12000}
+						spellCheck={false}
+						value={input}
+						onChange={(event) => setInput(event.target.value)}
+					/>
 				</label>
 				<div className="aero-links">
 					<button type="submit">{t('执行实验', 'Run experiment')}</button>
-					<button type="button" onClick={() => { setInput(JSON.stringify(experiment.defaults, null, 2)); setRun(runCoreExperiment(experiment.id, experiment.defaults)); setError(''); }}>{t('恢复示例', 'Restore example')}</button>
+					<button
+						type="button"
+						onClick={() => {
+							setInput(JSON.stringify(experiment.defaults, null, 2));
+							setRun(runCoreExperiment(experiment.id, experiment.defaults));
+							setError('');
+						}}
+					>
+						{t('恢复示例', 'Restore example')}
+					</button>
 				</div>
-				{error && <p role="alert">{t('输入未通过校验；保留上一次有效运行。', 'Input rejected; previous valid run retained.')} {error}</p>}
+				{error && (
+					<p role="alert">
+						{t('输入未通过校验；保留上一次有效运行。', 'Input rejected; previous valid run retained.')} {error}
+					</p>
+				)}
 			</form>
 			<ReplayControls run={run} replay={replay} t={t} />
 			<section className="aero-core408-state" aria-label={t('当前状态', 'Current state')}>
 				<h4>{t('当前状态', 'Current state')}</h4>
-				<dl>{Object.entries(frame.state).map(([key, value]) => <div key={key}><dt>{key}</dt><dd><ValueView value={value} /></dd></div>)}</dl>
-				{replay.cursor === run.frames.length - 1 && <><h4>{t('最终结果', 'Final result')}</h4><dl>{Object.entries(run.result).map(([key,value]) => <div key={key}><dt>{key}</dt><dd><ValueView value={value} /></dd></div>)}</dl></>}
+				<dl>
+					{Object.entries(frame.state).map(([key, value]) => (
+						<div key={key}>
+							<dt>{key}</dt>
+							<dd>
+								<ValueView value={value} />
+							</dd>
+						</div>
+					))}
+				</dl>
+				{replay.cursor === run.frames.length - 1 && (
+					<>
+						<h4>{t('最终结果', 'Final result')}</h4>
+						<dl>
+							{Object.entries(run.result).map(([key, value]) => (
+								<div key={key}>
+									<dt>{key}</dt>
+									<dd>
+										<ValueView value={value} />
+									</dd>
+								</div>
+							))}
+						</dl>
+					</>
+				)}
 			</section>
-			<a href={'/knowledge/#' + encodeURIComponent('simulation:' + experiment.id)}>{t('查看知识关联', 'Knowledge links')}</a>
-			<a href={'/projects/' + experiment.course + '/' + (experiment.anchor ? '#lab-' + experiment.anchor : '')} target="_blank" rel="noopener noreferrer">{t('查看相关课程档案', 'Related course archive')}</a>
+			<a href={'/knowledge/#' + encodeURIComponent('simulation:' + experiment.id)}>
+				{t('查看知识关联', 'Knowledge links')}
+			</a>
+			<a
+				href={'/projects/' + experiment.course + '/' + (experiment.anchor ? '#lab-' + experiment.anchor : '')}
+				target="_blank"
+				rel="noopener noreferrer"
+			>
+				{t('查看相关课程档案', 'Related course archive')}
+			</a>
 		</>
 	);
 }
@@ -98,9 +172,20 @@ export default function Core408Lab({
 	const experiment = coreExperiments.find((item) => item.id === picked) ?? coreExperiments[0];
 	return (
 		<div className="aero-core408">
-			<label>{t('课程实验', 'Course experiment')}
+			<label>
+				{t('课程实验', 'Course experiment')}
 				<select value={experiment.id} onChange={(event) => setPicked(event.target.value)}>
-					{courses.map(([id,zh,en]) => <optgroup key={id} label={t(zh,en)}>{coreExperiments.filter((item) => item.course === id).map((item) => <option key={item.id} value={item.id}>{t(item.zh,item.en)}</option>)}</optgroup>)}
+					{courses.map(([id, zh, en]) => (
+						<optgroup key={id} label={t(zh, en)}>
+							{coreExperiments
+								.filter((item) => item.course === id)
+								.map((item) => (
+									<option key={item.id} value={item.id}>
+										{t(item.zh, item.en)}
+									</option>
+								))}
+						</optgroup>
+					))}
 				</select>
 			</label>
 			<ExperimentPanel key={experiment.id} experiment={experiment} active={active} t={t} />

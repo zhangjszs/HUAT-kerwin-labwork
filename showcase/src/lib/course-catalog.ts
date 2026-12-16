@@ -11,8 +11,16 @@ export const courseGroups: Group[] = [
 		title: { zh: '计算机基础', en: 'Computer science foundations' },
 		courses: [
 			{ path: 'data-structures', title: { zh: '数据结构', en: 'Data structures' }, kind: 'lab' },
-			{ path: 'data-structures-course-design', title: { zh: '数据结构课设', en: 'Data structures project' }, kind: 'design' },
-			{ path: 'algorithm-design-analysis', title: { zh: '算法设计与分析', en: 'Algorithm design and analysis' }, kind: 'lab' },
+			{
+				path: 'data-structures-course-design',
+				title: { zh: '数据结构课设', en: 'Data structures project' },
+				kind: 'design',
+			},
+			{
+				path: 'algorithm-design-analysis',
+				title: { zh: '算法设计与分析', en: 'Algorithm design and analysis' },
+				kind: 'lab',
+			},
 			{ path: 'operating-system', title: { zh: '操作系统', en: 'Operating systems' }, kind: 'lab' },
 			{ path: 'computer-organization', title: { zh: '计算机组成原理', en: 'Computer organization' }, kind: 'lab' },
 			{ path: 'computer-network', title: { zh: '计算机网络', en: 'Computer networks' }, kind: 'lab' },
@@ -34,7 +42,11 @@ export const courseGroups: Group[] = [
 				title: { zh: '数据分析与可视化', en: 'Data analysis and visualization' },
 				kind: 'lab',
 			},
-			{ path: 'data-analysis-course-design', title: { zh: '数据分析课设', en: 'Data analysis project' }, kind: 'design' },
+			{
+				path: 'data-analysis-course-design',
+				title: { zh: '数据分析课设', en: 'Data analysis project' },
+				kind: 'design',
+			},
 			{ path: 'ml-practice', title: { zh: '机器学习实践', en: 'Applied machine learning' }, kind: 'lab' },
 			{ path: 'spss', title: { zh: 'SPSS 统计分析', en: 'Statistical analysis with SPSS' }, kind: 'materials' },
 		],
@@ -64,7 +76,11 @@ export const courseGroups: Group[] = [
 				title: { zh: '微机原理课设', en: 'Microcomputer design project' },
 				kind: 'design',
 			},
-			{ path: 'linux-system-application', title: { zh: 'Linux 系统应用', en: 'Linux system applications' }, kind: 'lab' },
+			{
+				path: 'linux-system-application',
+				title: { zh: 'Linux 系统应用', en: 'Linux system applications' },
+				kind: 'lab',
+			},
 		],
 	},
 	{
@@ -118,8 +134,7 @@ export function buildCourseCatalog(archives: readonly Archive[]) {
 		if (byRoot.has(root)) throw new Error('Duplicate course archive: ' + root);
 		if (slugs.has(archive.id)) throw new Error('Duplicate archive slug: ' + archive.id);
 		const labs = archive.data.subLabs ?? [];
-		if (new Set(labs.map((lab) => lab.id)).size !== labs.length)
-			throw new Error('Duplicate sub-lab ID: ' + archive.id);
+		if (new Set(labs.map((lab) => lab.id)).size !== labs.length) throw new Error('Duplicate sub-lab ID: ' + archive.id);
 		byRoot.set(root, archive);
 		slugs.add(archive.id);
 	}

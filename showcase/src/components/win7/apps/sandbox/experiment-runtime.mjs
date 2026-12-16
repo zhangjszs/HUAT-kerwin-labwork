@@ -55,11 +55,16 @@ export function replayCursor(cursor, count, action) {
 	if (!Number.isInteger(count) || count < 1) return 0;
 	const current = Number.isFinite(cursor) ? Math.min(count - 1, Math.max(0, Math.trunc(cursor))) : 0;
 	switch (action) {
-		case 'first': return 0;
-		case 'previous': return Math.max(0, current - 1);
-		case 'next': return Math.min(count - 1, current + 1);
-		case 'last': return count - 1;
-		default: return current;
+		case 'first':
+			return 0;
+		case 'previous':
+			return Math.max(0, current - 1);
+		case 'next':
+			return Math.min(count - 1, current + 1);
+		case 'last':
+			return count - 1;
+		default:
+			return current;
 	}
 }
 
