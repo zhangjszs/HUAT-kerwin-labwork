@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Translate } from '../../model';
 import { coreExperiments, runCoreExperiment, type CoreExperiment } from './core408.mjs';
 import { ReplayControls, useReplay } from './ReplayControls';
@@ -9,6 +9,38 @@ const courses = [
 	['operating-system', '操作系统', 'Operating systems'],
 	['computer-network', '计算机网络', 'Computer networks'],
 ] as const;
+
+function ValueView({ value }: { value: unknown }) {
+	if (Array.isArray(value)) {
+		if (!value.length) return <code>[]</code>;
+		if (value.every((item) => item === null || typeof item !== 'object')) {
+			return (
+				<div className="aero-core408-cells">
+					{value.map((item, index) => (
+						<span key={index}><small>{index}</small><code>{JSON.stringify(item)}</code></span>
+					))}
+				</div>
+			);
+		}
+		return (
+			<div className="aero-core408-rows">
+				{value.map((item, index) => (
+					<div key={index}><small>{index}</small><ValueView value={item} /></div>
+				))}
+			</div>
+		);
+	}
+	if (value !== null && typeof value === 'object') {
+		return (
+			<dl>
+				{Object.entries(value).map(([key, item]) => (
+					<div key={key}><dt>{key}</dt><dd><ValueView value={item} /></dd></div>
+				))}
+			</dl>
+		);
+	}
+	return <code>{JSON.stringify(value)}</code>;
+}
 
 function ExperimentPanel({ experiment, active, t }: { experiment: CoreExperiment; active: boolean; t: Translate }) {
 	const [input, setInput] = useState(() => JSON.stringify(experiment.defaults, null, 2));
@@ -37,21 +69,31 @@ function ExperimentPanel({ experiment, active, t }: { experiment: CoreExperiment
 			<ReplayControls run={run} replay={replay} t={t} />
 			<section className="aero-core408-state" aria-label={t('当前状态', 'Current state')}>
 				<h4>{t('当前状态', 'Current state')}</h4>
-				<dl>{Object.entries(frame.state).map(([key, value]) => <div key={key}><dt>{key}</dt><dd><code>{JSON.stringify(value)}</code></dd></div>)}</dl>
-				{replay.cursor === run.frames.length - 1 && <><h4>{t('最终结果', 'Final result')}</h4><dl>{Object.entries(run.result).map(([key,value]) => <div key={key}><dt>{key}</dt><dd><code>{JSON.stringify(value)}</code></dd></div>)}</dl></>}
+				<dl>{Object.entries(frame.state).map(([key, value]) => <div key={key}><dt>{key}</dt><dd><ValueView value={value} /></dd></div>)}</dl>
+				{replay.cursor === run.frames.length - 1 && <><h4>{t('最终结果', 'Final result')}</h4><dl>{Object.entries(run.result).map(([key,value]) => <div key={key}><dt>{key}</dt><dd><ValueView value={value} /></dd></div>)}</dl></>}
 			</section>
 			<a href={'/projects/' + experiment.course + '/' + (experiment.anchor ? '#lab-' + experiment.anchor : '')} target="_blank" rel="noopener noreferrer">{t('查看相关课程档案', 'Related course archive')}</a>
 		</>
 	);
 }
 
-export default function Core408Lab({ active, t, requested }: { active: boolean; t: Translate; requested?: string }) {
-	const [picked, setPicked] = useState(() => coreExperiments.some((item) => item.id === requested) ? requested! : coreExperiments[0].id);
-	const [lastRequest, setLastRequest] = useState(requested);
-	if (lastRequest !== requested) {
-		setLastRequest(requested);
-		if (requested && coreExperiments.some((item) => item.id === requested)) setPicked(requested);
-	}
+export default function Core408Lab({
+	active,
+	t,
+	selection,
+}: {
+	active: boolean;
+	t: Translate;
+	selection?: { experiment?: string } | null;
+}) {
+	const requested = selection?.experiment;
+	const [picked, setPicked] = useState(
+		() => coreExperiments.find((item) => item.id === requested)?.id ?? coreExperiments[0].id
+	);
+	useEffect(() => {
+		const target = coreExperiments.find((item) => item.id === selection?.experiment);
+		if (target) setPicked(target.id);
+	}, [selection]);
 	const experiment = coreExperiments.find((item) => item.id === picked) ?? coreExperiments[0];
 	return (
 		<div className="aero-core408">

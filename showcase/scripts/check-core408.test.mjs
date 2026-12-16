@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
 import { coreExperiments, runCoreExperiment } from '../src/components/win7/apps/sandbox/core408.mjs';
 import { serializeRun, seededRandom } from '../src/components/win7/apps/sandbox/experiment-runtime.mjs';
 
@@ -31,3 +32,13 @@ test('subnet mask and traditional host count',()=>{const r=run('subnet-408',defa
 test('longest prefix and no route',()=>{assert.equal(run('routing-408',defaults('routing-408')).best.next,'R3');assert.equal(run('routing-408',{destination:'10.0.0.1',routes:[{network:'192.168.0.0',prefix:16,next:'R'}]}).best,null);});
 test('GBN delivery, retransmission and window bound',()=>{const a=run('gbn-408',{frames:4,window:3,sequenceBits:2,loseOnce:[]});assert.equal(a.transmissions,4);const b=run('gbn-408',{frames:4,window:3,sequenceBits:2,loseOnce:[1]});assert.equal(b.delivered,4);assert.equal(b.transmissions,6);assert.throws(()=>run('gbn-408',{frames:4,window:4,sequenceBits:2,loseOnce:[]}));});
 test('store-forward pipeline and one packet reference',()=>{const r=run('delay-408',{packetBits:1000,rates:[1000,1000],distanceKm:[0,0],speedKmPerSec:1,packets:3});assert.equal(r.firstSeconds,2);assert.equal(r.lastSeconds,4);});
+
+test('all course references and declared sub-lab anchors exist in source archives', () => {
+	for (const experiment of coreExperiments) {
+		const mdx = readFileSync(new URL('../src/content/projects/' + experiment.course + '.mdx', import.meta.url), 'utf8');
+		if (experiment.anchor) {
+			const lines = mdx.split('\n').map((line) => line.trim());
+			assert.ok(lines.some((line) => line === '- id: ' + experiment.anchor || line === "- id: '" + experiment.anchor + "'" || line === '- id: "' + experiment.anchor + '"'), experiment.id);
+		}
+	}
+});

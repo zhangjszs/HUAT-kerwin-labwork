@@ -200,3 +200,32 @@
 .aero-core408-state dl > div { display: grid; grid-template-columns: minmax(5rem, 30%) minmax(0, 1fr); gap: 0.5rem; border-bottom: 1px solid var(--lab-rule); }
 .aero-core408-state dd { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
 .aero-core408-state dt { font-weight: bold; overflow-wrap: anywhere; }
+
+.aero-core408-cells {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem;
+}
+.aero-core408-cells > span {
+	display: grid;
+	min-width: 2rem;
+	padding: 0.15rem 0.3rem;
+	text-align: center;
+	border: 1px solid var(--lab-rule);
+	border-radius: 0.2rem;
+}
+.aero-core408-cells small,
+.aero-core408-rows > div > small {
+	font-size: 0.7em;
+	opacity: 0.75;
+}
+.aero-core408-rows {
+	display: grid;
+	gap: 0.3rem;
+}
+.aero-core408-rows > div {
+	display: grid;
+	grid-template-columns: 1.25rem minmax(0, 1fr);
+	gap: 0.25rem;
+	align-items: start;
+}
