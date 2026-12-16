@@ -28,6 +28,22 @@ for (const expected of fixture.experiments) {
 	}
 }
 assert.equal(fixture.experiments.length, 23);
+const stress = [
+	['sort-408', { values: Array.from({ length: 24 }, (_, i) => 24-i), method: 'bubble' }],
+	['graph-408', { nodes:16, edges:Array.from({length:16},(_,i)=>Array.from({length:16-i-1},(_,j)=>[i,i+j+1])).flat(), start:0 }],
+	['pages-408', { references:Array.from({length:80},(_,i)=>i%9), frames:8, method:'OPT' }],
+	['gbn-408', { frames:32, window:31, sequenceBits:5, loseOnce:Array.from({length:32},(_,i)=>i) }],
+	['delay-408', { packetBits:1000000, rates:Array(8).fill(1000000000), distanceKm:Array(8).fill(100000), speedKmPerSec:1, packets:32 }],
+	['schedule', { method:'RR',quantum:1,jobs:Array.from({length:8},(_,i)=>({id:'P'+(i+1),arrival:50,burst:20})) }],
+	['red', { rate:20,min:1,max:23,probability:100,seed:4294967295,steps:200 }],
+];
+for (const [id,input] of stress) {
+	const run=execute(id,input);
+	assert.equal(serializeRun(run),serializeRun(execute(id,input)),id);
+	assert.ok(run.frames.length<=2000,id);
+	assert.ok(Buffer.byteLength(JSON.stringify(run))<=2_500_000,id);
+	console.log(JSON.stringify({stress:id,frames:run.frames.length,bytes:Buffer.byteLength(JSON.stringify(run))}));
+}
 timings.sort((a,b)=>a-b);
 const p95=timings[Math.ceil(timings.length*.95)-1];
 // Generous regression ceiling for a hosted shared runner, not a browser latency claim.

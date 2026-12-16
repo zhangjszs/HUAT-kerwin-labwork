@@ -30,6 +30,7 @@ jobs:
       - id: install
         run: npm ci --no-audit --no-fund
       - name: Formatting
+        id: formatting
         if: always() && steps.install.outcome == 'success' && !cancelled()
         run: npm run format:check
       - name: Unit tests and reproducibility
@@ -67,3 +68,18 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/labwork-browser" --no-audit --no-fund --save-exact playwright@1.55.1
           "$RUNNER_TEMP/labwork-browser/node_modules/.bin/playwright" install --with-deps chromium
           PLAYWRIGHT_MODULE="$RUNNER_TEMP/labwork-browser/node_modules/playwright/index.mjs" node scripts/check-browser-acceptance.mjs
+      - name: Collect formatting repair evidence
+        if: always() && steps.install.outcome == 'success' && steps.formatting.outcome == 'failure' && !cancelled()
+        run: |
+          npm run format:write
+          node --input-type=module - <<'JS'
+          import {execFileSync} from 'node:child_process';
+          import {readFileSync} from 'node:fs';
+          const paths=execFileSync('git',['diff','--name-only','--relative','-z','--','.'],{encoding:'utf8'}).split('\0').filter(Boolean);
+          for(const path of paths){
+            const data=readFileSync(path).toString('base64');
+            console.log('FORMAT_FILE '+JSON.stringify({path,length:data.length}));
+            for(let i=0;i<data.length;i+=2000)console.log('FORMAT_CHUNK '+data.slice(i,i+2000));
+            console.log('FORMAT_END');
+          }
+          JS

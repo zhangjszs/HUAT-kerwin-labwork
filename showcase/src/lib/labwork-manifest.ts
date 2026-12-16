@@ -16,7 +16,7 @@ function safeHttps(value?: string): string | undefined {
 }
 
 const summaries: Record<string, string> = {
-	automotive-introduction: 'Course assignments and reference slides on automotive engineering.',
+	'automotive-introduction': 'Course assignments and reference slides on automotive engineering.',
 	'project-management': 'Project management assignments and reference material.',
 	spss: 'SPSS course paper template and reference material.',
 	'algorithm-design-analysis': 'Algorithm design, complexity and implementation exercises.',
