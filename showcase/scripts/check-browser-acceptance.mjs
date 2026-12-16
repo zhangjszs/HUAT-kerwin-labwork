@@ -103,8 +103,9 @@ try {
 	await page.locator('.aero-start').click();
 	const search = page.locator('.aero-start-search');
 	await search.fill('操作系统 页面置换');
-	await page.getByRole('option').first().waitFor();
-	assert.ok((await page.getByRole('option').count()) <= 8);
+	const searchResults = page.locator('.aero-start-results [role="option"]');
+	await searchResults.first().waitFor();
+	assert.ok((await searchResults.count()) <= 8);
 	await page.goto(base + '/?open=operating-system&lab=lab-5');
 	const frame = page.locator('iframe[src*="lab-lab-5"]');
 	await frame.waitFor({ state: 'attached', timeout: 30000 });
