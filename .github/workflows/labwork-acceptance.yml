@@ -1,0 +1,69 @@
+name: Labwork acceptance
+on:
+  push:
+    branches: ['wp07/**']
+  pull_request:
+    branches: [main]
+    paths: ['showcase/**', 'README.md', '.github/workflows/labwork-acceptance.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: labwork-acceptance-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: showcase
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          lfs: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - id: install
+        run: npm ci --no-audit --no-fund
+      - name: Formatting
+        if: always() && steps.install.outcome == 'success' && !cancelled()
+        run: npm run format:check
+      - name: Unit tests and reproducibility
+        if: always() && steps.install.outcome == 'success' && !cancelled()
+        run: |
+          npm run check-course-catalog-unit
+          npm run check-course-readme
+          npm run check-knowledge-search-unit
+          npm run check-experiment-runtime
+          npm run check-core408
+          npm run check-stats
+          npm run check-games
+          npm run check-cmd
+          npm run check-desktop
+          npm run check-acceptance
+      - name: Astro type check
+        if: always() && steps.install.outcome == 'success' && !cancelled()
+        run: npm run check
+      - name: Build
+        id: build
+        if: always() && steps.install.outcome == 'success' && !cancelled()
+        run: npm run build
+      - name: Static artifact and link gates
+        if: always() && steps.build.outcome == 'success' && !cancelled()
+        run: |
+          npm run check-content
+          npm run check-course-catalog
+          npm run check-knowledge-search
+          npm run check-knowledge-graph
+          npm run check-retro
+          npm run check-acceptance -- --dist
+      - name: Browser acceptance
+        if: always() && steps.build.outcome == 'success' && !cancelled()
+        run: |
+          npm install --prefix "$RUNNER_TEMP/labwork-browser" --no-audit --no-fund --save-exact playwright@1.55.1
+          "$RUNNER_TEMP/labwork-browser/node_modules/.bin/playwright" install --with-deps chromium
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/labwork-browser/node_modules/playwright/index.mjs" node scripts/check-browser-acceptance.mjs

@@ -1,5 +1,5 @@
 import { makeContentEntries, rankSearch, resolveArchiveTarget } from '../../lib/knowledge-search.mjs';
-import { coreExperiments } from './apps/sandbox/core408.mjs';
+import { coreExperimentCatalog } from './apps/sandbox/core408-catalog.mjs';
 import type { LabworkManifest } from '../../lib/labwork-manifest';
 import { apps, gameIds, gameLabels, labels, type App, type GameId, type Translate } from './model';
 
@@ -34,7 +34,7 @@ export function desktopTarget(params: URLSearchParams, manifest: LabworkManifest
 	if (id === 'labs') {
 		const tab = labTabs.find((tab) => tab === params.get('tab'));
 		const experiment = params.get('experiment');
-		return tab === 'core408' && coreExperiments.some((item) => item.id === experiment)
+		return tab === 'core408' && coreExperimentCatalog.some((item) => item.id === experiment)
 			? { id, tab, experiment: experiment! }
 			: { id, tab };
 	}
@@ -98,7 +98,7 @@ export function desktopSearchIndex(manifest: LabworkManifest, t: Translate) {
 			category: experiment,
 			keywords,
 		})),
-		...coreExperiments.map((item) => ({
+		...coreExperimentCatalog.map((item) => ({
 			target: { id: 'labs' as const, tab: 'core408' as const, experiment: item.id },
 			text: t(item.zh, item.en),
 			category: t('408 互动实验', '408 experiment'),
