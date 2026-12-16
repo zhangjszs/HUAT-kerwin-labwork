@@ -1,4 +1,5 @@
 import { makeContentEntries, rankSearch, resolveArchiveTarget } from '../../lib/knowledge-search.mjs';
+import { coreExperiments } from './apps/sandbox/core408.mjs';
 import type { LabworkManifest } from '../../lib/labwork-manifest';
 import { apps, gameIds, gameLabels, labels, type App, type GameId, type Translate } from './model';
 
@@ -13,11 +14,11 @@ export const desktopApps = [
 	'calc',
 	'recycle',
 ] as const;
-export const labTabs = ['maze', 'red', 'schedule'] as const;
+export const labTabs = ['maze', 'red', 'schedule', 'core408'] as const;
 export type LabTab = (typeof labTabs)[number];
 export type DesktopTarget =
 	| { id: 'explorer' | 'reader'; slug?: string; lab?: string }
-	| { id: 'labs'; tab?: LabTab }
+	| { id: 'labs'; tab?: LabTab; experiment?: string }
 	| { id: 'games'; game?: GameId }
 	| { id: 'about' | 'traffic' | 'system' | 'cmd' | 'paint' | 'editor' | 'calc' | 'recycle' };
 
@@ -30,7 +31,13 @@ export function desktopTarget(params: URLSearchParams, manifest: LabworkManifest
 	}
 	const id = desktopApps.find((app) => app === params.get('app'));
 	if (!id) return null;
-	if (id === 'labs') return { id, tab: labTabs.find((tab) => tab === params.get('tab')) };
+	if (id === 'labs') {
+		const tab = labTabs.find((tab) => tab === params.get('tab'));
+		const experiment = params.get('experiment');
+		return tab === 'core408' && coreExperiments.some((item) => item.id === experiment)
+			? { id, tab, experiment: experiment! }
+			: { id, tab };
+	}
 	if (id === 'games') return { id, game: gameIds.find((game) => game === params.get('game')) };
 	return { id };
 }
@@ -90,6 +97,12 @@ export function desktopSearchIndex(manifest: LabworkManifest, t: Translate) {
 			text,
 			category: experiment,
 			keywords,
+		})),
+		...coreExperiments.map((item) => ({
+			target: { id: 'labs' as const, tab: 'core408' as const, experiment: item.id },
+			text: t(item.zh, item.en),
+			category: t('408 互动实验', '408 experiment'),
+			keywords: [item.id, item.zh, item.en, item.course, '408'],
 		})),
 		...makeContentEntries(manifest.projects, manifest.articles, t),
 	];

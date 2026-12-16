@@ -1,0 +1,66 @@
+import { useState } from 'react';
+import type { Translate } from '../../model';
+import { coreExperiments, runCoreExperiment, type CoreExperiment } from './core408.mjs';
+import { ReplayControls, useReplay } from './ReplayControls';
+
+const courses = [
+	['data-structures', '数据结构', 'Data structures'],
+	['computer-organization', '计算机组成原理', 'Computer organization'],
+	['operating-system', '操作系统', 'Operating systems'],
+	['computer-network', '计算机网络', 'Computer networks'],
+] as const;
+
+function ExperimentPanel({ experiment, active, t }: { experiment: CoreExperiment; active: boolean; t: Translate }) {
+	const [input, setInput] = useState(() => JSON.stringify(experiment.defaults, null, 2));
+	const [run, setRun] = useState(() => runCoreExperiment(experiment.id, experiment.defaults));
+	const [error, setError] = useState('');
+	const replay = useReplay(run, active);
+	const frame = run.frames[replay.cursor];
+	return (
+		<>
+			<h3>{t(experiment.zh, experiment.en)}</h3>
+			<p>{t('教学算法模拟，不代表原始课程程序已复现。修改 JSON 参数后执行；结果与轨迹可导出。', 'Teaching simulation, not a reproduction of archived code. Edit JSON input, run, and export the trace.')}</p>
+			<form className="aero-lab-input" onSubmit={(event) => {
+				event.preventDefault();
+				try { setRun(runCoreExperiment(experiment.id, JSON.parse(input))); setError(''); }
+				catch (err) { setError(err instanceof Error ? err.message : 'Invalid input'); }
+			}}>
+				<label>{t('输入参数（JSON）', 'Input parameters (JSON)')}
+					<textarea rows={8} maxLength={12000} spellCheck={false} value={input} onChange={(event) => setInput(event.target.value)} />
+				</label>
+				<div className="aero-links">
+					<button type="submit">{t('执行实验', 'Run experiment')}</button>
+					<button type="button" onClick={() => { setInput(JSON.stringify(experiment.defaults, null, 2)); setRun(runCoreExperiment(experiment.id, experiment.defaults)); setError(''); }}>{t('恢复示例', 'Restore example')}</button>
+				</div>
+				{error && <p role="alert">{t('输入未通过校验；保留上一次有效运行。', 'Input rejected; previous valid run retained.')} {error}</p>}
+			</form>
+			<ReplayControls run={run} replay={replay} t={t} />
+			<section className="aero-core408-state" aria-label={t('当前状态', 'Current state')}>
+				<h4>{t('当前状态', 'Current state')}</h4>
+				<dl>{Object.entries(frame.state).map(([key, value]) => <div key={key}><dt>{key}</dt><dd><code>{JSON.stringify(value)}</code></dd></div>)}</dl>
+				{replay.cursor === run.frames.length - 1 && <><h4>{t('最终结果', 'Final result')}</h4><dl>{Object.entries(run.result).map(([key,value]) => <div key={key}><dt>{key}</dt><dd><code>{JSON.stringify(value)}</code></dd></div>)}</dl></>}
+			</section>
+			<a href={'/projects/' + experiment.course + '/' + (experiment.anchor ? '#lab-' + experiment.anchor : '')} target="_blank" rel="noopener noreferrer">{t('查看相关课程档案', 'Related course archive')}</a>
+		</>
+	);
+}
+
+export default function Core408Lab({ active, t, requested }: { active: boolean; t: Translate; requested?: string }) {
+	const [picked, setPicked] = useState(() => coreExperiments.some((item) => item.id === requested) ? requested! : coreExperiments[0].id);
+	const [lastRequest, setLastRequest] = useState(requested);
+	if (lastRequest !== requested) {
+		setLastRequest(requested);
+		if (requested && coreExperiments.some((item) => item.id === requested)) setPicked(requested);
+	}
+	const experiment = coreExperiments.find((item) => item.id === picked) ?? coreExperiments[0];
+	return (
+		<div className="aero-core408">
+			<label>{t('课程实验', 'Course experiment')}
+				<select value={experiment.id} onChange={(event) => setPicked(event.target.value)}>
+					{courses.map(([id,zh,en]) => <optgroup key={id} label={t(zh,en)}>{coreExperiments.filter((item) => item.course === id).map((item) => <option key={item.id} value={item.id}>{t(item.zh,item.en)}</option>)}</optgroup>)}
+				</select>
+			</label>
+			<ExperimentPanel key={experiment.id} experiment={experiment} active={active} t={t} />
+		</div>
+	);
+}

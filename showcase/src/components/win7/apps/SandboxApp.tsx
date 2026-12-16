@@ -4,6 +4,7 @@ import type { Translate } from '../model';
 import { labTabs, type LabTab } from '../desktop-target';
 import type { ArchiveFrame as SharedArchiveFrame } from './ReaderApp';
 import { MazeLab, RedLab, SchedulerLab } from './sandbox/Labs';
+import Core408Lab from './sandbox/Core408Lab';
 import './sandbox/labs.css';
 
 export default function SandboxApp({
@@ -17,7 +18,7 @@ export default function SandboxApp({
 }: {
 	t: Translate;
 	recordRecent: (target: RecentLab) => void;
-	selection?: { tab?: LabTab } | null;
+	selection?: { tab?: LabTab; experiment?: string } | null;
 	focus: () => void;
 	escape: () => void;
 	visible: boolean;
@@ -40,6 +41,7 @@ export default function SandboxApp({
 		{ name: t('迷宫寻路', 'Maze pathfinding'), url: '/deep-dives/maze-algorithms/' },
 		{ name: t('RED 队列', 'RED queue'), url: '/deep-dives/red-congestion-control/' },
 		{ name: t('进程调度', 'OS scheduling'), url: '/projects/operating-system/' },
+		{ name: t('408 核心实验', '408 core labs'), url: '/projects/' },
 	];
 	useEffect(() => {
 		if (selection?.tab) open(labTabs.indexOf(selection.tab));
@@ -58,13 +60,13 @@ export default function SandboxApp({
 				onKeyDown={(event) => {
 					const next =
 						event.key === 'ArrowLeft'
-							? (tab + 2) % 3
+							? (tab + labs.length - 1) % labs.length
 							: event.key === 'ArrowRight'
-								? (tab + 1) % 3
+								? (tab + 1) % labs.length
 								: event.key === 'Home'
 									? 0
 									: event.key === 'End'
-										? 2
+										? labs.length - 1
 										: null;
 					if (next === null) return;
 					event.preventDefault();
@@ -105,12 +107,14 @@ export default function SandboxApp({
 								<MazeLab t={t} active={visible && i === tab && !reader} />
 							) : i === 1 ? (
 								<RedLab t={t} active={visible && i === tab && !reader} />
-							) : (
+							) : i === 2 ? (
 								<SchedulerLab t={t} active={visible && i === tab && !reader} />
+							) : (
+								<Core408Lab t={t} active={visible && i === tab && !reader} requested={selection?.experiment} />
 							)}
 						</div>
 					)}
-					{i === tab &&
+					{i === tab && i !== 3 &&
 						(reader ? (
 							<div className="aero-lab-reader">
 								<div className="aero-links">
