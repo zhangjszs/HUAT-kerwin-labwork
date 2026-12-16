@@ -13,36 +13,7 @@
 
 [简介](#-简介) • [快速开始](#-快速开始) • [目录](#-目录) • [贡献](CONTRIBUTING.md) • [维护指南](docs/MAINTENANCE.md)
 
-> 📝 **目录命名说明**：所有目录统一使用英文命名，便于 URL 访问和命令行操作。
-> | 中文 | 英文 |
-> |------|------|
-> | 数据结构 | data-structures |
-> | 数据结构课设 | data-structures-course-design |
-> | 算法设计与分析 | algorithm-design-analysis |
-> | 操作系统 | operating-system |
-> | 计算机组成原理 | computer-organization |
-> | 计算机网络 | computer-network |
-> | 编译原理 | compiler-principles |
-> | 数据库 | database |
-> | C 语言课设 | c-course-design |
-> | Java 课程作业 | school-java-homework |
-> | Java 课程设计 | java-course-design |
-> | Java Web 实验 | java-web-lab |
-> | JavaWeb 课程设计 | javaweb-course-design |
-> | 数据采集与预处理 | data-collection-preprocessing |
-> | 数据分析与可视化 | data-analysis-visualization |
-> | 数据分析课设 | data-analysis-course-design |
-> | 机器学习实践 | ml-practice |
-> | 微机原理与接口 | microcomputer-principles |
-> | 微机原理课程设计 | microcomputer-course-design |
-> | Linux 系统应用 | linux-system-application |
-> | 嵌入式系统 | embedded-systems |
-> | Android 移动开发 | android-mobile-development |
-> | 汽车概论A | automotive-introduction |
-> | 智能网联汽车技术 | intelligent-connected-vehicle |
-> | 智能网联汽车技术课程设计 | intelligent-connected-vehicle-course-design |
-> | 软件工程 | software-engineering |
-> | 项目工程管理 | project-management |
+> **目录命名说明**：课程目录使用英文命名，完整中英文映射与分类见下方[课程目录](#-目录)。
 
 ---
 
@@ -62,7 +33,7 @@
 
 ### 🖥️ 2010 机房 · Win7 课程档案
 
-[打开 HUAT Labwork](https://huat-kerwin-labwork.pages.dev/)：**25 门建档课程、34 条静态路由**。从 Win7 开始菜单或文件树浏览课程，体验课程实验箱、扫雷／纸牌接龙／翻牌配对，或打开[命令提示符](https://huat-kerwin-labwork.pages.dev/?app=cmd)与[画图](https://huat-kerwin-labwork.pages.dev/?app=paint)。命令提示符只操作站内虚拟档案，画图导出 PNG 留在本机。
+[打开 HUAT Labwork](https://huat-kerwin-labwork.pages.dev/)：从下方课程索引查看归档覆盖。从 Win7 开始菜单或文件树浏览课程，体验课程实验箱、扫雷／纸牌接龙／翻牌配对，或打开[命令提示符](https://huat-kerwin-labwork.pages.dev/?app=cmd)与[画图](https://huat-kerwin-labwork.pages.dev/?app=paint)。命令提示符只操作站内虚拟档案，画图导出 PNG 留在本机。
 
 [现代 Ubuntu 工作站（Kerwin Lab OS）](https://zhangjszs.github.io/kerwin-lab-os/) · [个人主页](https://zhangjszs.github.io/) · [关于我与联系](https://huat-kerwin-labwork.pages.dev/about/#contact)
 
@@ -74,65 +45,71 @@
 
 ## 📁 目录
 
-> 📝 **「课程」与「课程设计」目录**：同一课程主题可能同时存在两个平级目录——**课程目录**（课堂实验、课程资料与课件，如 `microcomputer-principles/`）与**课程设计目录**（独立完成的课设成果，如 `microcomputer-course-design/`）。本节索引在条目后以「（课堂实验）」「（课程资料）」「（课程设计）」括注标明性质。
+> 📝 **「课程」与「课程设计」目录**：同一课程主题可能同时存在两个平级目录——**课程目录**（课堂实验、课程资料与课件，如 `microcomputer-principles/`）与**课程设计目录**（独立完成的课设成果，如 `microcomputer-course-design/`）。本节索引的性质列区分课堂实验、课程资料与课程设计。
+
+课程索引由 `showcase/src/lib/course-catalog.ts` 自动生成；修改目录注册表后在 `showcase/` 执行 `npm run generate-course-readme`。技术栈及实验详情见站内课程档案和各目录 README。
+
+<!-- COURSE-CATALOG:BEGIN -->
 
 ### 计算机基础
 
-| 课程                                           | 目录       | 技术栈 |
-| ---------------------------------------------- | ---------- | ------ |
-| [数据结构](data-structures/)（课堂实验）                   | C++        |
-| [数据结构课设](data-structures-course-design/)（课程设计） | Qt, C++    |
-| [算法设计与分析](algorithm-design-analysis/)   | C++11      |
-| [操作系统](operating-system/)                  | C          |
-| [计算机组成原理](computer-organization/)       | -          |
-| [计算机网络](computer-network/)                | Python, C  |
-| [编译原理](compiler-principles/)               | C++        |
-| [数据库](database/)                            | MySQL, SQL |
+| 课程 | 目录 | 性质 |
+| --- | --- | --- |
+| 数据结构 | [`data-structures/`](data-structures/) | 课堂实验 |
+| 数据结构课设 | [`data-structures-course-design/`](data-structures-course-design/) | 课程设计 |
+| 算法设计与分析 | [`algorithm-design-analysis/`](algorithm-design-analysis/) | 课堂实验 |
+| 操作系统 | [`operating-system/`](operating-system/) | 课堂实验 |
+| 计算机组成原理 | [`computer-organization/`](computer-organization/) | 课堂实验 |
+| 计算机网络 | [`computer-network/`](computer-network/) | 课堂实验 |
+| 编译原理 | [`compiler-principles/`](compiler-principles/) | 课堂实验 |
+| 数据库 | [`database/`](database/) | 课堂实验 |
 
 ### 数据科学与分析
 
-| 课程                                               | 目录            | 技术栈 |
-| -------------------------------------------------- | --------------- | ------ |
-| [数据采集与预处理](data-collection-preprocessing/) | Python          |
-| [数据分析与可视化](data-analysis-visualization/)（课堂实验）   | Python, Jupyter |
-| [数据分析课设](data-analysis-course-design/)（课程设计）       | Python, Pandas  |
-| [机器学习实践](ml-practice/)                       | Python, Sklearn |
-| [SPSS 统计分析](spss/)                             | SPSS            |
+| 课程 | 目录 | 性质 |
+| --- | --- | --- |
+| 数据采集与预处理 | [`data-collection-preprocessing/`](data-collection-preprocessing/) | 课堂实验 |
+| 数据分析与可视化 | [`data-analysis-visualization/`](data-analysis-visualization/) | 课堂实验 |
+| 数据分析课设 | [`data-analysis-course-design/`](data-analysis-course-design/) | 课程设计 |
+| 机器学习实践 | [`ml-practice/`](ml-practice/) | 课堂实验 |
+| SPSS 统计分析 | [`spss/`](spss/) | 课程资料 |
 
 ### 编程语言与开发
 
-| 课程                                   | 目录               | 技术栈 |
-| -------------------------------------- | ------------------ | ------ |
-| [Java 基础实验](java-web-lab/)（课堂实验）       | Java, Servlet      |
-| [Java 课程作业](school-java-homework/) | Java               |
-| [Java 课程设计](java-course-design/)   | Java, Swing        |
-| [JavaWeb 课设](javaweb-course-design/)（课程设计） | Java, SSM, JSP, MySQL |
+| 课程 | 目录 | 性质 |
+| --- | --- | --- |
+| Java 基础实验 | [`java-web-lab/`](java-web-lab/) | 课堂实验 |
+| Java 课程作业 | [`school-java-homework/`](school-java-homework/) | 课堂实验 |
+| Java 课程设计 | [`java-course-design/`](java-course-design/) | 课程设计 |
+| Java Web 课设 | [`javaweb-course-design/`](javaweb-course-design/) | 课程设计 |
 
 ### 系统编程
 
-| 课程                                        | 目录     | 技术栈 |
-| ------------------------------------------- | -------- | ------ |
-| [C 语言课设](c-course-design/)              | C, CMake |
-| [微机原理与接口](microcomputer-principles/)（课堂实验） | Assembly |
-| [微机原理课设](microcomputer-course-design/)（课程设计） | Assembly |
-| [Linux 系统应用](linux-system-application/) | Shell, C |
+| 课程 | 目录 | 性质 |
+| --- | --- | --- |
+| C 语言课设 | [`c-course-design/`](c-course-design/) | 课程设计 |
+| 微机原理与接口 | [`microcomputer-principles/`](microcomputer-principles/) | 课堂实验 |
+| 微机原理课设 | [`microcomputer-course-design/`](microcomputer-course-design/) | 课程设计 |
+| Linux 系统应用 | [`linux-system-application/`](linux-system-application/) | 课堂实验 |
 
 ### 专业特色
 
-| 课程                                                             | 目录 |
-| ---------------------------------------------------------------- | ---- |
-| [汽车概论A](automotive-introduction/)                            |
-| [智能网联汽车技术](intelligent-connected-vehicle/)（课程资料）               |
-| [智能网联汽车课设](intelligent-connected-vehicle-course-design/)（课程设计） |
+| 课程 | 目录 | 性质 |
+| --- | --- | --- |
+| 汽车概论 A | [`automotive-introduction/`](automotive-introduction/) | 课程资料 |
+| 智能网联汽车技术 | [`intelligent-connected-vehicle/`](intelligent-connected-vehicle/) | 课程资料 |
+| 智能网联汽车课设 | [`intelligent-connected-vehicle-course-design/`](intelligent-connected-vehicle-course-design/) | 课程设计 |
 
 ### 其他专业课程
 
-| 课程                                        | 目录          | 技术栈 |
-| ------------------------------------------- | ------------- | ------ |
-| [嵌入式系统](embedded-systems/)             | C, ARM        |
-| [Android 开发](android-mobile-development/) | Java, Android |
-| [软件工程](software-engineering/)           | UML, Java     |
-| [项目管理](project-management/)             | -             |
+| 课程 | 目录 | 性质 |
+| --- | --- | --- |
+| 嵌入式系统 | [`embedded-systems/`](embedded-systems/) | 课堂实验 |
+| Android 开发 | [`android-mobile-development/`](android-mobile-development/) | 课堂实验 |
+| 软件工程 | [`software-engineering/`](software-engineering/) | 课堂实验 |
+| 项目管理 | [`project-management/`](project-management/) | 课程资料 |
+
+<!-- COURSE-CATALOG:END -->
 
 ## 🚀 快速开始
 

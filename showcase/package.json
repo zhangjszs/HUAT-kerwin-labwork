@@ -17,9 +17,12 @@
 		"format:write": "prettier --write .",
 		"check-content": "node scripts/check-content.mjs",
 		"check-course-catalog": "node scripts/check-course-catalog.mjs",
+		"check-course-catalog-unit": "node --test scripts/check-course-catalog.test.mjs",
+		"check-course-readme": "node scripts/course-readme.mjs",
+		"generate-course-readme": "node scripts/course-readme.mjs --write",
 		"check-retro": "node scripts/check-retro.mjs",
 		"check-stats": "node --test scripts/check-stats.test.mjs",
-		"ci": "npm run format:check && npm run check && npm run build && npm run check-content && npm run check-course-catalog && npm run check-retro && npm run check-stats && npm run check-games && npm run check-cmd && npm run check-desktop",
+		"ci": "npm run format:check && npm run check-course-catalog-unit && npm run check-course-readme && npm run check && npm run build && npm run check-content && npm run check-course-catalog && npm run check-retro && npm run check-stats && npm run check-games && npm run check-cmd && npm run check-desktop",
 		"check-games": "node --test scripts/check-minesweeper.test.mjs scripts/check-solitaire.test.mjs scripts/check-pairs.test.mjs",
 		"check-cmd": "node --test scripts/check-cmd.test.mjs",
 		"check-desktop": "node --test scripts/check-calculator.test.mjs scripts/check-user-files.test.mjs scripts/check-recent-labs.test.mjs"

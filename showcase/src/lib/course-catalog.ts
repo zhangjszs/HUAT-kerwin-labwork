@@ -24,8 +24,16 @@ export const courseGroups: Group[] = [
 		id: 'data-science',
 		title: { zh: '数据科学与分析', en: 'Data science and analysis' },
 		courses: [
-			{ path: 'data-collection-preprocessing', title: { zh: '数据采集与预处理', en: 'Data collection and preprocessing' }, kind: 'lab' },
-			{ path: 'data-analysis-visualization', title: { zh: '数据分析与可视化', en: 'Data analysis and visualization' }, kind: 'lab' },
+			{
+				path: 'data-collection-preprocessing',
+				title: { zh: '数据采集与预处理', en: 'Data collection and preprocessing' },
+				kind: 'lab',
+			},
+			{
+				path: 'data-analysis-visualization',
+				title: { zh: '数据分析与可视化', en: 'Data analysis and visualization' },
+				kind: 'lab',
+			},
 			{ path: 'data-analysis-course-design', title: { zh: '数据分析课设', en: 'Data analysis project' }, kind: 'design' },
 			{ path: 'ml-practice', title: { zh: '机器学习实践', en: 'Applied machine learning' }, kind: 'lab' },
 			{ path: 'spss', title: { zh: 'SPSS 统计分析', en: 'Statistical analysis with SPSS' }, kind: 'materials' },
@@ -46,8 +54,16 @@ export const courseGroups: Group[] = [
 		title: { zh: '系统编程', en: 'Systems programming' },
 		courses: [
 			{ path: 'c-course-design', title: { zh: 'C 语言课设', en: 'C programming project' }, kind: 'design' },
-			{ path: 'microcomputer-principles', title: { zh: '微机原理与接口', en: 'Microcomputer principles and interfaces' }, kind: 'lab' },
-			{ path: 'microcomputer-course-design', title: { zh: '微机原理课设', en: 'Microcomputer design project' }, kind: 'design' },
+			{
+				path: 'microcomputer-principles',
+				title: { zh: '微机原理与接口', en: 'Microcomputer principles and interfaces' },
+				kind: 'lab',
+			},
+			{
+				path: 'microcomputer-course-design',
+				title: { zh: '微机原理课设', en: 'Microcomputer design project' },
+				kind: 'design',
+			},
 			{ path: 'linux-system-application', title: { zh: 'Linux 系统应用', en: 'Linux system applications' }, kind: 'lab' },
 		],
 	},
@@ -55,9 +71,21 @@ export const courseGroups: Group[] = [
 		id: 'automotive',
 		title: { zh: '专业特色', en: 'Automotive engineering' },
 		courses: [
-			{ path: 'automotive-introduction', title: { zh: '汽车概论 A', en: 'Introduction to automobiles A' }, kind: 'materials' },
-			{ path: 'intelligent-connected-vehicle', title: { zh: '智能网联汽车技术', en: 'Intelligent connected vehicles' }, kind: 'materials' },
-			{ path: 'intelligent-connected-vehicle-course-design', title: { zh: '智能网联汽车课设', en: 'Intelligent connected vehicle project' }, kind: 'design' },
+			{
+				path: 'automotive-introduction',
+				title: { zh: '汽车概论 A', en: 'Introduction to automobiles A' },
+				kind: 'materials',
+			},
+			{
+				path: 'intelligent-connected-vehicle',
+				title: { zh: '智能网联汽车技术', en: 'Intelligent connected vehicles' },
+				kind: 'materials',
+			},
+			{
+				path: 'intelligent-connected-vehicle-course-design',
+				title: { zh: '智能网联汽车课设', en: 'Intelligent connected vehicle project' },
+				kind: 'design',
+			},
 		],
 	},
 	{

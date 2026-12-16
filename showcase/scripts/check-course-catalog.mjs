@@ -46,7 +46,11 @@ for (const project of projects) {
 	for (const lab of project.subLabs ?? []) {
 		assert.equal(lab.labId, project.courseId + ':' + lab.id);
 		assert.equal(lab.verification, 'not-run');
-		if (lab.codePath) assert.ok(existsSync(new URL('../../' + lab.codePath.split('/').map(encodeURIComponent).join('/'), import.meta.url)), lab.codePath);
+		if (lab.codePath)
+			assert.ok(
+				existsSync(new URL('../../' + lab.codePath.split('/').map(encodeURIComponent).join('/'), import.meta.url)),
+				lab.codePath
+			);
 	}
 }
 console.log(`课程索引：${courses.length} 门，${labs.length} 个子实验；路由与声明路径存在。`);
