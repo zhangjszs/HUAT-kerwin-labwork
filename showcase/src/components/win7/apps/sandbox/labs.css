@@ -169,3 +169,26 @@
 	height: 26rem;
 	min-height: 15rem;
 }
+
+.aero-lab-maze button[data-frontier='true'] {
+	outline: 1px dashed #327aaf;
+	outline-offset: -3px;
+}
+.aero-lab-replay,
+.aero-lab-input {
+	display: grid;
+	gap: 0.4rem;
+	border-top: 1px solid var(--lab-rule);
+	padding-block: 0.5rem;
+}
+.aero-lab-replay label,
+.aero-lab-input label {
+	display: grid;
+	gap: 0.25rem;
+}
+.aero-lab-replay input,
+.aero-lab-input textarea {
+	width: 100%;
+	min-width: 0;
+	box-sizing: border-box;
+}

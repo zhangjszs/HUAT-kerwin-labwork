@@ -102,11 +102,11 @@ export default function SandboxApp({
 					{visited.includes(i) && (
 						<div hidden={reader && i === tab}>
 							{i === 0 ? (
-								<MazeLab t={t} />
+								<MazeLab t={t} active={visible && i === tab && !reader} />
 							) : i === 1 ? (
 								<RedLab t={t} active={visible && i === tab && !reader} />
 							) : (
-								<SchedulerLab t={t} />
+								<SchedulerLab t={t} active={visible && i === tab && !reader} />
 							)}
 						</div>
 					)}
