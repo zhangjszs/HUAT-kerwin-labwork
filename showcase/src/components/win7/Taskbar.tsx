@@ -241,6 +241,9 @@ export default function Taskbar({
 						{launchEntry('explorer', t('计算机', 'Computer'))}
 						{launchEntry('reader', t('课程资料', 'Course material'))}
 						{launchEntry('system', t('系统', 'System'))}
+						<a href="/knowledge/">
+							<Icon name="reader" /> <span>{t('知识图谱', 'Knowledge graph')}</span>
+						</a>
 						<a href="/?mode=classic">
 							<Icon name="reader" />
 							<span>{t('经典阅读', 'Classic reading')}</span>
