@@ -7,6 +7,7 @@ export type SearchLabProject = {
 export type SearchText = { text: string; keywords: string[] };
 export const knowledgeAliases: Readonly<Record<string, readonly string[]>>;
 export function normalizeSearch(value: string): string;
+export function searchWords(value: string): string[];
 export function rankSearch<T extends SearchText>(entries: readonly T[], query: string, limit?: number): T[];
 export function makeLabEntries(
 	projects: readonly SearchLabProject[],

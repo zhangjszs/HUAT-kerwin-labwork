@@ -63,6 +63,11 @@ try {
 	);
 	await page.locator('#kg-query').fill('LRU');
 	assert.ok(await page.locator('[id="concept:page-replacement"]').isVisible());
+	for (const value of ['TCP三次握手', 'TCP 三次握手']) {
+		await page.locator('#kg-query').fill(value);
+		assert.ok(await page.locator('[id="archive:computer-network:tcp"]').isVisible(), value);
+		assert.equal(await page.locator('[id="concept:page-replacement"]').isVisible(), false);
+	}
 	await page.locator('#kg-reset').click();
 	await page
 		.locator('[id="concept:page-replacement"]')
@@ -110,6 +115,35 @@ try {
 	const frame = page.locator('iframe[src*="lab-lab-5"]');
 	await frame.waitFor({ state: 'attached', timeout: 30000 });
 	await frame.contentFrame().locator('#lab-lab-5').waitFor({ state: 'attached' });
+	// An exam-style workflow from a compact mixed-language query through the exported trace.
+	await page.goto(base + '/knowledge/');
+	await page.locator('#kg-query').fill('Cache映射');
+	const cacheConcept = page.locator('[id="concept:cache"]');
+	assert.ok(await cacheConcept.isVisible());
+	await cacheConcept.locator('summary').click();
+	await cacheConcept.getByRole('link', { name: 'Cache 组相联与 LRU', exact: true }).click();
+	await page
+		.locator('[id="simulation:cache-408"][open]')
+		.getByRole('link', { name: /打开资源/ })
+		.click();
+	await panel.waitFor({ state: 'visible', timeout: 30000 });
+	assert.equal(await selector.inputValue(), 'cache-408');
+	const cacheInput = { sets: 4, ways: 4, block: 32, addresses: [0, 31, 128, 256, 384, 512, 0] };
+	await textarea.fill(JSON.stringify(cacheInput));
+	await panel.getByRole('button', { name: /执行实验|Run experiment/ }).click();
+	assert.equal(await panel.getByRole('alert').count(), 0);
+	await panel.getByRole('button', { name: /最后一步|Last/ }).click();
+	const [cacheDownload] = await Promise.all([
+		page.waitForEvent('download'),
+		panel.getByRole('button', { name: /导出完整实验 JSON|Export full run JSON/ }).click(),
+	]);
+	const cacheExport = JSON.parse(await readFile(await cacheDownload.path(), 'utf8'));
+	assert.equal(cacheExport.experimentId, 'cache-408');
+	assert.deepEqual(cacheExport.input, cacheInput);
+	assert.deepEqual(cacheExport.result, { hits: 1, misses: 6, sets: [[2, 3, 4, 0], [], [], []] });
+	assert.equal(cacheExport.frames[2].state.offset, 31);
+	assert.equal(cacheExport.frames[6].state.evicted, 0);
+
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto(base + '/knowledge/');
 	await page.locator('#kg-query').fill('CRC');

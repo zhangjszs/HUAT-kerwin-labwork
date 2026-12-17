@@ -116,15 +116,13 @@ const ordered = ['concept', 'course', 'simulation', 'archive', 'article', 'engin
 	</main>
 </BaseLayout>
 <script>
-	import { normalizeSearch } from '../../lib/knowledge-search.mjs';
+	import { normalizeSearch, searchWords } from '../../lib/knowledge-search.mjs';
 	const query = document.querySelector<HTMLInputElement>('#kg-query');
 	const course = document.querySelector<HTMLSelectElement>('#kg-course');
 	const count = document.querySelector<HTMLOutputElement>('#kg-count');
 	const nodes = [...document.querySelectorAll<HTMLDetailsElement>('.knowledge-node')];
 	function filter() {
-		const words = normalizeSearch(query?.value ?? '')
-			.split(/\s+/)
-			.filter(Boolean);
+		const words = searchWords(query?.value ?? '');
 		let visible = 0;
 		for (const node of nodes) {
 			const text = normalizeSearch(node.dataset.search ?? '');

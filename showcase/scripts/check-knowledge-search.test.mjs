@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { makeLabEntries, normalizeSearch, rankSearch, resolveArchiveTarget } from '../src/lib/knowledge-search.mjs';
+import {
+	makeLabEntries,
+	normalizeSearch,
+	rankSearch,
+	resolveArchiveTarget,
+	searchWords,
+} from '../src/lib/knowledge-search.mjs';
 
 const projects = [
 	{
@@ -48,6 +54,12 @@ test('sub-lab result carries legacy slug and local lab ID', () => {
 test('handles mixed Han/ASCII queries without requiring spaces', () => {
 	assert.equal(rankSearch(entries, '操作系统ＬＲＵ')[0].target.lab, 'lab-5');
 	assert.equal(rankSearch(entries, 'TCP三次握手')[0].target.lab, 'tcp');
+});
+
+test('shared search splits unspaced Han, acronyms and A* without dropping the asterisk', () => {
+	assert.deepEqual(searchWords('ＴＣＰ三次握手'), searchWords('TCP 三次握手'));
+	assert.deepEqual(searchWords('A*寻路'), ['a*', '寻路']);
+	assert.deepEqual(searchWords(''), []);
 });
 
 test('preserves incremental program lookup while rejecting acronym substrings', () => {

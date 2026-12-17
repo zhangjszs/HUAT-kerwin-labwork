@@ -61,6 +61,12 @@ export function normalizeSearch(value) {
 		.replace(/\s+/g, ' ');
 }
 
+export function searchWords(value) {
+	return normalizeSearch(value)
+		.split(/\s+|(?<=\p{Script=Han})(?=[a-z0-9*])|(?<=[a-z0-9*])(?=\p{Script=Han})/u)
+		.filter(Boolean);
+}
+
 function fieldScore(word, field, title) {
 	if (field === word) return title ? 40 : 26;
 	if (/^[a-z0-9]{1,3}$/.test(word)) {
@@ -85,7 +91,7 @@ function fieldScore(word, field, title) {
 export function rankSearch(entries, query, limit = 8) {
 	const phrase = normalizeSearch(query);
 	if (!phrase || phrase.length > 256) return [];
-	const words = phrase.split(/\s+|(?<=\p{Script=Han})(?=[a-z0-9])|(?<=[a-z0-9])(?=\p{Script=Han})/u);
+	const words = searchWords(phrase);
 	if (words.length > 32) return [];
 	return entries
 		.map((entry, index) => {

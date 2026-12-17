@@ -76,6 +76,26 @@ test('cache LRU hit/miss and eviction', () => {
 	assert.equal(r.misses, 4);
 	assert.deepEqual(r.sets, [[2, 1]]);
 });
+test('32-byte four-way cache uses five offset bits and evicts the least recently used tag', () => {
+	const config = { sets: 4, ways: 4, block: 32, addresses: [0, 31, 128, 256, 384, 512, 0] };
+	const trace = runCoreExperiment('cache-408', config);
+	assert.deepEqual(trace.result, { hits: 1, misses: 6, sets: [[2, 3, 4, 0], [], [], []] });
+	assert.deepEqual(trace.frames[2].state, {
+		address: 31,
+		set: 0,
+		tag: 0,
+		offset: 31,
+		hit: true,
+		evicted: null,
+		sets: [[0], [], [], []],
+		hits: 1,
+	});
+	assert.equal(trace.frames[6].state.evicted, 0);
+	assert.equal(trace.frames[7].state.evicted, 1);
+	assert.throws(() => runCoreExperiment('cache-408', { ...config, block: 48 }), /Power of two/);
+	assert.throws(() => runCoreExperiment('cache-408', { ...config, sets: 32 }), /1–16/);
+});
+
 test('ideal pipeline cycle counts', () => {
 	const r = run('pipeline-408', defaults('pipeline-408'));
 	assert.equal(r.cycles, 10);

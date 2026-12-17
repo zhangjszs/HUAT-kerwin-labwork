@@ -284,15 +284,15 @@ const cache = make(
 	'Set associative cache',
 	{ sets: 2, ways: 2, block: 4, addresses: [0, 4, 8, 0, 16, 8, 4] },
 	(x) => {
-		const power = (v) => {
-			int(v, 1, 16);
+		const power = (v, max) => {
+			int(v, 1, max);
 			if (v & (v - 1)) throw new Error('Power of two required');
 			return v;
 		};
 		return {
-			sets: power(x.sets),
+			sets: power(x.sets, 16),
 			ways: int(x.ways, 1, 4),
-			block: power(x.block),
+			block: power(x.block, 256),
 			addresses: list(x.addresses, 1, 64, 0, 65535),
 		};
 	},
