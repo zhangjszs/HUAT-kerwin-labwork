@@ -56,6 +56,7 @@ const launchSlugs = [...manifest.projects, ...manifest.articles].map((item) => i
 					<a id="retro-home-link" class="secondary-link" href="/" hidden>复古桌面 / Retro desktop</a>
 					<a href="#courses" class="primary-link" data-i18n="archive.browseCourses">{zh['archive.browseCourses']}</a>
 					<a href="/projects/" class="secondary-link" data-i18n="section.cta.viewAll">{zh['section.cta.viewAll']}</a>
+					<a href="/knowledge/" class="secondary-link">知识图谱 / Knowledge graph</a>
 				</div>
 			</div>
 			<figure class="hero-cover">
@@ -102,7 +103,7 @@ const launchSlugs = [...manifest.projects, ...manifest.articles].map((item) => i
 		</section>
 
 		<div class="lab-section">
-			<LabworkCourseIndex />
+			<LabworkCourseIndex groups={manifest.courseGroups} />
 		</div>
 
 		<section class="lab-section lab-crossover" aria-labelledby="crossover-title">

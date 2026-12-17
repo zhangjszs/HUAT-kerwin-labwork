@@ -44,7 +44,7 @@ export default function ExplorerApp({
 	focus: () => void;
 	escape: () => void;
 	recordRecent: (target: RecentLab) => void;
-	selection?: { slug?: string } | null;
+	selection?: { slug?: string; lab?: string } | null;
 }) {
 	const [mode, setMode] = useState<ExplorerMode>('domain');
 	const [computer, setComputer] = useState(false);
@@ -120,7 +120,11 @@ export default function ExplorerApp({
 		setComputer(false);
 		setFolder(parent);
 		setExpandedKey('folder:' + parent, true);
-		setOpen({ key: 'project:' + project.slug });
+		const requestedLab = project.subLabs?.find((item) => item.id === selection.lab)?.id;
+		setQuery('');
+		setTech('');
+		if (requestedLab) setExpandedKey('project:' + project.slug, true);
+		setOpen({ key: 'project:' + project.slug, lab: requestedLab });
 	}, [selection, manifest]);
 	useEffect(() => {
 		if (open) {

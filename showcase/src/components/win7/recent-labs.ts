@@ -9,6 +9,7 @@ const labNames: Record<LabTab, [string, string]> = {
 	maze: ['迷宫寻路', 'Maze pathfinding'],
 	red: ['RED 队列', 'RED queue'],
 	schedule: ['进程调度', 'Process scheduling'],
+	core408: ['408 核心实验', '408 core labs'],
 };
 
 export function recentLabKey(target: RecentLab) {
@@ -37,7 +38,7 @@ export function readRecentLabs(manifest: LabworkManifest, storage?: Pick<Storage
 			if (typeof row !== 'object' || row === null) continue;
 			const { id, tab, slug } = row;
 			const target: RecentLab | null =
-				id === 'labs' && (tab === 'maze' || tab === 'red' || tab === 'schedule')
+				id === 'labs' && (tab === 'maze' || tab === 'red' || tab === 'schedule' || tab === 'core408')
 					? { id, tab }
 					: (id === 'explorer' || id === 'reader') && typeof slug === 'string'
 						? { id, slug }

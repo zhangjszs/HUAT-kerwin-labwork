@@ -1,0 +1,86 @@
+name: Labwork acceptance
+on:
+  push:
+    branches: ['main', 'wp07/**']
+  pull_request:
+    branches: [main]
+    paths: ['showcase/**', 'README.md', '.github/workflows/labwork-acceptance.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: labwork-acceptance-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: showcase
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          lfs: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version-file: showcase/.node-version
+          cache: npm
+          cache-dependency-path: showcase/package-lock.json
+      - id: install
+        run: npm ci --no-audit --no-fund
+      - name: Formatting
+        id: formatting
+        if: always() && steps.install.outcome == 'success' && !cancelled()
+        run: npm run format:check
+      - name: Unit tests and reproducibility
+        if: always() && steps.install.outcome == 'success' && !cancelled()
+        run: |
+          npm run check-course-catalog-unit
+          npm run check-course-readme
+          npm run check-knowledge-search-unit
+          npm run check-experiment-runtime
+          npm run check-core408
+          npm run check-stats
+          npm run check-games
+          npm run check-cmd
+          npm run check-desktop
+          npm run check-acceptance
+      - name: Astro type check
+        if: always() && steps.install.outcome == 'success' && !cancelled()
+        run: npm run check
+      - name: Build
+        id: build
+        if: always() && steps.install.outcome == 'success' && !cancelled()
+        run: npm run build
+      - name: Static artifact and link gates
+        if: always() && steps.build.outcome == 'success' && !cancelled()
+        run: |
+          npm run check-content
+          npm run check-assets
+          npm run check-course-catalog
+          npm run check-knowledge-search
+          npm run check-knowledge-graph
+          npm run check-retro
+          npm run check-acceptance -- --dist
+      - name: Browser acceptance
+        if: always() && steps.build.outcome == 'success' && !cancelled()
+        run: |
+          ./node_modules/.bin/playwright install --with-deps chromium
+          PLAYWRIGHT_MODULE="$PWD/node_modules/playwright/index.mjs" node scripts/check-browser-acceptance.mjs
+      - name: Collect formatting repair evidence
+        if: always() && steps.install.outcome == 'success' && steps.formatting.outcome == 'failure' && !cancelled()
+        run: |
+          npm run format:write
+          node --input-type=module - <<'JS'
+          import {execFileSync} from 'node:child_process';
+          import {readFileSync} from 'node:fs';
+          const paths=execFileSync('git',['diff','--name-only','--relative','-z','--','.'],{encoding:'utf8'}).split('\0').filter(Boolean);
+          for(const path of paths){
+            const data=readFileSync(path).toString('base64');
+            console.log('FORMAT_FILE '+JSON.stringify({path,length:data.length}));
+            for(let i=0;i<data.length;i+=2000)console.log('FORMAT_CHUNK '+data.slice(i,i+2000));
+            console.log('FORMAT_END');
+          }
+          JS

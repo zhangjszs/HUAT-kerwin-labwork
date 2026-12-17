@@ -1,28 +1,31 @@
-import { useEffect, useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { Translate } from '../../model';
 import {
-	advanceRed,
 	capacity,
 	defaultWalls,
-	initialQueue,
 	initialRed,
 	mazeSize,
 	mazeWidth,
 	processes,
-	schedule,
 	service,
-	solveMaze,
+	runMaze,
+	runRed,
+	runSchedule,
+	parseJobs,
 	type Scheduling,
 	type Search,
-} from './algorithms';
+} from './experiment-definitions.mjs';
+import { ReplayControls, useReplay } from './ReplayControls';
 
-export function MazeLab({ t }: { t: Translate }) {
+export function MazeLab({ t, active }: { t: Translate; active: boolean }) {
 	const [walls, setWalls] = useState(defaultWalls);
-	const [result, setResult] = useState<ReturnType<typeof solveMaze>>();
+	const [run, setRun] = useState<ReturnType<typeof runMaze>>();
+	const replay = useReplay(run, active, true);
+	const result = run?.frames[replay.cursor]?.state;
 	const [method, setMethod] = useState<Search>();
 	function edit(next: Set<number>) {
 		setWalls(next);
-		setResult(undefined);
+		setRun(undefined);
 		setMethod(undefined);
 	}
 	return (
@@ -45,8 +48,9 @@ export function MazeLab({ t }: { t: Translate }) {
 							key={i}
 							type="button"
 							data-cell={i}
-							data-explored={result?.explored.has(i)}
+							data-explored={result?.explored.includes(i)}
 							data-path={result?.path.includes(i)}
+							data-frontier={result?.frontier.includes(i)}
 							aria-pressed={walls.has(i)}
 							aria-label={t(
 								`第 ${Math.floor(i / mazeWidth) + 1} 行，第 ${(i % mazeWidth) + 1} 列`,
@@ -69,7 +73,7 @@ export function MazeLab({ t }: { t: Translate }) {
 						aria-pressed={method === m}
 						onClick={() => {
 							setMethod(m);
-							setResult(solveMaze(walls, m));
+							setRun(runMaze({ walls: [...walls], method: m }));
 						}}
 					>
 						{m}
@@ -85,27 +89,28 @@ export function MazeLab({ t }: { t: Translate }) {
 			<p role="status">
 				{result && (
 					<>
-						{result.path.length
-							? t(`路径：${result.path.length - 1} 步`, `Path: ${result.path.length - 1} steps`)
-							: t('无可达路径', 'No path found')}
+						{replay.cursor < (run?.frames.length ?? 1) - 1
+							? t('搜索进行中', 'Search in progress')
+							: result.path.length
+								? t(`路径：${result.path.length - 1} 步`, `Path: ${result.path.length - 1} steps`)
+								: t('无可达路径', 'No path found')}
 						{' · '}
-						{t(`探索节点：${result.explored.size}`, `Explored nodes: ${result.explored.size}`)}
+						{t(`探索节点：${result.explored.length}`, `Explored nodes: ${result.explored.length}`)}
 					</>
 				)}
 			</p>
+			{run && <ReplayControls run={run} replay={replay} t={t} />}
 		</>
 	);
 }
 
 export function RedLab({ t, active }: { t: Translate; active: boolean }) {
 	const [config, setConfig] = useState(initialRed);
-	const [state, setState] = useState(initialQueue);
-	const [running, setRunning] = useState(false);
-	useEffect(() => {
-		if (!active || !running) return;
-		const interval = window.setInterval(() => setState((current) => advanceRed(current, config)), 450);
-		return () => window.clearInterval(interval);
-	}, [active, running, config]);
+	const [seed, setSeed] = useState(42);
+	const [steps, setSteps] = useState(100);
+	const run = useMemo(() => runRed({ ...config, seed, steps }), [config, seed, steps]);
+	const replay = useReplay(run, active);
+	const state = run.frames[replay.cursor].state;
 	const controls: { key: keyof typeof initialRed; label: string; min: number; max: number; suffix?: string }[] = [
 		{ key: 'rate', label: t('到达率（包/步）', 'Arrival rate (packets/step)'), min: 0, max: 20 },
 		{ key: 'min', label: 'minₜₕ', min: 1, max: config.max - 1 },
@@ -139,6 +144,31 @@ export function RedLab({ t, active }: { t: Translate; active: boolean }) {
 						/>
 					</label>
 				))}
+			</div>
+			<div className="aero-lab-sliders">
+				<label>
+					{t('随机种子', 'Random seed')}
+					<input
+						type="number"
+						min="0"
+						max="4294967295"
+						value={seed}
+						onChange={(event) => {
+							const n = event.target.valueAsNumber;
+							if (Number.isInteger(n) && n >= 0 && n <= 4294967295) setSeed(n);
+						}}
+					/>
+				</label>
+				<label>
+					{t('模拟步数', 'Simulation steps')} <output>{steps}</output>
+					<input
+						type="range"
+						min="1"
+						max="200"
+						value={steps}
+						onChange={(event) => setSteps(event.target.valueAsNumber)}
+					/>
+				</label>
 			</div>
 			<div className="aero-lab-queue">
 				<svg
@@ -204,32 +234,22 @@ export function RedLab({ t, active }: { t: Translate; active: boolean }) {
 					</div>
 				</dl>
 			</div>
-			<div className="aero-links">
-				<button type="button" onClick={() => setRunning(!running)}>
-					{running ? t('暂停', 'Pause') : t('开始', 'Start')}
-				</button>
-				<button type="button" disabled={running} onClick={() => setState((current) => advanceRed(current, config))}>
-					{t('单步', 'Step')}
-				</button>
-				<button
-					type="button"
-					onClick={() => {
-						setRunning(false);
-						setState(initialQueue);
-					}}
-				>
-					{t('重置', 'Reset')}
-				</button>
-			</div>
+			<ReplayControls run={run} replay={replay} t={t} />
 		</>
 	);
 }
 
 const colors = ['#317aa4', '#a05a20', '#7661a9', '#327b69'];
-export function SchedulerLab({ t }: { t: Translate }) {
+export function SchedulerLab({ t, active }: { t: Translate; active: boolean }) {
 	const [method, setMethod] = useState<Scheduling>('FCFS');
 	const [quantum, setQuantum] = useState(2);
-	const { segments, time, waiting, turnaround } = schedule(method, quantum);
+	const [jobs, setJobs] = useState(processes);
+	const [draft, setDraft] = useState(() => processes.map((p) => p.arrival + ', ' + p.burst).join('\n'));
+	const [error, setError] = useState(false);
+	const run = useMemo(() => runSchedule({ method, quantum, jobs }), [method, quantum, jobs]);
+	const replay = useReplay(run, active, true);
+	const { segments, time, waiting, turnaround, completed } = run.frames[replay.cursor].state;
+	const totalTime = run.result.time;
 	return (
 		<>
 			<p>
@@ -238,10 +258,33 @@ export function SchedulerLab({ t }: { t: Translate }) {
 					'Compare completion order and waiting times for the same processes.'
 				)}
 			</p>
+			<form
+				className="aero-lab-input"
+				onSubmit={(event) => {
+					event.preventDefault();
+					try {
+						setJobs(parseJobs(draft));
+						setError(false);
+					} catch {
+						setError(true);
+					}
+				}}
+			>
+				<label>
+					{t('每行：到达时间, 运行时间（1–8 个进程）', 'One row: arrival, burst (1–8 processes)')}
+					<textarea rows={4} value={draft} maxLength={200} onChange={(event) => setDraft(event.target.value)} />
+				</label>
+				<button type="submit">{t('应用进程参数', 'Apply processes')}</button>
+				{error && (
+					<p role="alert">
+						{t('输入无效：到达 0–50，运行 1–20，均为整数。', 'Invalid input: integer arrival 0–50, burst 1–20.')}
+					</p>
+				)}
+			</form>
 			<ul className="aero-lab-processes" aria-label={t('进程（到达/运行）', 'Processes (arrival/burst)')}>
-				{processes.map((p, i) => (
+				{jobs.map((p, i) => (
 					<li key={p.id}>
-						<i style={{ background: colors[i] }} aria-hidden="true" />
+						<i style={{ background: colors[i % colors.length] }} aria-hidden="true" />
 						{p.id} {p.arrival}/{p.burst}
 					</li>
 				))}
@@ -260,7 +303,11 @@ export function SchedulerLab({ t }: { t: Translate }) {
 				</label>
 			)}
 			<div className="aero-lab-timeline">
-				<svg viewBox={`0 0 ${time * 28 + 12} 57`} role="img" aria-label={t('进程调度甘特图', 'Scheduling Gantt chart')}>
+				<svg
+					viewBox={`0 0 ${totalTime * 28 + 12} 57`}
+					role="img"
+					aria-label={t('进程调度甘特图', 'Scheduling Gantt chart')}
+				>
 					{segments.map(({ id, start, end }) => (
 						<g key={start}>
 							<title>
@@ -271,7 +318,7 @@ export function SchedulerLab({ t }: { t: Translate }) {
 								y="4"
 								width={(end - start) * 28}
 								height="28"
-								fill={colors[processes.findIndex((p) => p.id === id)] ?? '#666'}
+								fill={id === 'idle' ? '#666' : colors[jobs.findIndex((p) => p.id === id) % colors.length]}
 								stroke="#fff"
 							/>
 							<text textAnchor="middle" x={(start + end) * 14 + 6} y="22" fill="white" fontSize="11">
@@ -279,10 +326,10 @@ export function SchedulerLab({ t }: { t: Translate }) {
 							</text>
 						</g>
 					))}
-					{Array.from({ length: time + 1 }, (_, i) => (
+					{Array.from({ length: totalTime + 1 }, (_, i) => (
 						<g key={i}>
 							<line x1={i * 28 + 6} x2={i * 28 + 6} y1="35" y2="39" stroke="currentColor" />
-							{(i % 2 === 0 || i === time) && (
+							{(i % Math.max(2, Math.ceil(totalTime / 16)) === 0 || i === totalTime) && (
 								<text textAnchor="middle" x={i * 28 + 6} y="52" fill="currentColor" fontSize="10">
 									{i}
 								</text>
@@ -292,10 +339,12 @@ export function SchedulerLab({ t }: { t: Translate }) {
 				</svg>
 			</div>
 			<p role="status">
-				{t('平均等待时间', 'Average waiting time')}: <strong>{waiting.toFixed(2)}</strong>
+				{t('已完成', 'Completed')}: {completed}/{jobs.length} · {t('时刻', 'Time')}: {time} ·{' '}
+				{t('已完成进程平均等待时间', 'Completed jobs mean waiting time')}: <strong>{waiting.toFixed(2)}</strong>
 				{' · '}
-				{t('平均周转时间', 'Average turnaround time')}: <strong>{turnaround.toFixed(2)}</strong>
+				{t('已完成进程平均周转时间', 'Completed jobs mean turnaround time')}: <strong>{turnaround.toFixed(2)}</strong>
 			</p>
+			<ReplayControls run={run} replay={replay} t={t} />
 		</>
 	);
 }

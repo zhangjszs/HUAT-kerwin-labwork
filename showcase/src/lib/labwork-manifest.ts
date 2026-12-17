@@ -1,5 +1,6 @@
 import { getCollection } from 'astro:content';
 
+import { buildCourseCatalog } from './course-catalog';
 import { siteLinks } from './site-links';
 
 const { source } = siteLinks;
@@ -15,6 +16,9 @@ function safeHttps(value?: string): string | undefined {
 }
 
 const summaries: Record<string, string> = {
+	'automotive-introduction': 'Course assignments and reference slides on automotive engineering.',
+	'project-management': 'Project management assignments and reference material.',
+	spss: 'SPSS course paper template and reference material.',
 	'algorithm-design-analysis': 'Algorithm design, complexity and implementation exercises.',
 	'android-mobile-development': 'Android labs and coursework covering application development.',
 	'c-course-design': 'Course projects implemented in C.',
@@ -54,9 +58,16 @@ const summaries: Record<string, string> = {
 
 export async function buildLabworkManifest() {
 	const [projects, articles] = await Promise.all([getCollection('projects'), getCollection('deep-dives')]);
+	const courseGroups = buildCourseCatalog(projects);
+	const courses = new Map(courseGroups.flatMap((group) => group.courses.map((course) => [course.archiveSlug, course])));
 	return {
+		courseGroups,
 		projects: projects.map(({ id, data }) => ({
 			slug: id,
+			courseId: courses.get(id)!.id,
+			courseTitle: courses.get(id)!.title,
+			keywords: data.keywords,
+			archiveStatus: data.status,
 			title: data.title,
 			description: { zh: data.description, en: summaries[id] ?? data.description },
 			tags: data.tags,
@@ -67,7 +78,11 @@ export async function buildLabworkManifest() {
 			date: data.date,
 			difficulty: data.difficulty,
 			assignmentBrief: data.assignmentBrief,
-			subLabs: data.subLabs,
+			subLabs: data.subLabs?.map((lab) => ({
+				...lab,
+				labId: `${courses.get(id)!.id}:${lab.id}`,
+				verification: 'not-run' as const,
+			})),
 			url: `/projects/${id}/`,
 			source: `${source}/tree/main/${data.repoPath.split('/').map(encodeURIComponent).join('/')}`,
 			demo: safeHttps(data.demoUrl) ?? safeHttps(data.externalDeployUrl),

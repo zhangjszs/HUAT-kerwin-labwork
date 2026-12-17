@@ -71,6 +71,9 @@ const {
 					{techStack.map((tech) => <span class="tech-badge">{tech}</span>)}
 				</div>
 				<div class="hero-actions">
+					<a class="btn btn-secondary" href={'/knowledge/#' + encodeURIComponent('course:' + repoPath.split('/')[0])}
+						>知识图谱 / Knowledge graph</a
+					>
 					<a
 						class="btn btn-primary"
 						href={`https://github.com/zhangjszs/HUAT-kerwin-labwork/tree/main/${repoPath}`}

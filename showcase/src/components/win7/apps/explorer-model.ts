@@ -1,3 +1,4 @@
+import { makeLabEntries, rankSearch } from '../../../lib/knowledge-search.mjs';
 import type { LabworkManifest } from '../../../lib/labwork-manifest';
 import type { Locale } from '../model';
 
@@ -14,6 +15,7 @@ const types = [
 	['lab-series', '实验合集', 'Lab series'],
 	['case-study', '综合案例', 'Case study'],
 	['deep-dive', '深入解析', 'Deep dive'],
+	['materials', '课程资料', 'Course materials'],
 ] as const;
 
 export const modes = [
@@ -125,18 +127,16 @@ export function sortEntries(entries: Entry[], column: Column, reverse: boolean, 
 
 export function filterEntry(entry: Entry, query: string, tech: string, lang: Locale) {
 	if (tech && (entry.kind !== 'project' || !entry.item.tech.includes(tech))) return false;
-	const search = [
-		entry.item.title,
+	const keywords = [
 		entry.item.slug,
-		entry.item.description[lang],
+		entry.item.description.zh,
+		entry.item.description.en,
 		...entry.item.tags,
 		...entryTech(entry),
-	]
-		.join(' ')
-		.toLowerCase();
-	return query
-		.trim()
-		.toLowerCase()
-		.split(/\s+/)
-		.every((word) => search.includes(word));
+		...(entry.kind === 'project' ? [entry.item.courseTitle.zh, entry.item.courseTitle.en, ...entry.item.keywords] : []),
+	];
+	if (!query.trim()) return true;
+	const course = { text: entry.item.title, keywords };
+	const labs = entry.kind === 'project' ? makeLabEntries([entry.item], (zh, en) => (lang === 'zh' ? zh : en)) : [];
+	return rankSearch([course, ...labs], query, 1).length > 0;
 }

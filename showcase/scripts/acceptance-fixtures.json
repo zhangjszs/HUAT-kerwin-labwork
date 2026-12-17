@@ -1,0 +1,493 @@
+{
+	"schemaVersion": 1,
+	"sourceCommit": "a87539424ddab63eb9de18c3e36b4f0225fd166e",
+	"experiments": [
+		{
+			"id": "sort-408",
+			"input": {
+				"values": [5, 2, 4, 1, 3],
+				"method": "insertion"
+			},
+			"frames": 5,
+			"result": {
+				"values": [1, 2, 3, 4, 5],
+				"comparisons": 9,
+				"writes": 11
+			}
+		},
+		{
+			"id": "binary-search-408",
+			"input": {
+				"values": [1, 3, 5, 7, 9, 11],
+				"target": 7
+			},
+			"frames": 4,
+			"result": {
+				"index": 3,
+				"comparisons": 3
+			}
+		},
+		{
+			"id": "stack-408",
+			"input": {
+				"text": "{[()()]}"
+			},
+			"frames": 9,
+			"result": {
+				"valid": true,
+				"index": -1
+			}
+		},
+		{
+			"id": "tree-408",
+			"input": {
+				"tree": [1, 2, 3, 4, 5, null, 6],
+				"method": "inorder"
+			},
+			"frames": 7,
+			"result": {
+				"order": [4, 2, 5, 1, 3, 6]
+			}
+		},
+		{
+			"id": "graph-408",
+			"input": {
+				"nodes": 5,
+				"edges": [
+					[0, 1],
+					[0, 2],
+					[1, 3],
+					[2, 4]
+				],
+				"start": 0
+			},
+			"frames": 6,
+			"result": {
+				"order": [0, 1, 2, 3, 4],
+				"distance": [0, 1, 1, 2, 2]
+			}
+		},
+		{
+			"id": "alu-408",
+			"input": {
+				"width": 8,
+				"a": 127,
+				"b": 1,
+				"op": "add"
+			},
+			"frames": 9,
+			"result": {
+				"unsigned": 128,
+				"signed": -128,
+				"CF": 0,
+				"OF": 1,
+				"ZF": 0,
+				"SF": 1
+			}
+		},
+		{
+			"id": "cache-408",
+			"input": {
+				"sets": 2,
+				"ways": 2,
+				"block": 4,
+				"addresses": [0, 4, 8, 0, 16, 8, 4]
+			},
+			"frames": 8,
+			"result": {
+				"hits": 2,
+				"misses": 5,
+				"sets": [[2, 1], [0]]
+			}
+		},
+		{
+			"id": "pipeline-408",
+			"input": {
+				"stages": 5,
+				"instructions": 6,
+				"clock": 2
+			},
+			"frames": 11,
+			"result": {
+				"cycles": 10,
+				"pipelineTime": 20,
+				"serialTime": 60,
+				"speedup": 3
+			}
+		},
+		{
+			"id": "hamming-408",
+			"input": {
+				"data": "1011",
+				"flip": 3
+			},
+			"frames": 6,
+			"result": {
+				"encoded": "0110011",
+				"received": "0100011",
+				"syndrome": 3,
+				"corrected": "0110011",
+				"decoded": "1011"
+			}
+		},
+		{
+			"id": "float-408",
+			"input": {
+				"hex": "C1200000"
+			},
+			"frames": 2,
+			"result": {
+				"kind": "normal",
+				"value": "-10",
+				"sign": 1,
+				"exponent": 130,
+				"fraction": 2097152
+			}
+		},
+		{
+			"id": "pages-408",
+			"input": {
+				"references": [7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2],
+				"frames": 3,
+				"method": "LRU"
+			},
+			"frames": 14,
+			"result": {
+				"faults": 9,
+				"hits": 4,
+				"memory": [0, 3, 2]
+			}
+		},
+		{
+			"id": "banker-408",
+			"input": {
+				"available": [3, 3, 2],
+				"allocation": [
+					[0, 1, 0],
+					[2, 0, 0],
+					[3, 0, 2],
+					[2, 1, 1],
+					[0, 0, 2]
+				],
+				"maximum": [
+					[7, 5, 3],
+					[3, 2, 2],
+					[9, 0, 2],
+					[2, 2, 2],
+					[4, 3, 3]
+				]
+			},
+			"frames": 6,
+			"result": {
+				"safe": true,
+				"sequence": [1, 3, 0, 2, 4],
+				"work": [10, 5, 7]
+			}
+		},
+		{
+			"id": "disk-408",
+			"input": {
+				"head": 53,
+				"requests": [98, 183, 37, 122, 14, 124, 65, 67],
+				"method": "SSTF"
+			},
+			"frames": 9,
+			"result": {
+				"order": [65, 67, 37, 14, 98, 122, 124, 183],
+				"total": 236
+			}
+		},
+		{
+			"id": "partition-408",
+			"input": {
+				"capacity": 100,
+				"method": "first",
+				"operations": [
+					{
+						"allocate": 20
+					},
+					{
+						"allocate": 30
+					},
+					{
+						"free": 1
+					},
+					{
+						"allocate": 10
+					},
+					{
+						"free": 2
+					}
+				]
+			},
+			"frames": 6,
+			"result": {
+				"blocks": [
+					{
+						"start": 0,
+						"size": 10,
+						"id": 3
+					},
+					{
+						"start": 10,
+						"size": 90,
+						"id": 0
+					}
+				],
+				"failed": 0
+			}
+		},
+		{
+			"id": "paging-408",
+			"input": {
+				"pageSize": 1024,
+				"pageTable": [5, -1, 2, 8],
+				"addresses": [0, 1025, 2049, 4096]
+			},
+			"frames": 5,
+			"result": {
+				"results": [
+					{
+						"address": 0,
+						"page": 0,
+						"offset": 0,
+						"status": "mapped",
+						"physical": 5120
+					},
+					{
+						"address": 1025,
+						"page": 1,
+						"offset": 1,
+						"status": "page-fault",
+						"physical": null
+					},
+					{
+						"address": 2049,
+						"page": 2,
+						"offset": 1,
+						"status": "mapped",
+						"physical": 2049
+					},
+					{
+						"address": 4096,
+						"page": 4,
+						"offset": 0,
+						"status": "out-of-range",
+						"physical": null
+					}
+				]
+			}
+		},
+		{
+			"id": "crc-408",
+			"input": {
+				"data": "1101011011",
+				"polynomial": "10011"
+			},
+			"frames": 11,
+			"result": {
+				"remainder": "1110",
+				"codeword": "11010110111110"
+			}
+		},
+		{
+			"id": "subnet-408",
+			"input": {
+				"ip": "192.168.1.130",
+				"prefix": 26
+			},
+			"frames": 2,
+			"result": {
+				"network": "192.168.1.128",
+				"mask": "255.255.255.192",
+				"last": "192.168.1.191",
+				"usable": 62,
+				"firstHost": "192.168.1.129",
+				"lastHost": "192.168.1.190",
+				"convention": "traditional-subnet-excludes-network-and-broadcast"
+			}
+		},
+		{
+			"id": "routing-408",
+			"input": {
+				"destination": "10.1.2.3",
+				"routes": [
+					{
+						"network": "0.0.0.0",
+						"prefix": 0,
+						"next": "default"
+					},
+					{
+						"network": "10.0.0.0",
+						"prefix": 8,
+						"next": "R1"
+					},
+					{
+						"network": "10.1.0.0",
+						"prefix": 16,
+						"next": "R2"
+					},
+					{
+						"network": "10.1.2.0",
+						"prefix": 24,
+						"next": "R3"
+					}
+				]
+			},
+			"frames": 5,
+			"result": {
+				"best": {
+					"network": "10.1.2.0",
+					"prefix": 24,
+					"next": "R3"
+				}
+			}
+		},
+		{
+			"id": "gbn-408",
+			"input": {
+				"frames": 8,
+				"sequenceBits": 3,
+				"window": 3,
+				"loseOnce": [1, 5]
+			},
+			"frames": 17,
+			"result": {
+				"delivered": 8,
+				"transmissions": 12,
+				"retransmissions": 4,
+				"rounds": 4
+			}
+		},
+		{
+			"id": "delay-408",
+			"input": {
+				"packetBits": 12000,
+				"rates": [1000000, 2000000],
+				"distanceKm": [100, 200],
+				"speedKmPerSec": 200000,
+				"packets": 3
+			},
+			"frames": 7,
+			"result": {
+				"firstSeconds": 0.019500000000000003,
+				"lastSeconds": 0.043500000000000004,
+				"arrival": [0.019500000000000003, 0.0315, 0.043500000000000004]
+			}
+		},
+		{
+			"id": "maze",
+			"input": {
+				"walls": [3, 7, 8, 10, 12, 22, 24, 26, 31],
+				"method": "BFS"
+			},
+			"frames": 26,
+			"result": {
+				"path": [0, 1, 2, 9, 16, 17, 18, 19, 20, 27, 34],
+				"explored": [0, 1, 2, 9, 16, 17, 23, 15, 18, 30, 14, 19, 25, 11, 29, 21, 20, 32, 4, 28, 27, 13, 33, 5, 34]
+			}
+		},
+		{
+			"id": "red",
+			"input": {
+				"rate": 5,
+				"min": 4,
+				"max": 12,
+				"probability": 25,
+				"seed": 42,
+				"steps": 100
+			},
+			"frames": 101,
+			"result": {
+				"depth": 13,
+				"avg": 12.3207208233262,
+				"accepted": 310,
+				"early": 82,
+				"congestion": 108,
+				"tail": 0
+			}
+		},
+		{
+			"id": "schedule",
+			"input": {
+				"method": "RR",
+				"quantum": 2,
+				"jobs": [
+					{
+						"id": "P1",
+						"arrival": 0,
+						"burst": 7
+					},
+					{
+						"id": "P2",
+						"arrival": 2,
+						"burst": 4
+					},
+					{
+						"id": "P3",
+						"arrival": 4,
+						"burst": 1
+					},
+					{
+						"id": "P4",
+						"arrival": 5,
+						"burst": 4
+					}
+				]
+			},
+			"frames": 10,
+			"result": {
+				"segments": [
+					{
+						"id": "P1",
+						"start": 0,
+						"end": 2
+					},
+					{
+						"id": "P2",
+						"start": 2,
+						"end": 4
+					},
+					{
+						"id": "P1",
+						"start": 4,
+						"end": 6
+					},
+					{
+						"id": "P3",
+						"start": 6,
+						"end": 7
+					},
+					{
+						"id": "P2",
+						"start": 7,
+						"end": 9
+					},
+					{
+						"id": "P4",
+						"start": 9,
+						"end": 11
+					},
+					{
+						"id": "P1",
+						"start": 11,
+						"end": 13
+					},
+					{
+						"id": "P4",
+						"start": 13,
+						"end": 15
+					},
+					{
+						"id": "P1",
+						"start": 15,
+						"end": 16
+					}
+				],
+				"time": 16,
+				"waiting": 5,
+				"turnaround": 9
+			}
+		}
+	]
+}
