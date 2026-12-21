@@ -34,11 +34,11 @@
 		"check-desktop": "node --test scripts/check-calculator.test.mjs scripts/check-user-files.test.mjs scripts/check-recent-labs.test.mjs"
 	},
 	"dependencies": {
-		"@astrojs/markdown-remark": "^7.3.0",
-		"@astrojs/markdown-satteri": "^0.4.0",
-		"@astrojs/mdx": "^8.1.6",
-		"@astrojs/react": "7.1.9",
-		"@astrojs/sitemap": "^3.7.7",
+		"@astrojs/markdown-remark": "^7.4.0",
+		"@astrojs/markdown-satteri": "^0.5.0",
+		"@astrojs/mdx": "^8.2.0",
+		"@astrojs/react": "7.1.10",
+		"@astrojs/sitemap": "^3.7.8",
 		"@react-three/drei": "10.7.9",
 		"@react-three/fiber": "9.8.2",
 		"astro": "^7.4.14",
@@ -52,7 +52,7 @@
 		"@types/react": "19.3.3",
 		"@types/react-dom": "19.3.0",
 		"@types/three": "0.187.0",
-		"prettier": "^3.4.0",
+		"prettier": "^3.10.2",
 		"prettier-plugin-astro": "^0.14.1",
 		"typescript": "^5.7.0",
 		"playwright": "1.66.0"
