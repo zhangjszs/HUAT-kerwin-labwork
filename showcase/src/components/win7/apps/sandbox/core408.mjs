@@ -631,7 +631,7 @@ const partition = make(
 				if (b) {
 					b.id = 0;
 					success = true;
-					for (let i = 0; i < blocks.length - 1; ) {
+					for (let i = 0; i < blocks.length - 1;) {
 						if (!blocks[i].id && !blocks[i + 1].id) {
 							blocks[i].size += blocks[i + 1].size;
 							blocks.splice(i + 1, 1);

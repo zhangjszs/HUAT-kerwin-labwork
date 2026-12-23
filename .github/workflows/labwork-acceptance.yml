@@ -23,7 +23,7 @@ jobs:
         with:
           persist-credentials: false
           lfs: false
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version-file: showcase/.node-version
           cache: npm
