@@ -1,21 +1,6 @@
 export type Arithmetic = '+' | '-' | '*' | '/';
 export type StandardKey =
-	| Arithmetic
-	| '='
-	| 'clear'
-	| 'backspace'
-	| 'sign'
-	| '.'
-	| '0'
-	| '1'
-	| '2'
-	| '3'
-	| '4'
-	| '5'
-	| '6'
-	| '7'
-	| '8'
-	| '9';
+	Arithmetic | '=' | 'clear' | 'backspace' | 'sign' | '.' | '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9';
 
 export type StandardState = {
 	entry: string;
