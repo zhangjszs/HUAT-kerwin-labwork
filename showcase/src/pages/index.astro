@@ -21,8 +21,14 @@ const launchSlugs = [...manifest.projects, ...manifest.articles].map((item) => i
 
 <BaseLayout labos title="HUAT Labwork · 计科课程档案" description={zh['archive.intro']}>
 	<div id="labos-preboot" aria-label="开机中 / Starting up">
-		<p>HUAT CS-LAB BIOS v2.4<br />Checking Labwork Archive... OK</p>
-		<button type="button" id="labos-skip">跳过 / Skip</button>
+		<p>
+			HUAT CS-LAB BIOS v2.4
+			<br />
+			Checking Labwork Archive... OK
+		</p>
+		<button type="button" id="labos-skip">
+			跳过 / Skip
+		</button>
 	</div>
 	<script define:vars={{ bootSessionKey: BOOT_SESSION_KEY, desktopApps, launchSlugs }}>
 		const params = new URLSearchParams(location.search);
@@ -48,15 +54,34 @@ const launchSlugs = [...manifest.projects, ...manifest.articles].map((item) => i
 	<main class="lab-main" id="classic-home">
 		<section class="lab-hero" aria-labelledby="lab-title">
 			<div class="hero-copy">
-				<p class="hero-context" data-i18n="archive.context">{zh['archive.context']}</p>
-				<h1 id="lab-title" lang="en"><span>HUAT</span> <span class="hero-accent">LABWORK<span>.</span></span></h1>
-				<p class="hero-subtitle" data-i18n="archive.subtitle">{zh['archive.subtitle']}</p>
-				<p class="hero-description" data-i18n="archive.intro">{zh['archive.intro']}</p>
+				<p class="hero-context" data-i18n="archive.context">
+					{zh['archive.context']}
+				</p>
+				<h1 id="lab-title" lang="en">
+					<span>HUAT</span>{' '}
+					<span class="hero-accent">
+						LABWORK<span>.</span>
+					</span>
+				</h1>
+				<p class="hero-subtitle" data-i18n="archive.subtitle">
+					{zh['archive.subtitle']}
+				</p>
+				<p class="hero-description" data-i18n="archive.intro">
+					{zh['archive.intro']}
+				</p>
 				<div class="hero-actions">
-					<a id="retro-home-link" class="secondary-link" href="/" hidden>复古桌面 / Retro desktop</a>
-					<a href="#courses" class="primary-link" data-i18n="archive.browseCourses">{zh['archive.browseCourses']}</a>
-					<a href="/projects/" class="secondary-link" data-i18n="section.cta.viewAll">{zh['section.cta.viewAll']}</a>
-					<a href="/knowledge/" class="secondary-link">知识图谱 / Knowledge graph</a>
+					<a id="retro-home-link" class="secondary-link" href="/" hidden>
+						复古桌面 / Retro desktop
+					</a>
+					<a href="#courses" class="primary-link" data-i18n="archive.browseCourses">
+						{zh['archive.browseCourses']}
+					</a>
+					<a href="/projects/" class="secondary-link" data-i18n="section.cta.viewAll">
+						{zh['section.cta.viewAll']}
+					</a>
+					<a href="/knowledge/" class="secondary-link">
+						知识图谱 / Knowledge graph
+					</a>
 				</div>
 			</div>
 			<figure class="hero-cover">
@@ -88,17 +113,19 @@ const launchSlugs = [...manifest.projects, ...manifest.articles].map((item) => i
 
 		<section class="lab-section" aria-labelledby="highlights-title">
 			<header class="section-heading">
-				<h2 id="highlights-title" data-i18n="archive.highlights">{zh['archive.highlights']}</h2>
-				<a href="/projects/" data-i18n="section.cta.viewAll">{zh['section.cta.viewAll']}</a>
+				<h2 id="highlights-title" data-i18n="archive.highlights">
+					{zh['archive.highlights']}
+				</h2>
+				<a href="/projects/" data-i18n="section.cta.viewAll">
+					{zh['section.cta.viewAll']}
+				</a>
 			</header>
 			<ul class="highlights">
-				{
-					highlights.map((project) => (
-						<li>
-							<ProjectCard project={project} />
-						</li>
-					))
-				}
+				{highlights.map((project) => (
+					<li>
+						<ProjectCard project={project} />
+					</li>
+				))}
 			</ul>
 		</section>
 
@@ -107,10 +134,14 @@ const launchSlugs = [...manifest.projects, ...manifest.articles].map((item) => i
 		</div>
 
 		<section class="lab-section lab-crossover" aria-labelledby="crossover-title">
-			<h2 id="crossover-title" data-i18n="archive.crossover">{zh['archive.crossover']}</h2>
+			<h2 id="crossover-title" data-i18n="archive.crossover">
+				{zh['archive.crossover']}
+			</h2>
 			<div>
 				<p data-i18n="archive.crossoverText">{zh['archive.crossoverText']}</p>
-				<a href="https://zhangjszs.github.io/" data-i18n="archive.personalSite">{zh['archive.personalSite']}</a>
+				<a href="https://zhangjszs.github.io/" data-i18n="archive.personalSite">
+					{zh['archive.personalSite']}
+				</a>
 			</div>
 		</section>
 	</main>

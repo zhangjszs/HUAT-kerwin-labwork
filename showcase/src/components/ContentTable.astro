@@ -3,7 +3,9 @@ const attrs = Astro.props;
 ---
 
 <div class="content-table" tabindex="0" role="group" aria-label="表格 / Table">
-	<table {...attrs}><slot /></table>
+	<table {...attrs}>
+		<slot />
+	</table>
 </div>
 
 <style>

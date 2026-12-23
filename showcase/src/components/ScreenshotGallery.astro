@@ -19,27 +19,25 @@ if (existsSync(screenshotsDir)) {
 }
 ---
 
-{
-	images.length > 0 ? (
-		<div class="gallery">
-			{images.map((img, i) => (
-				<figure>
-					<img
-						src={`/screenshots/${dir}/${img}`}
-						alt={captions[i] || `${dir} screenshot ${i + 1}`}
-						loading="lazy"
-						decoding="async"
-					/>
-					{captions[i] && <figcaption>{captions[i]}</figcaption>}
-				</figure>
-			))}
-		</div>
-	) : (
-		<p class="placeholder">
-			No screenshots yet. Add images to<code> public/screenshots/{dir}/</code>.
-		</p>
-	)
-}
+{images.length > 0 ? (
+	<div class="gallery">
+		{images.map((img, i) => (
+			<figure>
+				<img
+					src={`/screenshots/${dir}/${img}`}
+					alt={captions[i] || `${dir} screenshot ${i + 1}`}
+					loading="lazy"
+					decoding="async"
+				/>
+				{captions[i] && <figcaption>{captions[i]}</figcaption>}
+			</figure>
+		))}
+	</div>
+) : (
+	<p class="placeholder">
+		No screenshots yet. Add images to<code> public/screenshots/{dir}/</code>.
+	</p>
+)}
 
 <style>
 	.gallery {

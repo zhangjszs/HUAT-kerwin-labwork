@@ -26,24 +26,30 @@ const { title, description, date, tags, relatedProject } = article.data;
 		<header class="article-hero">
 			<div class="wrapper hero-content">
 				<div class="breadcrumbs">
-					<a href="/" data-i18n="deepdives.breadcrumbs.home">Home</a>
+					<a href="/" data-i18n="deepdives.breadcrumbs.home">
+						Home
+					</a>
 					<span>/</span>
-					<a href="/deep-dives" data-i18n="deepdives.breadcrumbs.articles">Deep Dives</a>
+					<a href="/deep-dives" data-i18n="deepdives.breadcrumbs.articles">
+						Deep Dives
+					</a>
 					<span>/</span>
 					<span class="current">{title}</span>
 				</div>
-				<h1><span class="gradient-text">{title}</span></h1>
+				<h1>
+					<span class="gradient-text">{title}</span>
+				</h1>
 				<p class="hero-description">{description}</p>
 				<div class="article-meta">
-					{
-						date && (
-							<span class="meta-item">
-								<Icon icon="calendar" size="1em" />
-								{date}
-							</span>
-						)
-					}
-					{tags.map((tag) => <span class="meta-tag">{tag}</span>)}
+					{date && (
+						<span class="meta-item">
+							<Icon icon="calendar" size="1em" />
+							{date}
+						</span>
+					)}
+					{tags.map((tag) => (
+						<span class="meta-tag">{tag}</span>
+					))}
 				</div>
 			</div>
 		</header>
@@ -58,14 +64,12 @@ const { title, description, date, tags, relatedProject } = article.data;
 					<Icon icon="arrow-left" size="1.2em" />
 					<span data-i18n="deepdives.back">Back to all articles</span>
 				</a>
-				{
-					relatedProject && (
-						<a href={`/projects/${relatedProject}`} class="related-link">
-							<span data-i18n="deepdives.relatedProject">View Related Project</span>
-							<Icon icon="arrow-right" size="1.2em" />
-						</a>
-					)
-				}
+				{relatedProject && (
+					<a href={`/projects/${relatedProject}`} class="related-link">
+						<span data-i18n="deepdives.relatedProject">View Related Project</span>
+						<Icon icon="arrow-right" size="1.2em" />
+					</a>
+				)}
 			</div>
 		</nav>
 	</article>

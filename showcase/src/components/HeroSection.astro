@@ -49,12 +49,11 @@ const activeBlobs = blobs.length > 0 ? blobs : defaultBlobs;
 
 <section class:list={['hero-section', `align-${align}`]} style={padding ? `padding: ${padding}` : undefined}>
 	<div class="hero-blobs" aria-hidden="true">
-		{
-			activeBlobs.map((blob, i) => (
-				<div class="blob-wrapper" data-parallax-speed={0.1 + i * 0.08}>
-					<div
-						class="blob"
-						style={`
+		{activeBlobs.map((blob, i) => (
+			<div class="blob-wrapper" data-parallax-speed={0.1 + i * 0.08}>
+				<div
+					class="blob"
+					style={`
 						width: ${blob.width};
 						height: ${blob.height};
 						background: ${blob.gradient};
@@ -66,10 +65,9 @@ const activeBlobs = blobs.length > 0 ? blobs : defaultBlobs;
 						${blob.animationDelay ? `animation-delay: ${blob.animationDelay};` : ''}
 						${blob.animationDirection === 'reverse' ? 'animation-direction: reverse;' : ''}
 					`}
-					/>
-				</div>
-			))
-		}
+				/>
+			</div>
+		))}
 	</div>
 	<div class="wrapper hero-content">
 		<div class="hero-text">

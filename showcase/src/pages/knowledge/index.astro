@@ -36,83 +36,88 @@ const ordered = ['concept', 'course', 'simulation', 'archive', 'article', 'engin
 				选择节点查看一跳关系，沿先修关系复习，进入互动模拟或原始档案。工程项目关联表示学习迁移，不等同于源码实现或运行验收。
 			</p>
 			<p>
-				{graph.nodes.length} nodes · {graph.edges.length} relations · <a href="/knowledge/graph.json"
-					>JSON 数据 / Graph JSON</a
-				>
+				{graph.nodes.length} nodes · {graph.edges.length} relations ·{' '}
+				<a href="/knowledge/graph.json">JSON 数据 / Graph JSON</a>
 			</p>
 		</header>
 		<nav aria-label="节点类型 / Node types" class="knowledge-stats">
-			{
-				ordered.map((kind) => (
-					<a href={'#group-' + kind}>
-						{kinds[kind]} <strong>{graph.nodes.filter((n) => n.kind === kind).length}</strong>
-					</a>
-				))
-			}
+			{ordered.map((kind) => (
+				<a href={'#group-' + kind}>
+					{kinds[kind]} <strong>{graph.nodes.filter((n) => n.kind === kind).length}</strong>
+				</a>
+			))}
 		</nav>
 		<div class="knowledge-filter">
-			<label>关键词 / Search <input id="kg-query" type="search" placeholder="LRU / 页面置换" /></label>
-			<label
-				>课程 / Course <select id="kg-course"
-					><option value="">全部 / All</option>{courses.map((c) => <option value={c.course}>{c.title}</option>)}</select
-				></label
-			>
-			<button id="kg-reset" type="button">清除 / Clear</button>
-			<output id="kg-count" aria-live="polite">{graph.nodes.length} nodes</output>
+			<label>
+				关键词 / Search <input id="kg-query" type="search" placeholder="LRU / 页面置换" />
+			</label>
+			<label>
+				课程 / Course{' '}
+				<select id="kg-course">
+					<option value="">全部 / All</option>
+					{courses.map((c) => (
+						<option value={c.course}>{c.title}</option>
+					))}
+				</select>
+			</label>
+			<button id="kg-reset" type="button">
+				清除 / Clear
+			</button>
+			<output id="kg-count" aria-live="polite">
+				{graph.nodes.length} nodes
+			</output>
 		</div>
-		{
-			ordered.map((kind) => (
-				<section id={'group-' + kind} class="knowledge-group">
-					<h2>{kinds[kind]}</h2>
-					{graph.nodes
-						.filter((n) => n.kind === kind)
-						.map((node) => {
-							const neighbors = graphNeighbors(graph, node.id);
-							return (
-								<details
-									id={node.id}
-									class="knowledge-node"
-									data-course={node.course}
-									data-search={[node.title, node.en, node.id, ...node.aliases].join(' ')}
-								>
-									<summary>
-										<strong>{node.title}</strong>
-										{node.en && <small lang="en">{node.en}</small>}
-										<span>{neighbors.length} links</span>
-									</summary>
-									{node.aliases.length > 0 && <p class="knowledge-alias">{node.aliases.join(' · ')}</p>}
-									{node.kind !== 'concept' && (
-										<p>
-											<a href={node.url}>打开资源 / Open resource</a>
-											{node.evidence && (
-												<>
-													{' '}
-													· <a href={node.evidence}>公开出处 / Provenance</a>
-												</>
-											)}
-										</p>
-									)}
-									<div class="knowledge-neighborhood">
-										<div class="knowledge-center">{node.title}</div>
-										<ul>
-											{neighbors.map(({ edge, node: other, direction }) => (
-												<li>
-													<span class="knowledge-relation">
-														{direction === 'in' ? '←' : '→'} {labels[edge.type] ?? edge.type}
-													</span>
-													<a href={'#' + encodeURIComponent(other.id)}>{other.title}</a>
-													<small>{kinds[other.kind]}</small>
-													{edge.note && <p>{edge.note}</p>}
-												</li>
-											))}
-										</ul>
-									</div>
-								</details>
-							);
-						})}
-				</section>
-			))
-		}
+		{ordered.map((kind) => (
+			<section id={'group-' + kind} class="knowledge-group">
+				<h2>{kinds[kind]}</h2>
+				{graph.nodes
+					.filter((n) => n.kind === kind)
+					.map((node) => {
+						const neighbors = graphNeighbors(graph, node.id);
+						return (
+							<details
+								id={node.id}
+								class="knowledge-node"
+								data-course={node.course}
+								data-search={[node.title, node.en, node.id, ...node.aliases].join(' ')}
+							>
+								<summary>
+									<strong>{node.title}</strong>
+									{node.en && <small lang="en">{node.en}</small>}
+									<span>{neighbors.length} links</span>
+								</summary>
+								{node.aliases.length > 0 && <p class="knowledge-alias">{node.aliases.join(' · ')}</p>}
+								{node.kind !== 'concept' && (
+									<p>
+										<a href={node.url}>打开资源 / Open resource</a>
+										{node.evidence && (
+											<>
+												{' '}
+												· <a href={node.evidence}>公开出处 / Provenance</a>
+											</>
+										)}
+									</p>
+								)}
+								<div class="knowledge-neighborhood">
+									<div class="knowledge-center">{node.title}</div>
+									<ul>
+										{neighbors.map(({ edge, node: other, direction }) => (
+											<li>
+												<span class="knowledge-relation">
+													{direction === 'in' ? '←' : '→'} {labels[edge.type] ?? edge.type}
+												</span>
+												<a href={'#' + encodeURIComponent(other.id)}>{other.title}</a>
+												<small>{kinds[other.kind]}</small>
+												{edge.note && <p>{edge.note}</p>}
+											</li>
+										))}
+									</ul>
+								</div>
+							</details>
+						);
+					})}
+			</section>
+		))}
 	</main>
 </BaseLayout>
 <script>

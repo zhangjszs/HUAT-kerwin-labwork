@@ -17,8 +17,14 @@ const isCurrentPage = (href: string) => pathname === href || (href !== '/' && pa
 <header class="site-header">
 	<nav class="wrapper masthead" id="main-nav" aria-label="主导航">
 		<a href="/" class="site-title" aria-label="HUAT Labwork">
-			<span class="site-mark" aria-hidden="true">kz.</span>
-			<span class="site-name" aria-hidden="true">HUAT<br />LABWORK</span>
+			<span class="site-mark" aria-hidden="true">
+				kz.
+			</span>
+			<span class="site-name" aria-hidden="true">
+				HUAT
+				<br />
+				LABWORK
+			</span>
 		</a>
 		<button class="menu-button" type="button" aria-controls="menu-content" aria-expanded="false" hidden>
 			<span class="sr-only">菜单 / Menu</span>
@@ -26,15 +32,13 @@ const isCurrentPage = (href: string) => pathname === href || (href !== '/' && pa
 		</button>
 		<div id="menu-content" class="menu-content">
 			<ul class="nav-items">
-				{
-					links.map(({ label, href, i18n }) => (
-						<li>
-							<a aria-current={isCurrentPage(href) ? 'page' : undefined} href={href} data-i18n={i18n}>
-								{label}
-							</a>
-						</li>
-					))
-				}
+				{links.map(({ label, href, i18n }) => (
+					<li>
+						<a aria-current={isCurrentPage(href) ? 'page' : undefined} href={href} data-i18n={i18n}>
+							{label}
+						</a>
+					</li>
+				))}
 				<li>
 					<a href="https://zhangjszs.github.io/" class="portfolio-link">
 						<span data-i18n="nav.personal">个人主页</span>

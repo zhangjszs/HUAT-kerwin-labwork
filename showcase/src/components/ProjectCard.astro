@@ -12,26 +12,30 @@ const { title, description, tags, techStack, featured, difficulty } = project.da
 <a class="card" href={`/projects/${project.id}/`}>
 	<div class="card-cover">
 		<div class="card-labels">
-			{
-				featured && (
-					<span class="featured-label" data-i18n="projects.stats.featured">
-						精选
-					</span>
-				)
-			}
+			{featured && (
+				<span class="featured-label" data-i18n="projects.stats.featured">
+					精选
+				</span>
+			)}
 			{difficulty && <span lang="zh-CN">{difficulty}</span>}
 		</div>
-		<span class="card-slug" aria-hidden="true">{project.id}</span>
+		<span class="card-slug" aria-hidden="true">
+			{project.id}
+		</span>
 	</div>
 	<div class="card-content">
 		<h3 class="card-title">{title}</h3>
 		<p class="card-description">{description}</p>
 		<ul class="card-tags">
-			{tags.slice(0, 3).map((tag) => <li>{tag}</li>)}
+			{tags.slice(0, 3).map((tag) => (
+				<li>{tag}</li>
+			))}
 			{tags.length > 3 && <li>+{tags.length - 3}</li>}
 		</ul>
 		<ul class="card-tech">
-			{techStack.slice(0, 4).map((tech) => <li>{tech}</li>)}
+			{techStack.slice(0, 4).map((tech) => (
+				<li>{tech}</li>
+			))}
 		</ul>
 	</div>
 </a>

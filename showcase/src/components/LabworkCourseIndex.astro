@@ -21,49 +21,51 @@ const courseCount = groups.reduce((count, group) => count + group.courses.length
 			<span lang="en">Course directory</span>
 		</h2>
 		<p>
-			<span lang="zh-CN">{courseCount} 个目录 · {groups.length} 个方向</span>
-			<span lang="en">{courseCount} directories · {groups.length} areas</span>
+			<span lang="zh-CN">
+				{courseCount} 个目录 · {groups.length} 个方向
+			</span>
+			<span lang="en">
+				{courseCount} directories · {groups.length} areas
+			</span>
 		</p>
 	</header>
 	<div class="course-groups">
-		{
-			groups.map((group, index) => (
-				<details open={index === 0}>
-					<summary>
-						<span class="course-group-name">
-							<span lang="zh-CN">{group.title.zh}</span>
-							<span lang="en">{group.title.en}</span>
-						</span>
-						<span class="course-group-count">
-							<span lang="zh-CN">{group.courses.length} 项</span>
-							<span lang="en">{group.courses.length} entries</span>
-						</span>
-						<span class="course-group-toggle" aria-hidden="true" />
-					</summary>
-					<ul class="courses">
-						{group.courses.map((course) => (
-							<li>
-								<a href={course.url}>
-									<span class="course-link-label">
-										<span lang="zh-CN">{course.title.zh}</span>
-										<span lang="en">{course.title.en}</span>
-										{course.kind && (
-											<small>
-												<span lang="zh-CN">{courseKinds[course.kind].zh}</span>
-												<span lang="en">{courseKinds[course.kind].en}</span>
-											</small>
-										)}
-									</span>
-									<span class="course-arrow" aria-hidden="true">
-										→
-									</span>
-								</a>
-							</li>
-						))}
-					</ul>
-				</details>
-			))
-		}
+		{groups.map((group, index) => (
+			<details open={index === 0}>
+				<summary>
+					<span class="course-group-name">
+						<span lang="zh-CN">{group.title.zh}</span>
+						<span lang="en">{group.title.en}</span>
+					</span>
+					<span class="course-group-count">
+						<span lang="zh-CN">{group.courses.length} 项</span>
+						<span lang="en">{group.courses.length} entries</span>
+					</span>
+					<span class="course-group-toggle" aria-hidden="true" />
+				</summary>
+				<ul class="courses">
+					{group.courses.map((course) => (
+						<li>
+							<a href={course.url}>
+								<span class="course-link-label">
+									<span lang="zh-CN">{course.title.zh}</span>
+									<span lang="en">{course.title.en}</span>
+									{course.kind && (
+										<small>
+											<span lang="zh-CN">{courseKinds[course.kind].zh}</span>
+											<span lang="en">{courseKinds[course.kind].en}</span>
+										</small>
+									)}
+								</span>
+								<span class="course-arrow" aria-hidden="true">
+									→
+								</span>
+							</a>
+						</li>
+					))}
+				</ul>
+			</details>
+		))}
 	</div>
 </section>
 
