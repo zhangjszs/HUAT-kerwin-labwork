@@ -31,33 +31,31 @@ const sortedArticles = articles.sort((a, b) => {
 
 	<main class="wrapper">
 		<div class="articles-grid">
-			{
-				sortedArticles.map((article) => (
-					<article class="article-card reveal">
-						<div class="article-meta">
-							{article.data.date && (
-								<span class="article-date">
-									<Icon icon="calendar" size="0.9em" />
-									{article.data.date}
-								</span>
-							)}
-							{article.data.tags.map((tag) => (
-								<span class="article-tag">{tag}</span>
-							))}
-						</div>
-						<h2 class="article-title">
-							<a href={`/deep-dives/${article.id}`}>{article.data.title}</a>
-						</h2>
-						<p class="article-desc">{article.data.description}</p>
-						{article.data.relatedProject && (
-							<a href={`/projects/${article.data.relatedProject}`} class="related-link">
-								<Icon icon="arrow-right" size="0.9em" />
-								Related Project
-							</a>
+			{sortedArticles.map((article) => (
+				<article class="article-card reveal">
+					<div class="article-meta">
+						{article.data.date && (
+							<span class="article-date">
+								<Icon icon="calendar" size="0.9em" />
+								{article.data.date}
+							</span>
 						)}
-					</article>
-				))
-			}
+						{article.data.tags.map((tag) => (
+							<span class="article-tag">{tag}</span>
+						))}
+					</div>
+					<h2 class="article-title">
+						<a href={`/deep-dives/${article.id}`}>{article.data.title}</a>
+					</h2>
+					<p class="article-desc">{article.data.description}</p>
+					{article.data.relatedProject && (
+						<a href={`/projects/${article.data.relatedProject}`} class="related-link">
+							<Icon icon="arrow-right" size="0.9em" />
+							Related Project
+						</a>
+					)}
+				</article>
+			))}
 		</div>
 	</main>
 

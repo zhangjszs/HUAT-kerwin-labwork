@@ -66,20 +66,20 @@ const labelPositions = categories.map((cat, i) => {
 			</filter>
 		</defs>
 
-		{
-			gridRings.map((ring, i) => (
-				<polygon
-					points={ring}
-					fill="none"
-					stroke="var(--gray-700)"
-					stroke-width="0.5"
-					stroke-dasharray={i === 0 ? 'none' : '4,4'}
-					opacity={0.4 + i * 0.1}
-				/>
-			))
-		}
+		{gridRings.map((ring, i) => (
+			<polygon
+				points={ring}
+				fill="none"
+				stroke="var(--gray-700)"
+				stroke-width="0.5"
+				stroke-dasharray={i === 0 ? 'none' : '4,4'}
+				opacity={0.4 + i * 0.1}
+			/>
+		))}
 
-		{axisLines.map((line) => <path d={line} fill="none" stroke="var(--gray-700)" stroke-width="0.5" opacity="0.4" />)}
+		{axisLines.map((line) => (
+			<path d={line} fill="none" stroke="var(--gray-700)" stroke-width="0.5" opacity="0.4" />
+		))}
 
 		<polygon
 			points={dataPath}
@@ -87,67 +87,62 @@ const labelPositions = categories.map((cat, i) => {
 			stroke="url(#radarStroke)"
 			stroke-width="2"
 			filter="url(#glow)"
-			class="radar-data"></polygon>
+			class="radar-data"
+		></polygon>
 
-		{
-			dataPoints.map((point, i) => (
-				<circle
-					cx={point.x}
-					cy={point.y}
-					r="5"
-					fill="var(--accent-regular)"
-					stroke="var(--gray-999)"
-					stroke-width="2"
-					class="radar-dot"
-				>
-					<title>
+		{dataPoints.map((point, i) => (
+			<circle
+				cx={point.x}
+				cy={point.y}
+				r="5"
+				fill="var(--accent-regular)"
+				stroke="var(--gray-999)"
+				stroke-width="2"
+				class="radar-dot"
+			>
+				<title>
 						{categories[i].category}: {categories[i].level}%
 					</title>
-				</circle>
-			))
-		}
+			</circle>
+		))}
 
-		{
-			labelPositions.map((pos, i) => (
-				<g class="radar-label">
-					<text
-						x={pos.x}
-						y={pos.y - 8}
-						text-anchor="middle"
-						fill="var(--gray-0)"
-						font-size="13"
-						font-weight="600"
-						font-family="var(--font-brand)"
-					>
-						{pos.category}
-					</text>
-					<text
-						x={pos.x}
-						y={pos.y + 8}
-						text-anchor="middle"
-						fill="var(--gray-400)"
-						font-size="10"
-						font-family="var(--font-body)"
-					>
-						{pos.skills.slice(0, 2).join(', ')}
-					</text>
-				</g>
-			))
-		}
+		{labelPositions.map((pos, i) => (
+			<g class="radar-label">
+				<text
+					x={pos.x}
+					y={pos.y - 8}
+					text-anchor="middle"
+					fill="var(--gray-0)"
+					font-size="13"
+					font-weight="600"
+					font-family="var(--font-brand)"
+				>
+					{pos.category}
+				</text>
+				<text
+					x={pos.x}
+					y={pos.y + 8}
+					text-anchor="middle"
+					fill="var(--gray-400)"
+					font-size="10"
+					font-family="var(--font-body)"
+				>
+					{pos.skills.slice(0, 2).join(', ')}
+				</text>
+			</g>
+		))}
 	</svg>
 
 	<div class="radar-legend">
-		{
-			categories.map((cat) => (
-				<div class="legend-item">
-					<span class="legend-category">{cat.category}</span>
-					<div class="legend-bar">
-						<div class="legend-fill" style={`width: ${cat.level}%`} />
-					</div>
-					<span class="legend-value">{cat.level}%</span>
+		{categories.map((cat) => (
+			<div class="legend-item">
+				<span class="legend-category">{cat.category}</span>
+				<div class="legend-bar">
+					<div class="legend-fill" style={`width: ${cat.level}%`} />
 				</div>
-			))
-		}
+				<span class="legend-value">{cat.level}%</span>
+			</div>
+		))}
 	</div>
 </div>
 

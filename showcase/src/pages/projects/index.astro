@@ -21,32 +21,30 @@ const stats = [
 			<div>
 				<h1>
 					<span data-i18n="projects.title">全部</span>
-					<span class="title-accent" data-i18n="projects.titleAccent">项目</span>
+					<span class="title-accent" data-i18n="projects.titleAccent">
+						项目
+					</span>
 				</h1>
 				<p data-i18n="projects.tagline">
 					浏览所有项目，涵盖多个类别。从 Java Web 到机器学习，从 Android 到计算机网络。
 				</p>
 			</div>
 			<dl class="stats-grid">
-				{
-					stats.map(({ label, i18n, count }) => (
-						<div>
-							<dt data-i18n={i18n}>{label}</dt>
-							<dd>{count}</dd>
-						</div>
-					))
-				}
+				{stats.map(({ label, i18n, count }) => (
+					<div>
+						<dt data-i18n={i18n}>{label}</dt>
+						<dd>{count}</dd>
+					</div>
+				))}
 			</dl>
 		</header>
 		<TagFilter tags={allTags} />
 		<ul class="projects-grid">
-			{
-				projects.map((project) => (
-					<li data-project-tags={JSON.stringify(project.data.tags)}>
-						<ProjectCard project={project} />
-					</li>
-				))
-			}
+			{projects.map((project) => (
+				<li data-project-tags={JSON.stringify(project.data.tags)}>
+					<ProjectCard project={project} />
+				</li>
+			))}
 		</ul>
 	</main>
 

@@ -44,17 +44,19 @@ const { title, description, labos = false } = Astro.props;
 	</head>
 	<body data-stats-path={Astro.url.pathname}>
 		<ScrollProgress />
-		<a href="#page-content" class="skip-link">跳到正文 / Skip to content</a>
+		<a href="#page-content" class="skip-link">
+			跳到正文 / Skip to content
+		</a>
 		<div class="stack site-shell">
 			<Nav />
-			{
-				!labos && (
-					<a class="labos-back wrapper" href="/">
-						← 返回机房桌面 / Back to LabOS
-					</a>
-				)
-			}
-			<div id="page-content" tabindex="-1"><slot /></div>
+			{!labos && (
+				<a class="labos-back wrapper" href="/">
+					← 返回机房桌面 / Back to LabOS
+				</a>
+			)}
+			<div id="page-content" tabindex="-1">
+				<slot />
+			</div>
 			<Footer />
 		</div>
 		<noscript>

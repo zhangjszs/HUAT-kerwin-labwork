@@ -7,22 +7,20 @@ const { headings } = Astro.props;
 const tocItems = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 ---
 
-{
-	tocItems.length > 0 ? (
-		<nav class="toc" aria-label="Table of contents">
-			<h2 class="toc-title">On this page</h2>
-			<ul class="toc-list">
-				{tocItems.map((heading) => (
-					<li class={`toc-item depth-${heading.depth}`}>
-						<a href={`#${heading.slug}`} class="toc-link">
-							{heading.text}
-						</a>
-					</li>
-				))}
-			</ul>
-		</nav>
-	) : null
-}
+{tocItems.length > 0 ? (
+	<nav class="toc" aria-label="Table of contents">
+		<h2 class="toc-title">On this page</h2>
+		<ul class="toc-list">
+			{tocItems.map((heading) => (
+				<li class={`toc-item depth-${heading.depth}`}>
+					<a href={`#${heading.slug}`} class="toc-link">
+						{heading.text}
+					</a>
+				</li>
+			))}
+		</ul>
+	</nav>
+) : null}
 
 <script>
 	const initTOC = () => {

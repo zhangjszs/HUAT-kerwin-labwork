@@ -14,105 +14,101 @@ const codeUrl = (codePath: string) =>
 ---
 
 <div class="archive-notes wrapper">
-	{
-		brief && (
-			<section class="archive-window" aria-labelledby="assignment-brief">
-				<h2 class="archive-titlebar" id="assignment-brief">
-					<Icon icon="list" size="1.1em" />
-					<span class="label-zh">实验任务书与考核点</span>
-					<span class="label-en" lang="en">
-						Assignment brief
-					</span>
-				</h2>
-				<div class="archive-body">
-					<p>{brief.summary}</p>
-					{brief.requirements.length > 0 && (
-						<>
-							<h3>
-								<span class="label-zh">考核清单</span>
-								<span class="label-en" lang="en">
-									Requirements
-								</span>
-							</h3>
-							<ul>
-								{brief.requirements.map((item) => (
-									<li>{item}</li>
-								))}
-							</ul>
-						</>
-					)}
-					{brief.constraints && brief.constraints.length > 0 && (
-						<>
-							<h3>
-								<span class="label-zh">约束条件</span>
-								<span class="label-en" lang="en">
-									Constraints
-								</span>
-							</h3>
-							<ul>
-								{brief.constraints.map((item) => (
-									<li>{item}</li>
-								))}
-							</ul>
-						</>
-					)}
-					{brief.sourceNote && (
-						<p class="archive-source">
-							<strong>
-								<span class="label-zh">资料出处：</span>
-								<span class="label-en" lang="en">
-									Source:{' '}
-								</span>
-							</strong>
-							{brief.sourceNote}
-						</p>
-					)}
-				</div>
-			</section>
-		)
-	}
-	{
-		labs.length > 0 && (
-			<section class="archive-window" aria-labelledby="lab-index">
-				<h2 class="archive-titlebar" id="lab-index">
-					<Icon icon="list" size="1.1em" />
-					<span class="label-zh">子实验索引</span>
-					<span class="label-en" lang="en">
-						Sub-lab index
-					</span>
-				</h2>
-				<div class="lab-directory">
-					<nav aria-labelledby="lab-index">
-						<ol>
-							{labs.map((lab) => (
-								<li>
-									<a href={`#lab-${lab.id}`}>{lab.title}</a>
-								</li>
+	{brief && (
+		<section class="archive-window" aria-labelledby="assignment-brief">
+			<h2 class="archive-titlebar" id="assignment-brief">
+				<Icon icon="list" size="1.1em" />
+				<span class="label-zh">实验任务书与考核点</span>
+				<span class="label-en" lang="en">
+					Assignment brief
+				</span>
+			</h2>
+			<div class="archive-body">
+				<p>{brief.summary}</p>
+				{brief.requirements.length > 0 && (
+					<>
+						<h3>
+							<span class="label-zh">考核清单</span>
+							<span class="label-en" lang="en">
+								Requirements
+							</span>
+						</h3>
+						<ul>
+							{brief.requirements.map((item) => (
+								<li>{item}</li>
 							))}
-						</ol>
-					</nav>
-					<div class="lab-entries">
+						</ul>
+					</>
+				)}
+				{brief.constraints && brief.constraints.length > 0 && (
+					<>
+						<h3>
+							<span class="label-zh">约束条件</span>
+							<span class="label-en" lang="en">
+								Constraints
+							</span>
+						</h3>
+						<ul>
+							{brief.constraints.map((item) => (
+								<li>{item}</li>
+							))}
+						</ul>
+					</>
+				)}
+				{brief.sourceNote && (
+					<p class="archive-source">
+						<strong>
+							<span class="label-zh">资料出处：</span>
+							<span class="label-en" lang="en">
+								Source:{' '}
+							</span>
+						</strong>
+						{brief.sourceNote}
+					</p>
+				)}
+			</div>
+		</section>
+	)}
+	{labs.length > 0 && (
+		<section class="archive-window" aria-labelledby="lab-index">
+			<h2 class="archive-titlebar" id="lab-index">
+				<Icon icon="list" size="1.1em" />
+				<span class="label-zh">子实验索引</span>
+				<span class="label-en" lang="en">
+					Sub-lab index
+				</span>
+			</h2>
+			<div class="lab-directory">
+				<nav aria-labelledby="lab-index">
+					<ol>
 						{labs.map((lab) => (
-							<section class="lab-entry" aria-labelledby={`lab-title-${lab.id}`} id={`lab-${lab.id}`} tabindex="-1">
-								<h3 id={`lab-title-${lab.id}`}>{lab.title}</h3>
-								<p>{lab.summary}</p>
-								{lab.codePath && (
-									<a class="lab-code" href={codeUrl(lab.codePath)} target="_blank" rel="noopener noreferrer">
-										<span class="label-zh">在 GitHub 查看源码</span>
-										<span class="label-en" lang="en">
-											View source on GitHub
-										</span>
-										<Icon icon="github-logo" size="1em" />
-										<code>{lab.codePath}</code>
-									</a>
-								)}
-							</section>
+							<li>
+								<a href={`#lab-${lab.id}`}>{lab.title}</a>
+							</li>
 						))}
-					</div>
+					</ol>
+				</nav>
+				<div class="lab-entries">
+					{labs.map((lab) => (
+						<section class="lab-entry" aria-labelledby={`lab-title-${lab.id}`} id={`lab-${lab.id}`} tabindex="-1">
+							<h3 id={`lab-title-${lab.id}`}>{lab.title}</h3>
+							<p>{lab.summary}</p>
+							{lab.codePath && (
+								<a class="lab-code" href={codeUrl(lab.codePath)} target="_blank" rel="noopener noreferrer">
+									<span class="label-zh">在 GitHub 查看源码</span>
+									<span class="label-en" lang="en">
+										View source on GitHub
+									</span>
+									<Icon icon="github-logo" size="1em" />
+									<code>{lab.codePath}</code>
+								</a>
+							)}
+						</section>
+					))}
 				</div>
-			</section>
-		)
-	}
+			</div>
+		</section>
+	)}
 </div>
 
 <style>

@@ -47,9 +47,13 @@ const {
 		<header class="project-hero">
 			<div class="wrapper hero-content">
 				<div class="breadcrumbs">
-					<a href="/" data-i18n="project.breadcrumbs.home">Home</a>
+					<a href="/" data-i18n="project.breadcrumbs.home">
+						Home
+					</a>
 					<span>/</span>
-					<a href="/projects" data-i18n="project.breadcrumbs.projects">Projects</a>
+					<a href="/projects" data-i18n="project.breadcrumbs.projects">
+						Projects
+					</a>
 					<span>/</span>
 					<span class="current">{title}</span>
 				</div>
@@ -58,22 +62,22 @@ const {
 				<div class="hero-meta">
 					{difficulty && <span class="badge difficulty">{difficulty}</span>}
 					{status && <span class={`badge status status-${status.toLowerCase().replace(' ', '-')}`}>{status}</span>}
-					{
-						date && (
-							<span class="meta-item">
-								<Icon icon="calendar" size="1em" />
-								{date}
-							</span>
-						)
-					}
+					{date && (
+						<span class="meta-item">
+							<Icon icon="calendar" size="1em" />
+							{date}
+						</span>
+					)}
 				</div>
 				<div class="hero-tech">
-					{techStack.map((tech) => <span class="tech-badge">{tech}</span>)}
+					{techStack.map((tech) => (
+						<span class="tech-badge">{tech}</span>
+					))}
 				</div>
 				<div class="hero-actions">
-					<a class="btn btn-secondary" href={'/knowledge/#' + encodeURIComponent('course:' + repoPath.split('/')[0])}
-						>知识图谱 / Knowledge graph</a
-					>
+					<a class="btn btn-secondary" href={'/knowledge/#' + encodeURIComponent('course:' + repoPath.split('/')[0])}>
+						知识图谱 / Knowledge graph
+					</a>
 					<a
 						class="btn btn-primary"
 						href={`https://github.com/zhangjszs/HUAT-kerwin-labwork/tree/main/${repoPath}`}
@@ -83,22 +87,18 @@ const {
 						<Icon icon="github-logo" size="1.2em" />
 						<span data-i18n="project.viewSource">View Source</span>
 					</a>
-					{
-						demoUrl && (
-							<a class="btn btn-secondary" href={demoUrl} target="_blank" rel="noopener noreferrer">
-								<Icon icon="rocket-launch" size="1.2em" />
-								<span data-i18n="project.liveDemo">Live Demo</span>
-							</a>
-						)
-					}
-					{
-						externalDeployUrl && (
-							<a class="btn btn-secondary" href={externalDeployUrl} target="_blank" rel="noopener noreferrer">
-								<Icon icon="globe" size="1.2em" />
-								<span data-i18n="project.deployed">Deployed</span>
-							</a>
-						)
-					}
+					{demoUrl && (
+						<a class="btn btn-secondary" href={demoUrl} target="_blank" rel="noopener noreferrer">
+							<Icon icon="rocket-launch" size="1.2em" />
+							<span data-i18n="project.liveDemo">Live Demo</span>
+						</a>
+					)}
+					{externalDeployUrl && (
+						<a class="btn btn-secondary" href={externalDeployUrl} target="_blank" rel="noopener noreferrer">
+							<Icon icon="globe" size="1.2em" />
+							<span data-i18n="project.deployed">Deployed</span>
+						</a>
+					)}
 				</div>
 			</div>
 		</header>
@@ -108,26 +108,40 @@ const {
 		<!-- Overview -->
 		<section class="section section-alt reveal">
 			<div class="wrapper">
-				<span class="section-eyebrow" data-i18n="project.overview">Overview</span>
+				<span class="section-eyebrow" data-i18n="project.overview">
+					Overview
+				</span>
 				<h2 class="section-title">
 					<span data-i18n="project.details">Project</span>
-					<span class="gradient-text" data-i18n="project.detailsAccent">Details</span>
+					<span class="gradient-text" data-i18n="project.detailsAccent">
+						Details
+					</span>
 				</h2>
 				<div class="overview-grid">
 					<div class="overview-card">
-						<h3><Icon icon="list" size="1.2em" /> <span data-i18n="project.tags">Tags</span></h3>
+						<h3>
+							<Icon icon="list" size="1.2em" /> <span data-i18n="project.tags">Tags</span>
+						</h3>
 						<div class="tag-list">
-							{tags.map((tag) => <span class="tag-pill">{tag}</span>)}
+							{tags.map((tag) => (
+								<span class="tag-pill">{tag}</span>
+							))}
 						</div>
 					</div>
 					<div class="overview-card">
-						<h3><Icon icon="magnifying-glass" size="1.2em" /> <span data-i18n="project.keywords">Keywords</span></h3>
+						<h3>
+							<Icon icon="magnifying-glass" size="1.2em" /> <span data-i18n="project.keywords">Keywords</span>
+						</h3>
 						<div class="keyword-list">
-							{keywords.map((kw) => <span class="keyword-pill">{kw}</span>)}
+							{keywords.map((kw) => (
+								<span class="keyword-pill">{kw}</span>
+							))}
 						</div>
 					</div>
 					<div class="overview-card wide">
-						<h3><Icon icon="strategy" size="1.2em" /> <span data-i18n="project.architecture">Architecture</span></h3>
+						<h3>
+							<Icon icon="strategy" size="1.2em" /> <span data-i18n="project.architecture">Architecture</span>
+						</h3>
 						<p>{architecture || 'Architecture details to be added.'}</p>
 					</div>
 				</div>
@@ -142,65 +156,61 @@ const {
 		</section>
 
 		<!-- Challenges -->
-		{
-			challenges && challenges.length > 0 && (
-				<section class="section section-alt reveal">
-					<div class="wrapper">
-						<span class="section-eyebrow" data-i18n="project.challenges.eyebrow">
-							Problems Solved
+		{challenges && challenges.length > 0 && (
+			<section class="section section-alt reveal">
+				<div class="wrapper">
+					<span class="section-eyebrow" data-i18n="project.challenges.eyebrow">
+						Problems Solved
+					</span>
+					<h2 class="section-title">
+						<span data-i18n="project.challenges">Challenges</span>{' '}
+						<span class="gradient-text" data-i18n="project.challengesAccent">
+							&amp; Solutions
 						</span>
-						<h2 class="section-title">
-							<span data-i18n="project.challenges">Challenges</span>{' '}
-							<span class="gradient-text" data-i18n="project.challengesAccent">
-								&amp; Solutions
-							</span>
-						</h2>
-						<div class="challenges-list">
-							{challenges.map((challenge, i) => (
-								<div class="challenge-item">
-									<div class="challenge-icon">
-										<Icon icon="warning" size="1.2em" />
-									</div>
-									<div class="challenge-content">
-										<span class="challenge-num">{String(i + 1).padStart(2, '0')}</span>
-										<p>{challenge}</p>
-									</div>
+					</h2>
+					<div class="challenges-list">
+						{challenges.map((challenge, i) => (
+							<div class="challenge-item">
+								<div class="challenge-icon">
+									<Icon icon="warning" size="1.2em" />
 								</div>
-							))}
-						</div>
+								<div class="challenge-content">
+									<span class="challenge-num">{String(i + 1).padStart(2, '0')}</span>
+									<p>{challenge}</p>
+								</div>
+							</div>
+						))}
 					</div>
-				</section>
-			)
-		}
+				</div>
+			</section>
+		)}
 
 		<!-- Lessons -->
-		{
-			lessons && lessons.length > 0 && (
-				<section class="section reveal">
-					<div class="wrapper">
-						<span class="section-eyebrow" data-i18n="project.lessons.eyebrow">
-							Reflections
+		{lessons && lessons.length > 0 && (
+			<section class="section reveal">
+				<div class="wrapper">
+					<span class="section-eyebrow" data-i18n="project.lessons.eyebrow">
+						Reflections
+					</span>
+					<h2 class="section-title">
+						<span data-i18n="project.lessons">Key</span>{' '}
+						<span class="gradient-text" data-i18n="project.lessonsAccent">
+							Takeaways
 						</span>
-						<h2 class="section-title">
-							<span data-i18n="project.lessons">Key</span>{' '}
-							<span class="gradient-text" data-i18n="project.lessonsAccent">
-								Takeaways
-							</span>
-						</h2>
-						<div class="lessons-list">
-							{lessons.map((lesson) => (
-								<div class="lesson-item">
-									<div class="lesson-icon">
-										<Icon icon="check-circle" size="1.4em" />
-									</div>
-									<p>{lesson}</p>
+					</h2>
+					<div class="lessons-list">
+						{lessons.map((lesson) => (
+							<div class="lesson-item">
+								<div class="lesson-icon">
+									<Icon icon="check-circle" size="1.4em" />
 								</div>
-							))}
-						</div>
+								<p>{lesson}</p>
+							</div>
+						))}
 					</div>
-				</section>
-			)
-		}
+				</div>
+			</section>
+		)}
 
 		<!-- Project Navigation -->
 		<nav class="project-nav">

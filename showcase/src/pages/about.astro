@@ -45,10 +45,14 @@ const timeline = [
 	<section class="hero-section">
 		<div class="wrapper hero-content">
 			<div class="hero-text">
-				<span class="eyebrow" data-i18n="about.eyebrow">Hello</span>
+				<span class="eyebrow" data-i18n="about.eyebrow">
+					Hello
+				</span>
 				<h1 class="hero-title">
 					<span data-i18n="about.title">About</span>
-					<span class="gradient-text" data-i18n="about.titleAccent">Me</span>
+					<span class="gradient-text" data-i18n="about.titleAccent">
+						Me
+					</span>
 				</h1>
 				<p class="hero-tagline" data-i18n="about.tagline">
 					CS student at Hubei University of Automotive Technology. Building things, breaking things, and learning in
@@ -63,10 +67,14 @@ const timeline = [
 		<section class="section reveal">
 			<div class="about-grid">
 				<div class="about-text">
-					<span class="section-eyebrow" data-i18n="about.background.eyebrow">Background</span>
+					<span class="section-eyebrow" data-i18n="about.background.eyebrow">
+						Background
+					</span>
 					<h2 class="section-title">
 						<span data-i18n="about.background.title">Who I</span>
-						<span class="gradient-text" data-i18n="about.background.titleAccent">Am</span>
+						<span class="gradient-text" data-i18n="about.background.titleAccent">
+							Am
+						</span>
 					</h2>
 					<p>
 						I'm Kerwin, a Computer Science student passionate about software engineering, data science, and mobile
@@ -78,68 +86,86 @@ const timeline = [
 					</p>
 				</div>
 				<div class="timeline">
-					{
-						timeline.map((item) => (
-							<div class="timeline-item">
-								<div class="timeline-marker">
-									<div class="timeline-dot" />
-									<div class="timeline-line" />
-								</div>
-								<div class="timeline-content">
-									<span class="timeline-period">{item.period}</span>
-									<h3>{item.title}</h3>
-									<p class="timeline-org">{item.org}</p>
-									<p>{item.desc}</p>
-								</div>
+					{timeline.map((item) => (
+						<div class="timeline-item">
+							<div class="timeline-marker">
+								<div class="timeline-dot" />
+								<div class="timeline-line" />
 							</div>
-						))
-					}
+							<div class="timeline-content">
+								<span class="timeline-period">{item.period}</span>
+								<h3>{item.title}</h3>
+								<p class="timeline-org">{item.org}</p>
+								<p>{item.desc}</p>
+							</div>
+						</div>
+					))}
 				</div>
 			</div>
 		</section>
 
 		<section class="section labos-contact" id="contact" aria-labelledby="contact-title">
-			<h2 class="section-title" id="contact-title" data-i18n="about.contact.title">联系与双站入口</h2>
+			<h2 class="section-title" id="contact-title" data-i18n="about.contact.title">
+				联系与双站入口
+			</h2>
 			<p data-i18n="about.contact.labos">
 				这座 2010 年机房保留了 Win7 风格的文件树、课程实验箱和小游戏，也能用命令提示符查档案、用画图保存本地 PNG。
 			</p>
 			<p class="labos-counts">
-				<span><strong>{courses.length}</strong> <span data-i18n="about.contact.courses">门建档课程</span></span>
-				<span><strong>{staticRoutes}</strong> <span data-i18n="about.contact.routes">条静态路由</span></span>
+				<span>
+					<strong>{courses.length}</strong> <span data-i18n="about.contact.courses">门建档课程</span>
+				</span>
+				<span>
+					<strong>{staticRoutes}</strong> <span data-i18n="about.contact.routes">条静态路由</span>
+				</span>
 			</p>
 			<ul class="labos-contact-links">
 				<li>
-					<a href={siteLinks.workstation} data-i18n="about.contact.workstation">现代 Ubuntu 工作站（Kerwin Lab OS）</a>
+					<a href={siteLinks.workstation} data-i18n="about.contact.workstation">
+						现代 Ubuntu 工作站（Kerwin Lab OS）
+					</a>
 				</li>
-				<li><a href={siteLinks.source} data-i18n="archive.source">GitHub 源码仓库</a></li>
-				<li><a href={siteLinks.email}>zhangjszs@foxmail.com</a></li>
-				<li><a href={siteLinks.homepage} data-i18n="nav.personal">个人主页</a></li>
+				<li>
+					<a href={siteLinks.source} data-i18n="archive.source">
+						GitHub 源码仓库
+					</a>
+				</li>
+				<li>
+					<a href={siteLinks.email}>zhangjszs@foxmail.com</a>
+				</li>
+				<li>
+					<a href={siteLinks.homepage} data-i18n="nav.personal">
+						个人主页
+					</a>
+				</li>
 			</ul>
 		</section>
 
 		<!-- Skills -->
 		<section class="section section-alt reveal">
-			<span class="section-eyebrow" data-i18n="about.skills.eyebrow">Capabilities</span>
+			<span class="section-eyebrow" data-i18n="about.skills.eyebrow">
+				Capabilities
+			</span>
 			<h2 class="section-title">
 				<span data-i18n="about.skills.title">Tech</span>
-				<span class="gradient-text" data-i18n="about.skills.titleAccent">Stack</span>
+				<span class="gradient-text" data-i18n="about.skills.titleAccent">
+					Stack
+				</span>
 			</h2>
 			<div class="radar-wrapper">
 				<RadarChart categories={radarCategories} />
 			</div>
 			<div class="skills-grid">
-				{
-					skills.map((group) => (
-						<div class="skill-card">
-							<h3>{group.category}</h3>
-							<div class="skill-items">
-								{group.items.map((item) => (
-									<span class="skill-item">{item}</span>
-								))}
-							</div>
+				{skills.map((group) => (
+					<div class="skill-card">
+						<h3>{group.category}</h3>
+						<div class="skill-items">
+							{group.items.map((item) => (
+								<span class="skill-item">{item}</span>
+							))}
 						</div>
-					))
-				}
+					</div>
+				))}
 			</div>
 		</section>
 	</main>

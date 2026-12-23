@@ -10,7 +10,9 @@ const { text, speed = 80, class: className = '' } = Astro.props;
 
 <span class={`typewriter ${className}`} data-text={text} data-speed={speed}>
 	<span class="typewriter-text"></span>
-	<span class="typewriter-cursor" aria-hidden="true">|</span>
+	<span class="typewriter-cursor" aria-hidden="true">
+		|
+	</span>
 </span>
 
 <script>
