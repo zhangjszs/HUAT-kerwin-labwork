@@ -1,14 +1,6 @@
 export const apps = ['explorer', 'reader', 'labs', 'about'] as const;
 export type App =
-	| (typeof apps)[number]
-	| 'system'
-	| 'traffic'
-	| 'games'
-	| 'cmd'
-	| 'paint'
-	| 'editor'
-	| 'calc'
-	| 'recycle';
+	(typeof apps)[number] | 'system' | 'traffic' | 'games' | 'cmd' | 'paint' | 'editor' | 'calc' | 'recycle';
 export type WindowState = {
 	id: App;
 	x: number;
