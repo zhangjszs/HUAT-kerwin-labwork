@@ -291,16 +291,24 @@ const cache = make(
 			return v;
 		};
 		return {
-			sets: power(x.sets, 16),
-			ways: int(x.ways, 1, 4),
+			sets: power(x.sets, 64),
+			ways: int(x.ways, 1, 8),
 			block: power(x.block, 256),
-			addresses: list(x.addresses, 1, 64, 0, 65535),
+			addresses: list(x.addresses, 1, 64, 0, 2 ** 32 - 1),
 		};
 	},
 	(x, emit) => {
 		const sets = Array.from({ length: x.sets }, () => []);
 		let hits = 0;
-		emit('initial', { sets, hits });
+		const setBits = Math.log2(x.sets),
+			offsetBits = Math.log2(x.block);
+		const layout = {
+			capacityBytes: x.sets * x.ways * x.block,
+			tagBits: 32 - setBits - offsetBits,
+			setBits,
+			offsetBits,
+		};
+		emit('initial', { layout, sets, hits });
 		for (const address of x.addresses) {
 			const block = Math.floor(address / x.block),
 				set = block % x.sets,
@@ -317,6 +325,24 @@ const cache = make(
 			emit('access', { address, set, tag, offset: address % x.block, hit, evicted, sets, hits });
 		}
 		return { hits, misses: x.addresses.length - hits, sets };
+	},
+	'',
+	{
+		version: '1.1.0',
+		example: {
+			zh: '运行 32 KiB 八路 Cache 示例',
+			en: 'Run 32 KiB eight-way cache',
+			hintZh:
+				'按字节编址，起点显示 32 位地址的标记位、组号位和块内偏移位数。每组从左到右按最近访问时间排列，最左侧优先淘汰。',
+			hintEn:
+				'The first step splits a 32-bit byte address into tag, set and offset bits. Each set lists tags from least to most recently used. The leftmost tag is evicted first.',
+			input: {
+				sets: 64,
+				ways: 8,
+				block: 64,
+				addresses: [0, 4096, 8192, 12288, 16384, 20480, 24576, 28672, 63, 32768, 4294967295],
+			},
+		},
 	}
 );
 

@@ -93,7 +93,33 @@ test('32-byte four-way cache uses five offset bits and evicts the least recently
 	assert.equal(trace.frames[6].state.evicted, 0);
 	assert.equal(trace.frames[7].state.evicted, 1);
 	assert.throws(() => runCoreExperiment('cache-408', { ...config, block: 48 }), /Power of two/);
-	assert.throws(() => runCoreExperiment('cache-408', { ...config, sets: 32 }), /1–16/);
+	assert.throws(() => runCoreExperiment('cache-408', { ...config, sets: 128 }), /1–64/);
+});
+test('32 KiB eight-way cache splits 32-bit addresses and refreshes LRU on a block hit', () => {
+	const input = {
+		sets: 64,
+		ways: 8,
+		block: 64,
+		addresses: [0, 4096, 8192, 12288, 16384, 20480, 24576, 28672, 63, 32768, 0xffffffff],
+	};
+	const { frames, result } = runCoreExperiment('cache-408', input);
+	assert.deepEqual(frames[0].state.layout, { capacityBytes: 32768, tagBits: 20, setBits: 6, offsetBits: 6 });
+	assert.equal(frames[9].state.hit, true);
+	assert.equal(frames[10].state.evicted, 1);
+	assert.deepEqual(result.sets[0], [2, 3, 4, 5, 6, 7, 0, 8]);
+	assert.deepEqual(result.sets[63], [0xfffff]);
+	assert.equal(result.hits, 1);
+	for (const { state } of frames.slice(1)) {
+		assert.equal(state.offset, state.address & 63);
+		assert.equal(state.set, (state.address >>> 6) & 63);
+		assert.equal(state.tag, state.address >>> 12);
+	}
+	assert.throws(() => run('cache-408', { ...input, addresses: [2 ** 32] }));
+	assert.throws(() => run('cache-408', { ...input, ways: 9 }));
+	assert.throws(() => run('cache-408', { ...input, sets: 48 }));
+	const direct = runCoreExperiment('cache-408', { sets: 1, ways: 1, block: 1, addresses: [0xffffffff] });
+	assert.deepEqual(direct.frames[0].state.layout, { capacityBytes: 1, tagBits: 32, setBits: 0, offsetBits: 0 });
+	assert.deepEqual(direct.result.sets, [[0xffffffff]]);
 });
 
 test('ideal pipeline cycle counts', () => {

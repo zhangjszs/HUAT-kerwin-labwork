@@ -103,6 +103,10 @@ try {
 	const disk = await runExample('disk-408', /400.*C-SCAN/);
 	assert.equal(disk.result.total, 788);
 	assert.equal(disk.frames.find((frame) => frame.label === 'wrap').state.total, 599);
+	const largeCache = await runExample('cache-408', /32 KiB/);
+	assert.equal(largeCache.frames[0].state.layout.tagBits, 20);
+	assert.equal(largeCache.frames[10].state.evicted, 1);
+	assert.equal(largeCache.frames.at(-1).state.set, 63);
 	await selector.selectOption('alu-408');
 	const textarea = panel.locator('textarea');
 	await textarea.fill('{"width":8,"a":127,"b":1,"op":"add"}');
