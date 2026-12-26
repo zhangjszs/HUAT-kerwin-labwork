@@ -16,14 +16,15 @@ const bits = (x, max = 64) => {
 	if (typeof x !== 'string' || !/^[01]+$/.test(x) || x.length > max) throw new Error('Invalid binary string');
 	return x;
 };
-const make = (id, course, zh, en, defaults, normalize, execute, anchor = '') => ({
+const make = (id, course, zh, en, defaults, normalize, execute, anchor = '', { version = '1.0.0', example } = {}) => ({
 	id,
 	course,
 	zh,
 	en,
 	defaults,
 	anchor,
-	definition: { id, version: '1.0.0', normalize, execute },
+	example,
+	definition: { id, version, normalize, execute },
 });
 
 const sorting = make(
@@ -545,38 +546,63 @@ const disk = make(
 	'磁盘调度',
 	'Disk scheduling',
 	{ head: 53, requests: [98, 183, 37, 122, 14, 124, 65, 67], method: 'SSTF' },
-	(x) => ({
-		head: int(x.head, 0, 199),
-		requests: list(x.requests, 1, 64, 0, 199),
-		method: pick(x.method, ['FCFS', 'SSTF', 'LOOK-up']),
-	}),
+	(x) => {
+		const tracks = x.tracks === undefined ? 200 : int(x.tracks, 1, 65536);
+		return {
+			tracks,
+			head: int(x.head, 0, tracks - 1),
+			requests: list(x.requests, 1, 64, 0, tracks - 1),
+			method: pick(x.method, ['FCFS', 'SSTF', 'LOOK-up', 'C-SCAN-up', 'C-SCAN-down']),
+		};
+	},
 	(x, emit) => {
 		let head = x.head,
 			total = 0;
 		const pending = [...x.requests],
 			order = [];
-		let up = true;
+		let up = x.method !== 'C-SCAN-down';
+		const travel = (next, event) => {
+			total += Math.abs(next - head);
+			head = next;
+			if (event === 'seek') order.push(head);
+			emit(event, { head, total, pending, order });
+		};
 		emit('initial', { head, total, pending, order });
 		while (pending.length) {
 			let i = 0;
 			if (x.method === 'SSTF')
 				i = pending.reduce((best, v, j) => (Math.abs(v - head) < Math.abs(pending[best] - head) ? j : best), 0);
-			else if (x.method === 'LOOK-up') {
+			else if (x.method !== 'FCFS') {
 				let candidates = pending.map((v, j) => ({ v, j })).filter((a) => (up ? a.v >= head : a.v <= head));
 				if (!candidates.length) {
-					up = !up;
+					if (x.method === 'LOOK-up') up = !up;
+					else {
+						// C-SCAN only wraps if unserved requests remain behind the head.
+						const edge = up ? x.tracks - 1 : 0;
+						if (head !== edge) travel(edge, 'boundary');
+						travel(up ? 0 : x.tracks - 1, 'wrap');
+					}
 					candidates = pending.map((v, j) => ({ v, j }));
 				}
 				candidates.sort((a, b) => (up ? a.v - b.v : b.v - a.v));
 				i = candidates[0].j;
 			}
-			const next = pending.splice(i, 1)[0];
-			total += Math.abs(next - head);
-			head = next;
-			order.push(head);
-			emit('seek', { head, total, pending, order });
+			travel(pending.splice(i, 1)[0], 'seek');
 		}
 		return { order, total };
+	},
+	'',
+	{
+		version: '1.1.0',
+		example: {
+			zh: '运行 400 磁道 C-SCAN 示例',
+			en: 'Run 400-track C-SCAN',
+			hintZh:
+				'C-SCAN-down 向小号磁道扫描，C-SCAN-up 向大号扫描。到达边界和回卷都计入总移动距离，只有服务请求才写入 order。',
+			hintEn:
+				'C-SCAN-down scans toward track 0. C-SCAN-up scans toward the highest track. Travel to the boundary and back counts toward total. Only serviced requests enter order.',
+			input: { tracks: 400, head: 200, requests: [300, 120, 110, 0, 160, 210, 399], method: 'C-SCAN-down' },
+		},
 	}
 );
 

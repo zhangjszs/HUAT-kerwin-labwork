@@ -140,6 +140,48 @@ test('disk scheduling textbook results', () => {
 	assert.equal(run('disk-408', defaults('disk-408')).total, 236);
 	assert.equal(run('disk-408', { ...defaults('disk-408'), method: 'LOOK-up' }).total, 299);
 });
+test('C-SCAN counts physical travel, including the wrap, but only serves requests', () => {
+	const input = { tracks: 400, head: 200, requests: [300, 120, 110, 0, 160, 210, 399], method: 'C-SCAN-down' };
+	const trace = runCoreExperiment('disk-408', input);
+	assert.deepEqual(trace.result, { order: [160, 120, 110, 0, 399, 300, 210], total: 788 });
+	const wrap = trace.frames.find((f) => f.label === 'wrap');
+	assert.equal(wrap.state.head, 399);
+	assert.equal(wrap.state.total, 599);
+	assert.deepEqual(wrap.state.order, [160, 120, 110, 0]);
+	const up = { head: 50, requests: [40, 50, 55, 40, 5], method: 'C-SCAN-up', tracks: 100 };
+	const reverse = runCoreExperiment('disk-408', up);
+	assert.deepEqual(reverse.result, { order: [50, 55, 5, 40, 40], total: 188 });
+	assert.deepEqual(
+		reverse.frames.map((f) => f.label),
+		['initial', 'seek', 'seek', 'boundary', 'wrap', 'seek', 'seek', 'seek']
+	);
+	assert.deepEqual(run('disk-408', { ...up, requests: [55, 50] }), { order: [50, 55], total: 5 });
+	assert.throws(() => run('disk-408', { ...up, tracks: 55 }));
+	assert.throws(() => run('disk-408', { ...up, tracks: null }));
+	assert.throws(() => run('disk-408', { ...defaults('disk-408'), head: 200 }));
+});
+test('C-SCAN matches a track-by-track sweep in both directions for every nonempty five-track subset', () => {
+	const tracks = 5;
+	for (const direction of [-1, 1]) {
+		const method = direction > 0 ? 'C-SCAN-up' : 'C-SCAN-down';
+		for (let head = 0; head < tracks; head++) {
+			for (let mask = 1; mask < 2 ** tracks; mask++) {
+				const requests = [0, 1, 2, 3, 4].filter((track) => mask & (1 << track));
+				const order = [];
+				let current = head,
+					total = 0;
+				for (let step = 0; step < tracks; step++) {
+					if (requests.includes(current)) order.push(current);
+					if (order.length === requests.length) break;
+					const next = (current + direction + tracks) % tracks;
+					total += Math.abs(next - current);
+					current = next;
+				}
+				assert.deepEqual(run('disk-408', { tracks, head, requests, method }), { order, total });
+			}
+		}
+	}
+});
 test('partition coalesces adjacent free blocks and preserves capacity', () => {
 	const r = run('partition-408', {
 		capacity: 100,
