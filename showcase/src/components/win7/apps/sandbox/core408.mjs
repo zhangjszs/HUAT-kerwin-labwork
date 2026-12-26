@@ -16,14 +16,15 @@ const bits = (x, max = 64) => {
 	if (typeof x !== 'string' || !/^[01]+$/.test(x) || x.length > max) throw new Error('Invalid binary string');
 	return x;
 };
-const make = (id, course, zh, en, defaults, normalize, execute, anchor = '') => ({
+const make = (id, course, zh, en, defaults, normalize, execute, anchor = '', { version = '1.0.0', example } = {}) => ({
 	id,
 	course,
 	zh,
 	en,
 	defaults,
 	anchor,
-	definition: { id, version: '1.0.0', normalize, execute },
+	example,
+	definition: { id, version, normalize, execute },
 });
 
 const sorting = make(
@@ -32,7 +33,10 @@ const sorting = make(
 	'排序算法',
 	'Sorting',
 	{ values: [5, 2, 4, 1, 3], method: 'insertion' },
-	(x) => ({ values: list(x.values, 1, 24, -999, 999), method: pick(x.method, ['insertion', 'bubble', 'selection']) }),
+	(x) => ({
+		values: list(x.values, 1, 24, -999, 999),
+		method: pick(x.method, ['insertion', 'binary-insertion', 'bubble', 'selection']),
+	}),
 	(x, emit) => {
 		const a = [...x.values];
 		let comparisons = 0,
@@ -43,20 +47,36 @@ const sorting = make(
 			writes += 2;
 		};
 		frame('initial', -1, -1);
-		if (x.method === 'insertion') {
+		if (x.method === 'insertion' || x.method === 'binary-insertion') {
 			for (let i = 1; i < a.length; i++) {
 				const key = a[i];
-				let j = i - 1;
-				while (j >= 0) {
-					comparisons++;
-					if (a[j] <= key) break;
-					a[j + 1] = a[j];
-					writes++;
-					j--;
+				let position = i;
+				if (x.method === 'binary-insertion') {
+					let lo = 0,
+						hi = i - 1;
+					while (lo <= hi) {
+						const mid = Math.floor((lo + hi) / 2);
+						comparisons++;
+						emit('probe', { values: a, i, key, lo, hi, mid, comparisons, writes });
+						// Equal elements must stay ahead of the incoming key.
+						if (a[mid] <= key) lo = mid + 1;
+						else hi = mid - 1;
+					}
+					position = lo;
+				} else {
+					while (position > 0) {
+						comparisons++;
+						if (a[position - 1] <= key) break;
+						position--;
+					}
 				}
-				a[j + 1] = key;
+				for (let j = i; j > position; j--) {
+					a[j] = a[j - 1];
+					writes++;
+				}
+				a[position] = key;
 				writes++;
-				frame('insert', i, j + 1);
+				frame('insert', i, position);
 			}
 		} else if (x.method === 'bubble') {
 			for (let end = a.length - 1; end > 0; end--) {
@@ -84,7 +104,19 @@ const sorting = make(
 		}
 		return { values: a, comparisons, writes };
 	},
-	'sort'
+	'sort',
+	{
+		version: '1.1.0',
+		example: {
+			zh: '运行折半插入排序',
+			en: 'Run binary insertion sort',
+			hintZh:
+				'对同一组数比较 insertion 和 binary-insertion。comparisons 只统计关键字比较，writes 包括元素右移和每趟写回，临时变量赋值不计。',
+			hintEn:
+				'Compare insertion and binary-insertion on the same values. Comparisons count key comparisons. Writes count array shifts and the final placement on each pass, excluding temporary variables.',
+			input: { values: [5, 2, 4, 1, 3], method: 'binary-insertion' },
+		},
+	}
 );
 
 const binarySearch = make(
@@ -290,16 +322,24 @@ const cache = make(
 			return v;
 		};
 		return {
-			sets: power(x.sets, 16),
-			ways: int(x.ways, 1, 4),
+			sets: power(x.sets, 64),
+			ways: int(x.ways, 1, 8),
 			block: power(x.block, 256),
-			addresses: list(x.addresses, 1, 64, 0, 65535),
+			addresses: list(x.addresses, 1, 64, 0, 2 ** 32 - 1),
 		};
 	},
 	(x, emit) => {
 		const sets = Array.from({ length: x.sets }, () => []);
 		let hits = 0;
-		emit('initial', { sets, hits });
+		const setBits = Math.log2(x.sets),
+			offsetBits = Math.log2(x.block);
+		const layout = {
+			capacityBytes: x.sets * x.ways * x.block,
+			tagBits: 32 - setBits - offsetBits,
+			setBits,
+			offsetBits,
+		};
+		emit('initial', { layout, sets, hits });
 		for (const address of x.addresses) {
 			const block = Math.floor(address / x.block),
 				set = block % x.sets,
@@ -316,6 +356,24 @@ const cache = make(
 			emit('access', { address, set, tag, offset: address % x.block, hit, evicted, sets, hits });
 		}
 		return { hits, misses: x.addresses.length - hits, sets };
+	},
+	'',
+	{
+		version: '1.1.0',
+		example: {
+			zh: '运行 32 KiB 八路 Cache 示例',
+			en: 'Run 32 KiB eight-way cache',
+			hintZh:
+				'按字节编址，起点显示 32 位地址的标记位、组号位和块内偏移位数。每组从左到右按最近访问时间排列，最左侧优先淘汰。',
+			hintEn:
+				'The first step splits a 32-bit byte address into tag, set and offset bits. Each set lists tags from least to most recently used. The leftmost tag is evicted first.',
+			input: {
+				sets: 64,
+				ways: 8,
+				block: 64,
+				addresses: [0, 4096, 8192, 12288, 16384, 20480, 24576, 28672, 63, 32768, 4294967295],
+			},
+		},
 	}
 );
 
@@ -545,38 +603,63 @@ const disk = make(
 	'磁盘调度',
 	'Disk scheduling',
 	{ head: 53, requests: [98, 183, 37, 122, 14, 124, 65, 67], method: 'SSTF' },
-	(x) => ({
-		head: int(x.head, 0, 199),
-		requests: list(x.requests, 1, 64, 0, 199),
-		method: pick(x.method, ['FCFS', 'SSTF', 'LOOK-up']),
-	}),
+	(x) => {
+		const tracks = x.tracks === undefined ? 200 : int(x.tracks, 1, 65536);
+		return {
+			tracks,
+			head: int(x.head, 0, tracks - 1),
+			requests: list(x.requests, 1, 64, 0, tracks - 1),
+			method: pick(x.method, ['FCFS', 'SSTF', 'LOOK-up', 'C-SCAN-up', 'C-SCAN-down']),
+		};
+	},
 	(x, emit) => {
 		let head = x.head,
 			total = 0;
 		const pending = [...x.requests],
 			order = [];
-		let up = true;
+		let up = x.method !== 'C-SCAN-down';
+		const travel = (next, event) => {
+			total += Math.abs(next - head);
+			head = next;
+			if (event === 'seek') order.push(head);
+			emit(event, { head, total, pending, order });
+		};
 		emit('initial', { head, total, pending, order });
 		while (pending.length) {
 			let i = 0;
 			if (x.method === 'SSTF')
 				i = pending.reduce((best, v, j) => (Math.abs(v - head) < Math.abs(pending[best] - head) ? j : best), 0);
-			else if (x.method === 'LOOK-up') {
+			else if (x.method !== 'FCFS') {
 				let candidates = pending.map((v, j) => ({ v, j })).filter((a) => (up ? a.v >= head : a.v <= head));
 				if (!candidates.length) {
-					up = !up;
+					if (x.method === 'LOOK-up') up = !up;
+					else {
+						// C-SCAN only wraps if unserved requests remain behind the head.
+						const edge = up ? x.tracks - 1 : 0;
+						if (head !== edge) travel(edge, 'boundary');
+						travel(up ? 0 : x.tracks - 1, 'wrap');
+					}
 					candidates = pending.map((v, j) => ({ v, j }));
 				}
 				candidates.sort((a, b) => (up ? a.v - b.v : b.v - a.v));
 				i = candidates[0].j;
 			}
-			const next = pending.splice(i, 1)[0];
-			total += Math.abs(next - head);
-			head = next;
-			order.push(head);
-			emit('seek', { head, total, pending, order });
+			travel(pending.splice(i, 1)[0], 'seek');
 		}
 		return { order, total };
+	},
+	'',
+	{
+		version: '1.1.0',
+		example: {
+			zh: '运行 400 磁道 C-SCAN 示例',
+			en: 'Run 400-track C-SCAN',
+			hintZh:
+				'C-SCAN-down 向小号磁道扫描，C-SCAN-up 向大号扫描。到达边界和回卷都计入总移动距离，只有服务请求才写入 order。',
+			hintEn:
+				'C-SCAN-down scans toward track 0. C-SCAN-up scans toward the highest track. Travel to the boundary and back counts toward total. Only serviced requests enter order.',
+			input: { tracks: 400, head: 200, requests: [300, 120, 110, 0, 160, 210, 399], method: 'C-SCAN-down' },
+		},
 	}
 );
 

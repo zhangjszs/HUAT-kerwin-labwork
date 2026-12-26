@@ -59,6 +59,12 @@ function ExperimentPanel({ experiment, active, t }: { experiment: CoreExperiment
 	const [error, setError] = useState('');
 	const replay = useReplay(run, active);
 	const frame = run.frames[replay.cursor];
+	const { example } = experiment;
+	function runExample(values: Record<string, unknown>) {
+		setInput(JSON.stringify(values, null, 2));
+		setRun(runCoreExperiment(experiment.id, values));
+		setError('');
+	}
 	return (
 		<>
 			<h3>{t(experiment.zh, experiment.en)}</h3>
@@ -68,6 +74,7 @@ function ExperimentPanel({ experiment, active, t }: { experiment: CoreExperiment
 					'Teaching simulation, not a reproduction of archived code. Edit JSON input, run, and export the trace.'
 				)}
 			</p>
+			{example && <p>{t(example.hintZh, example.hintEn)}</p>}
 			<form
 				className="aero-lab-input"
 				onSubmit={(event) => {
@@ -92,14 +99,12 @@ function ExperimentPanel({ experiment, active, t }: { experiment: CoreExperiment
 				</label>
 				<div className="aero-links">
 					<button type="submit">{t('执行实验', 'Run experiment')}</button>
-					<button
-						type="button"
-						onClick={() => {
-							setInput(JSON.stringify(experiment.defaults, null, 2));
-							setRun(runCoreExperiment(experiment.id, experiment.defaults));
-							setError('');
-						}}
-					>
+					{example && (
+						<button type="button" onClick={() => runExample(example.input)}>
+							{t(example.zh, example.en)}
+						</button>
+					)}
+					<button type="button" onClick={() => runExample(experiment.defaults)}>
 						{t('恢复示例', 'Restore example')}
 					</button>
 				</div>

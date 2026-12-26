@@ -86,6 +86,30 @@ try {
 		if (await last.isEnabled()) await last.click();
 		await panel.getByRole('heading', { name: /最终结果|Final result/ }).waitFor();
 	}
+	async function runExample(id, button) {
+		await selector.selectOption(id);
+		await panel.getByRole('button', { name: button }).click();
+		assert.equal(await panel.getByRole('alert').count(), 0);
+		await panel.getByRole('button', { name: /最后一步|Last/ }).click();
+		const [file] = await Promise.all([
+			page.waitForEvent('download'),
+			panel.getByRole('button', { name: /导出完整实验 JSON|Export full run JSON/ }).click(),
+		]);
+		const trace = JSON.parse(await readFile(await file.path(), 'utf8'));
+		assert.equal(trace.experimentId, id);
+		assert.deepEqual(trace.input, JSON.parse(await panel.locator('textarea').inputValue()));
+		return trace;
+	}
+	const disk = await runExample('disk-408', /400.*C-SCAN/);
+	assert.equal(disk.result.total, 788);
+	assert.equal(disk.frames.find((frame) => frame.label === 'wrap').state.total, 599);
+	const largeCache = await runExample('cache-408', /32 KiB/);
+	assert.equal(largeCache.frames[0].state.layout.tagBits, 20);
+	assert.equal(largeCache.frames[10].state.evicted, 1);
+	assert.equal(largeCache.frames.at(-1).state.set, 63);
+	const insertion = await runExample('sort-408', /折半插入|binary insertion/);
+	assert.equal(insertion.result.comparisons, 7);
+	assert.equal(insertion.result.writes, 11);
 	await selector.selectOption('alu-408');
 	const textarea = panel.locator('textarea');
 	await textarea.fill('{"width":8,"a":127,"b":1,"op":"add"}');

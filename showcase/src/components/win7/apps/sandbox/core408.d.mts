@@ -5,6 +5,7 @@ export type CoreExperiment = {
 	zh: string;
 	en: string;
 	defaults: Record<string, unknown>;
+	example?: { zh: string; en: string; hintZh: string; hintEn: string; input: Record<string, unknown> };
 	anchor: string;
 };
 export const coreExperiments: readonly CoreExperiment[];

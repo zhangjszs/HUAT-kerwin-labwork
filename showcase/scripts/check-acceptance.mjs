@@ -43,6 +43,7 @@ for (const expected of fixture.experiments) {
 assert.equal(fixture.experiments.length, 23);
 const stress = [
 	['sort-408', { values: Array.from({ length: 24 }, (_, i) => 24 - i), method: 'bubble' }],
+	['cache-408', { sets: 64, ways: 8, block: 64, addresses: Array.from({ length: 64 }, (_, i) => 0xffffffff - i * 64) }],
 	[
 		'graph-408',
 		{

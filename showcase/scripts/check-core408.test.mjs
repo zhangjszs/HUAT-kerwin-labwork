@@ -20,15 +20,36 @@ test('exactly 20 new experiments, five per course; deterministic trace and expor
 		assert.throws(() => runCoreExperiment(e.id, null));
 	}
 });
-test('sort known and random inputs across three algorithms', () => {
+test('sort known and random inputs across four algorithms', () => {
 	const r = seededRandom(73);
 	for (let i = 0; i < 40; i++) {
 		const values = Array.from({ length: 24 }, () => Math.floor(r() * 101) - 50);
-		for (const method of ['insertion', 'bubble', 'selection'])
+		for (const method of ['insertion', 'binary-insertion', 'bubble', 'selection'])
 			assert.deepEqual(
 				run('sort-408', { values, method }).values,
 				[...values].sort((a, b) => a - b)
 			);
+	}
+});
+test('binary insertion searches past equal keys and retains the direct insertion write count', () => {
+	const method = 'binary-insertion';
+	const input = { ...defaults('sort-408'), method };
+	const trace = runCoreExperiment('sort-408', input);
+	assert.deepEqual(trace.result, { values: [1, 2, 3, 4, 5], comparisons: 7, writes: 11 });
+	assert.equal(trace.frames.filter((f) => f.label === 'probe').length, 7);
+	for (let size = 1; size <= 6; size++) {
+		for (let mask = 0; mask < 2 ** size; mask++) {
+			const values = Array.from({ length: size }, (_, i) => (mask >> i) & 1);
+			const binary = runCoreExperiment('sort-408', { values, method });
+			const direct = run('sort-408', { values, method: 'insertion' });
+			assert.equal(binary.result.writes, direct.writes);
+			assert.deepEqual(binary.result.values, direct.values);
+			for (const { label, state } of binary.frames) {
+				if (label !== 'insert') continue;
+				const rank = values.slice(0, state.i).filter((v) => v <= values[state.i]).length;
+				assert.equal(state.j, rank);
+			}
+		}
 	}
 });
 test('binary search valid indices and absent values', () => {
@@ -93,7 +114,33 @@ test('32-byte four-way cache uses five offset bits and evicts the least recently
 	assert.equal(trace.frames[6].state.evicted, 0);
 	assert.equal(trace.frames[7].state.evicted, 1);
 	assert.throws(() => runCoreExperiment('cache-408', { ...config, block: 48 }), /Power of two/);
-	assert.throws(() => runCoreExperiment('cache-408', { ...config, sets: 32 }), /1–16/);
+	assert.throws(() => runCoreExperiment('cache-408', { ...config, sets: 128 }), /1–64/);
+});
+test('32 KiB eight-way cache splits 32-bit addresses and refreshes LRU on a block hit', () => {
+	const input = {
+		sets: 64,
+		ways: 8,
+		block: 64,
+		addresses: [0, 4096, 8192, 12288, 16384, 20480, 24576, 28672, 63, 32768, 0xffffffff],
+	};
+	const { frames, result } = runCoreExperiment('cache-408', input);
+	assert.deepEqual(frames[0].state.layout, { capacityBytes: 32768, tagBits: 20, setBits: 6, offsetBits: 6 });
+	assert.equal(frames[9].state.hit, true);
+	assert.equal(frames[10].state.evicted, 1);
+	assert.deepEqual(result.sets[0], [2, 3, 4, 5, 6, 7, 0, 8]);
+	assert.deepEqual(result.sets[63], [0xfffff]);
+	assert.equal(result.hits, 1);
+	for (const { state } of frames.slice(1)) {
+		assert.equal(state.offset, state.address & 63);
+		assert.equal(state.set, (state.address >>> 6) & 63);
+		assert.equal(state.tag, state.address >>> 12);
+	}
+	assert.throws(() => run('cache-408', { ...input, addresses: [2 ** 32] }));
+	assert.throws(() => run('cache-408', { ...input, ways: 9 }));
+	assert.throws(() => run('cache-408', { ...input, sets: 48 }));
+	const direct = runCoreExperiment('cache-408', { sets: 1, ways: 1, block: 1, addresses: [0xffffffff] });
+	assert.deepEqual(direct.frames[0].state.layout, { capacityBytes: 1, tagBits: 32, setBits: 0, offsetBits: 0 });
+	assert.deepEqual(direct.result.sets, [[0xffffffff]]);
 });
 
 test('ideal pipeline cycle counts', () => {
@@ -139,6 +186,48 @@ test('disk scheduling textbook results', () => {
 	assert.equal(run('disk-408', { ...defaults('disk-408'), method: 'FCFS' }).total, 640);
 	assert.equal(run('disk-408', defaults('disk-408')).total, 236);
 	assert.equal(run('disk-408', { ...defaults('disk-408'), method: 'LOOK-up' }).total, 299);
+});
+test('C-SCAN counts physical travel, including the wrap, but only serves requests', () => {
+	const input = { tracks: 400, head: 200, requests: [300, 120, 110, 0, 160, 210, 399], method: 'C-SCAN-down' };
+	const trace = runCoreExperiment('disk-408', input);
+	assert.deepEqual(trace.result, { order: [160, 120, 110, 0, 399, 300, 210], total: 788 });
+	const wrap = trace.frames.find((f) => f.label === 'wrap');
+	assert.equal(wrap.state.head, 399);
+	assert.equal(wrap.state.total, 599);
+	assert.deepEqual(wrap.state.order, [160, 120, 110, 0]);
+	const up = { head: 50, requests: [40, 50, 55, 40, 5], method: 'C-SCAN-up', tracks: 100 };
+	const reverse = runCoreExperiment('disk-408', up);
+	assert.deepEqual(reverse.result, { order: [50, 55, 5, 40, 40], total: 188 });
+	assert.deepEqual(
+		reverse.frames.map((f) => f.label),
+		['initial', 'seek', 'seek', 'boundary', 'wrap', 'seek', 'seek', 'seek']
+	);
+	assert.deepEqual(run('disk-408', { ...up, requests: [55, 50] }), { order: [50, 55], total: 5 });
+	assert.throws(() => run('disk-408', { ...up, tracks: 55 }));
+	assert.throws(() => run('disk-408', { ...up, tracks: null }));
+	assert.throws(() => run('disk-408', { ...defaults('disk-408'), head: 200 }));
+});
+test('C-SCAN matches a track-by-track sweep in both directions for every nonempty five-track subset', () => {
+	const tracks = 5;
+	for (const direction of [-1, 1]) {
+		const method = direction > 0 ? 'C-SCAN-up' : 'C-SCAN-down';
+		for (let head = 0; head < tracks; head++) {
+			for (let mask = 1; mask < 2 ** tracks; mask++) {
+				const requests = [0, 1, 2, 3, 4].filter((track) => mask & (1 << track));
+				const order = [];
+				let current = head,
+					total = 0;
+				for (let step = 0; step < tracks; step++) {
+					if (requests.includes(current)) order.push(current);
+					if (order.length === requests.length) break;
+					const next = (current + direction + tracks) % tracks;
+					total += Math.abs(next - current);
+					current = next;
+				}
+				assert.deepEqual(run('disk-408', { tracks, head, requests, method }), { order, total });
+			}
+		}
+	}
 });
 test('partition coalesces adjacent free blocks and preserves capacity', () => {
 	const r = run('partition-408', {
