@@ -107,6 +107,9 @@ try {
 	assert.equal(largeCache.frames[0].state.layout.tagBits, 20);
 	assert.equal(largeCache.frames[10].state.evicted, 1);
 	assert.equal(largeCache.frames.at(-1).state.set, 63);
+	const insertion = await runExample('sort-408', /折半插入|binary insertion/);
+	assert.equal(insertion.result.comparisons, 7);
+	assert.equal(insertion.result.writes, 11);
 	await selector.selectOption('alu-408');
 	const textarea = panel.locator('textarea');
 	await textarea.fill('{"width":8,"a":127,"b":1,"op":"add"}');

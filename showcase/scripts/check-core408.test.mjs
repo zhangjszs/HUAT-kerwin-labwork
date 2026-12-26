@@ -20,15 +20,36 @@ test('exactly 20 new experiments, five per course; deterministic trace and expor
 		assert.throws(() => runCoreExperiment(e.id, null));
 	}
 });
-test('sort known and random inputs across three algorithms', () => {
+test('sort known and random inputs across four algorithms', () => {
 	const r = seededRandom(73);
 	for (let i = 0; i < 40; i++) {
 		const values = Array.from({ length: 24 }, () => Math.floor(r() * 101) - 50);
-		for (const method of ['insertion', 'bubble', 'selection'])
+		for (const method of ['insertion', 'binary-insertion', 'bubble', 'selection'])
 			assert.deepEqual(
 				run('sort-408', { values, method }).values,
 				[...values].sort((a, b) => a - b)
 			);
+	}
+});
+test('binary insertion searches past equal keys and retains the direct insertion write count', () => {
+	const method = 'binary-insertion';
+	const input = { ...defaults('sort-408'), method };
+	const trace = runCoreExperiment('sort-408', input);
+	assert.deepEqual(trace.result, { values: [1, 2, 3, 4, 5], comparisons: 7, writes: 11 });
+	assert.equal(trace.frames.filter((f) => f.label === 'probe').length, 7);
+	for (let size = 1; size <= 6; size++) {
+		for (let mask = 0; mask < 2 ** size; mask++) {
+			const values = Array.from({ length: size }, (_, i) => (mask >> i) & 1);
+			const binary = runCoreExperiment('sort-408', { values, method });
+			const direct = run('sort-408', { values, method: 'insertion' });
+			assert.equal(binary.result.writes, direct.writes);
+			assert.deepEqual(binary.result.values, direct.values);
+			for (const { label, state } of binary.frames) {
+				if (label !== 'insert') continue;
+				const rank = values.slice(0, state.i).filter((v) => v <= values[state.i]).length;
+				assert.equal(state.j, rank);
+			}
+		}
 	}
 });
 test('binary search valid indices and absent values', () => {

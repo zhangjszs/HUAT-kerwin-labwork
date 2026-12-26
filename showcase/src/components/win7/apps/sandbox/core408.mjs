@@ -33,7 +33,10 @@ const sorting = make(
 	'排序算法',
 	'Sorting',
 	{ values: [5, 2, 4, 1, 3], method: 'insertion' },
-	(x) => ({ values: list(x.values, 1, 24, -999, 999), method: pick(x.method, ['insertion', 'bubble', 'selection']) }),
+	(x) => ({
+		values: list(x.values, 1, 24, -999, 999),
+		method: pick(x.method, ['insertion', 'binary-insertion', 'bubble', 'selection']),
+	}),
 	(x, emit) => {
 		const a = [...x.values];
 		let comparisons = 0,
@@ -44,20 +47,36 @@ const sorting = make(
 			writes += 2;
 		};
 		frame('initial', -1, -1);
-		if (x.method === 'insertion') {
+		if (x.method === 'insertion' || x.method === 'binary-insertion') {
 			for (let i = 1; i < a.length; i++) {
 				const key = a[i];
-				let j = i - 1;
-				while (j >= 0) {
-					comparisons++;
-					if (a[j] <= key) break;
-					a[j + 1] = a[j];
-					writes++;
-					j--;
+				let position = i;
+				if (x.method === 'binary-insertion') {
+					let lo = 0,
+						hi = i - 1;
+					while (lo <= hi) {
+						const mid = Math.floor((lo + hi) / 2);
+						comparisons++;
+						emit('probe', { values: a, i, key, lo, hi, mid, comparisons, writes });
+						// Equal elements must stay ahead of the incoming key.
+						if (a[mid] <= key) lo = mid + 1;
+						else hi = mid - 1;
+					}
+					position = lo;
+				} else {
+					while (position > 0) {
+						comparisons++;
+						if (a[position - 1] <= key) break;
+						position--;
+					}
 				}
-				a[j + 1] = key;
+				for (let j = i; j > position; j--) {
+					a[j] = a[j - 1];
+					writes++;
+				}
+				a[position] = key;
 				writes++;
-				frame('insert', i, j + 1);
+				frame('insert', i, position);
 			}
 		} else if (x.method === 'bubble') {
 			for (let end = a.length - 1; end > 0; end--) {
@@ -85,7 +104,19 @@ const sorting = make(
 		}
 		return { values: a, comparisons, writes };
 	},
-	'sort'
+	'sort',
+	{
+		version: '1.1.0',
+		example: {
+			zh: '运行折半插入排序',
+			en: 'Run binary insertion sort',
+			hintZh:
+				'对同一组数比较 insertion 和 binary-insertion。comparisons 只统计关键字比较，writes 包括元素右移和每趟写回，临时变量赋值不计。',
+			hintEn:
+				'Compare insertion and binary-insertion on the same values. Comparisons count key comparisons. Writes count array shifts and the final placement on each pass, excluding temporary variables.',
+			input: { values: [5, 2, 4, 1, 3], method: 'binary-insertion' },
+		},
+	}
 );
 
 const binarySearch = make(
